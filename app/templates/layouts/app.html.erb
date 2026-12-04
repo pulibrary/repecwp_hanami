@@ -2,14 +2,15 @@
 <html lang="en-US">
 <head>
   <title>Repec</title>
-  <%# Ported from layouts/application.html.erb. No hanami-assets pipeline
-      has been wired up yet (layer-mapping.md §18 covers doing that for a
-      real JS component library like this app's lux-design-system/Vue) --
-      these two tags are placeholders for a local stylesheet/script pair
-      that don't resolve to anything until that pipeline (or at least a
-      Rack::Static mount, §14) exists. The CDN tags below them are real,
-      external, and work today. %>
-  <link rel="stylesheet" href="/application.css">
+  <%# Ported from layouts/application.html.erb. The local stylesheet is
+      now real, compiled by hanami-assets from app/assets/css/app.css
+      (see that file's header comment). The local script is still a
+      placeholder, though: app/assets/js/app.js only imports the CSS so
+      far, not the jQuery/tablesorter/Vue-mount behavior Rails'
+      application.js had -- that's a separate, not-yet-requested task
+      (layer-mapping.md §18). The CDN tags are real, external, and work
+      today regardless. %>
+  <%= stylesheet_tag "app" %>
   <link rel="stylesheet" href="https://unpkg.com/lux-design-system@5.6.3/dist/style.css">
   <script src="https://unpkg.com/vue@3.5.6/dist/vue.global.prod.js"></script>
   <script src="https://unpkg.com/lux-design-system@5.6.3/dist/lux-styleguidist.iife.js"></script>

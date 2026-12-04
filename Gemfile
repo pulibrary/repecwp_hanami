@@ -7,6 +7,7 @@ gem "hanami-action", "~> 3.0.0"
 gem "hanami-db", "~> 3.0.0"
 gem "hanami-router", "~> 3.0.0"
 gem "hanami-view", "~> 3.0.0"
+gem "hanami-assets", "~> 3.0.0"
 
 gem "dry-types", "~> 1.7"
 gem "dry-operation", ">= 1.0.1"
