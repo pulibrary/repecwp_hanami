@@ -1,0 +1,17 @@
+<%# Ported from pul-assets/_menu.html.erb. priarch_path/priseri_path (the
+    legacy RDF-dump routes) don't exist yet, so their hrefs are literal
+    strings -- see spec/system/rdf_files_menu_spec.rb, which already
+    expects exactly these two paths. script_name (an asset-prefix helper
+    tied to Rails' Sprockets config) has no Hanami equivalent and isn't
+    needed here, so it's dropped from both hrefs. %>
+<lux-menu-bar type="main-menu" :menu-items="[
+  {name: 'RDF Files', children: [
+    {name: 'Archive Description', href: '/priarch.rdf'},
+    {name: 'Series Listings', href: '/priseri.rdf'},
+  ]},
+  <% if current_user %>
+    {name: 'Logout <%= current_user.uid %>', href: '/logout'},
+  <% else %>
+    {name: 'Login', href: '/auth/entra_id', method: 'post'},
+  <% end %>
+]"/>

@@ -1,0 +1,103 @@
+<%# params: {} explicitly -- see archives/_form.html.erb's comment on why. %>
+<%= form_for "paper", form_action, method: form_method, class: "form-horizontal", params: {} do |f| %>
+  <div class="form-group">
+    <%= f.label "title" %>
+    <%= f.text_field "title", placeholder: "Title" %>
+  </div>
+  <div class="form-group">
+    <span class="form-label">Author(s)</span>
+    <div class="form-inline">
+      <%= f.label "author1first" %>
+      <%= f.text_field "author1first", placeholder: "First Name" %>
+      <%= f.label "author1mid" %>
+      <%= f.text_field "author1mid", placeholder: "Middle Name" %>
+      <%= f.label "author1last" %>
+      <%= f.text_field "author1last", placeholder: "Last Name" %>
+      <%= f.label "author1workplace" %>
+      <%= f.text_field "author1workplace", placeholder: "Workplace" %>
+    </div>
+    <div class="form-inline">
+      <%= f.label "author2first" %>
+      <%= f.text_field "author2first", placeholder: "First Name" %>
+      <%= f.label "author2mid" %>
+      <%= f.text_field "author2mid", placeholder: "Middle Name" %>
+      <%= f.label "author2last" %>
+      <%= f.text_field "author2last", placeholder: "Last Name" %>
+      <%= f.label "author2workplace" %>
+      <%= f.text_field "author2workplace", placeholder: "Workplace" %>
+    </div>
+    <div class="form-inline">
+      <%= f.label "author3first" %>
+      <%= f.text_field "author3first", placeholder: "First Name" %>
+      <%= f.label "author3mid" %>
+      <%= f.text_field "author3mid", placeholder: "Middle Name" %>
+      <%= f.label "author3last" %>
+      <%= f.text_field "author3last", placeholder: "Last Name" %>
+      <%= f.label "author3workplace" %>
+      <%= f.text_field "author3workplace", placeholder: "Workplace" %>
+    </div>
+    <div class="form-inline">
+      <%= f.label "author4first" %>
+      <%= f.text_field "author4first", placeholder: "First Name" %>
+      <%= f.label "author4mid" %>
+      <%= f.text_field "author4mid", placeholder: "Middle Name" %>
+      <%= f.label "author4last" %>
+      <%= f.text_field "author4last", placeholder: "Last Name" %>
+      <%= f.label "author4workplace" %>
+      <%= f.text_field "author4workplace", placeholder: "Workplace" %>
+    </div>
+    <div class="form-inline">
+      <%= f.label "author5first" %>
+      <%= f.text_field "author5first", placeholder: "First Name" %>
+      <%= f.label "author5mid" %>
+      <%= f.text_field "author5mid", placeholder: "Middle Name" %>
+      <%= f.label "author5last" %>
+      <%= f.text_field "author5last", placeholder: "Last Name" %>
+      <%= f.label "author5workplace" %>
+      <%= f.text_field "author5workplace", placeholder: "Workplace" %>
+    </div>
+  </div>
+  <div class="form-group">
+    <%= f.label "abstract" %><br>
+    <%= f.text_area "abstract", placeholder: "Abstract", rows: "10", cols: "100" %>
+  </div>
+  <div class="form-group">
+    <%= f.label "creationdate" %><br>
+    <%= f.text_field "creationdate", placeholder: "Creation Date" %>
+  </div>
+  <div class="form-group">
+    <%= f.label "sectionurlid" %><br>
+    <%= f.text_field "sectionurlid", placeholder: "Section URL ID" %>
+  </div>
+  <div class="form-group">
+    <%= f.label "papernumber" %><br>
+    <%= f.text_field "papernumber", placeholder: "Paper Number" %>
+  </div>
+  <div class="form-group">
+    <%= f.label "url" %><br>
+    <%= f.text_field "url", placeholder: "URL" %>
+  </div>
+  <div class="form-group">
+    <%= f.label "filefunction" %><br>
+    <%= f.text_field "filefunction", placeholder: "File Function" %>
+  </div>
+  <div class="form-group">
+    <%= f.label "jel" %><br>
+    <%= f.text_field "jel", placeholder: "Jel" %>
+  </div>
+  <div class="form-group">
+    <%= f.label "keywords" %><br>
+    <%= f.text_field "keywords", placeholder: "Keywords" %>
+  </div>
+  <div class="form-group">
+    <%= f.label "suppress" %><br>
+    <%= f.check_box "suppress" %>
+  </div>
+  <div class="form-group">
+    <%= f.label "series_id" %><br>
+    <%= f.select "series_id", all_series.map { |s| [s.sectionurlid, s.id] } %>
+  </div>
+  <div class="form-actions">
+    <%= f.submit submit_label %>
+  </div>
+<% end %>

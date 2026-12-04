@@ -1,0 +1,9 @@
+<h1>Editing Paper</h1>
+
+<% if current_user&.admin? %>
+  <p><a href="/papers/<%= paper.id %>" data-method="delete" data-confirm="Are you sure?" class="button warning">Delete Paper</a></p>
+  <%= render "form", paper: paper, all_series: all_series, form_action: "/papers/#{paper.id}", form_method: "patch", submit_label: "Update Paper" %>
+<% end %>
+
+<a href="/papers" class="button pul-icon-back">Back</a> |
+<a href="/papers/<%= paper.id %>" class="button">Show</a>

@@ -218,3 +218,132 @@ ASSISTANT:
 (Same "repec_hanami" vs "repecwp_hanami" naming note as before -- appended
 this exchange to the existing transcript at
 /usr/src/app/repecwp_hanami/claude_conversion.txt.)
+
+USER:
+please copy over the system specs from the rails application and convert
+them into hanami syntax. They should run without error, but not pass
+
+ASSISTANT:
+Ported every Rails Capybara feature spec (spec/features/*.rb) into
+spec/system/*.rb almost verbatim, with each example starting with a call
+to RSpec's `pending`, naming the specific Hanami layer that doesn't exist
+yet (e.g. "no Actions::Archives::Index / Views::Archives::Index exist
+yet"). This gives a literal, runnable checklist of porting progress
+instead of a vague sense of "mostly done" -- per the rails-to-hanami
+skill's own recommended workflow.
+
+Files added:
+- spec/support/authentication.rb -- a `sign_in` stub that raises
+  NotImplementedError (no Warden/OmniAuth session layer exists yet),
+  replacing Rails' Warden::Test::Helpers `sign_in`.
+- spec/system/archives_spec.rb, series_spec.rb, papers_spec.rb,
+  rdf_files_menu_spec.rb, tablesorter_spec.rb, accessibility_spec.rb --
+  each `RSpec.describe "...", :db, type: :feature[, js: true]`. Rails
+  path helpers (archives_path, series_path, ...) became literal strings
+  matching Rails' RESTful `resources` routes, since there are no routes
+  to generate them from yet. FactoryBot's :princeton_admin /
+  :valid_princeton_patron became rom-factory's `Factory[:user, role:
+  "admin"/"reader"]`. `Model.create!` became the repo equivalent
+  (`RepecwpHanami::Repos::*Repo.new.create(...)`).
+- accessibility_spec.rb deliberately did not add the `axe-rspec` gem --
+  there's no rendered page yet for `be_axe_clean` to audit, so the
+  pending body references a matcher that doesn't exist; that's expected.
+
+Bug caught and fixed while writing these: a `before` hook that raises
+*before* the `it` block's own `pending(...)` line runs is recorded by
+RSpec as a real failure, not pending -- `pending` only "catches" a
+failure if it's called from inside the example's actual execution.
+Three groups in tablesorter_spec.rb (Series/Archives/Papers index) had
+their `visit "..."` call inside a `before` block that would raise before
+the `it` got a chance to call `pending`; fixed by moving `pending(...)`
+to the first line of those `before` hooks as well, not just inside each
+`it`.
+
+Final state: `bundle exec rspec` reports 90 examples, 0 failures,
+42 pending. Nothing git-committed.
+
+USER:
+please copy over the views from the rails application and convert them
+into hanami syntax.
+
+ASSISTANT:
+Ported the Rails ERB views, helpers, and layout into Hanami's
+View/Template/Context/Helpers architecture, building the view layer from
+scratch since this app was generated with `--skip-view` and so had none
+of hanami-view's base scaffold yet.
+
+Investigation first: read every Rails view under app/views/{layouts,
+shared,pul-assets,archives,series,papers}, all four app/helpers/*.rb
+files, and all four controllers (application/archives/series/papers) to
+see exactly what data/auth each view needs. Generated a disposable
+`hanami new tmp_view_scaffold` app (then deleted it) purely to see what
+files a non-`--skip-view` generate would have produced, since adding
+`hanami-view` after the fact doesn't scaffold them automatically.
+
+Added `gem "hanami-view", "~> 3.0.0"` to the Gemfile, then hand-created:
+- app/view.rb -- base View class, mixing in Views::Helpers directly (so
+  expose blocks can call helper methods, not just templates) and
+  exposing a placeholder `current_user` (always nil -- no auth layer
+  exists yet), using a keyword-arg block so a future Action can override
+  it via input without any code change here.
+- app/views/context.rb -- empty Hanami::View::Context subclass.
+- app/views/helpers.rb -- ported only `format_authors`/`format_name`
+  from Rails' ApplicationHelper; `format_file_url` duplicated the Paper
+  struct's own method, and `series_link`'s `Series.find` lookup was
+  inlined into papers/show.html.erb instead (a paper's `series` is
+  already loaded via the repo's combine, and a DB lookup doesn't belong
+  in a pure Helper per the skill's guidance).
+- app/templates/layouts/app.html.erb + shared/_menu.html.erb -- ported
+  the lux-design-system/Vue layout and RDF-files menu partial nearly
+  verbatim; local asset tags are placeholders (no hanami-assets pipeline
+  wired up yet -- deliberately out of scope this pass) while the
+  external CDN tags work today; csrf_meta_tags dropped until there's a
+  real session/auth layer.
+- public/404.html, public/500.html -- plain error pages.
+- Per resource (archives/series/papers), one View class + one template
+  each for index/show/new/edit, plus a `_form` partial using
+  Hanami::Helpers::FormHelper instead of hand-written
+  simple_form_for markup. New views expose a plain Struct stand-in
+  instead of an unsaved AR record (Hanami structs are immutable and only
+  ever come from a real row). Views fetch their own data directly from
+  repos (no Actions layer exists yet), per the skill's "view fetches its
+  own data" pattern.
+- SeriesRepo gained a new public `#all_with_papers` method (the Rails
+  index view needs each series' paper count, which needs a combine the
+  existing private `#series_with_papers` wasn't exposed for).
+
+Bugs caught and fixed by actually rendering the views, not just reading
+code:
+- The shared layout's `current_user` reference raised NameError until
+  the exposure was declared `expose(:current_user, layout: true)` --
+  a plain `expose` is invisible to the layout template.
+- `Hanami::Helpers::FormHelper#form_for` unconditionally reads
+  `_context.request` for CSRF/session state, which doesn't exist until a
+  real Action calls the view -- raised Hanami::ComponentLoadError on
+  every New/Edit page. Fixed by passing `params: {}` explicitly in every
+  `_form` partial's `form_for` call, with a comment to revisit once the
+  Actions layer exists.
+
+Added spec/views/{archives,series,papers}_spec.rb (20 examples) plus a
+spec/support/view_context.rb `fake_view_context` helper (builds a real,
+minimal Hanami::Action::Request so form_for has something to read,
+since there's no Action layer yet to supply one). Also reloaded
+Factory[:user, role: "admin"] through UserRepo#get in these specs --
+same "bare rom-factory struct vs. our custom Struct subclass" gotcha hit
+earlier when testing User#admin?.
+
+Not ported (deliberately out of scope, per the skill's "land HTML first"
+guidance): *.json.jbuilder and *.rdf.erb templates, and the entire
+Actions/routes layer -- nothing here is reachable over HTTP yet.
+
+Final state: `bundle exec rspec` reports 110 examples, 0 failures,
+42 pending (same pending count as before -- this didn't touch the
+Actions/routes layer). `bundle exec yard stats` reports 100.00%
+documented. Nothing git-committed.
+
+USER:
+Please update repecwp_hanami/claude_conversion.txt with this prompt
+
+ASSISTANT:
+Appended this exchange (system specs port + views port) to this
+transcript file.

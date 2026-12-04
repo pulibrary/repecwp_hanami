@@ -11,6 +11,12 @@ module RepecwpHanami
       # @return [Array<RepecwpHanami::Structs::Series>] every series (without papers loaded)
       def all = series.to_a
 
+      # @return [Array<RepecwpHanami::Structs::Series>] every series,
+      #   each combined with its `papers` array -- used by
+      #   {RepecwpHanami::Views::Series::Index} to show a paper count per
+      #   row, mirroring the Rails index view's `series.papers.size`
+      def all_with_papers = series_with_papers.to_a
+
       # @param id [Integer] the series' primary key
       # @return [RepecwpHanami::Structs::Series]
       # @raise [ROM::TupleCountMismatchError] if no series has that id
@@ -50,7 +56,8 @@ module RepecwpHanami
 
       # @return [ROM::Relation] the `series` relation left-combined with
       #   its associated `papers`
-      private def series_with_papers = series.combine(:papers)
+      def series_with_papers = series.combine(:papers)
+      private :series_with_papers
     end
   end
 end

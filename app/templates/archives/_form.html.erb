@@ -1,0 +1,34 @@
+<%# Ported from archives/_form.html.erb. Hanami::Helpers::FormHelper
+    (layer-mapping.md §17) replaces simple_form_for -- no new gem needed,
+    it's already mixed into every template Scope. `params: {}` is passed
+    explicitly: form_for's own default reads `_context.request.params`,
+    which only exists once a real Actions::Archives::* calls this view --
+    there's no Action layer yet, so the default would raise. Drop this
+    override once that layer exists and repopulating from a failed
+    submission's params becomes meaningful. %>
+<%= form_for "archive", form_action, method: form_method, params: {} do |f| %>
+  <div class="form-group">
+    <%= f.label "handle" %>
+    <%= f.text_field "handle", placeholder: "Handle" %>
+  </div>
+  <div class="form-group">
+    <%= f.label "name" %>
+    <%= f.text_field "name", placeholder: "Name" %>
+  </div>
+  <div class="form-group">
+    <%= f.label "maintainer_email" %>
+    <%= f.text_field "maintainer_email", placeholder: "Maintainer Email" %>
+  </div>
+  <div class="form-group">
+    <%= f.label "description" %>
+    <%= f.text_field "description", placeholder: "Description" %>
+  </div>
+  <div class="form-group">
+    <%= f.label "url" %>
+    <%= f.text_field "url", placeholder: "URL" %>
+  </div>
+
+  <div class="form-actions">
+    <%= f.submit submit_label %>
+  </div>
+<% end %>
