@@ -19,6 +19,7 @@ gem "faraday"
 
 group :development do
   gem "hanami-webconsole", "~> 3.0.0"
+  gem "yard", require: false
 end
 
 group :development, :test do
