@@ -1,5 +1,5 @@
-<%# params: {} explicitly -- see archives/_form.html.erb's comment on why. %>
-<%= form_for "series", form_action, method: form_method, params: {} do |f| %>
+<%# params: left at its default -- see archives/_form.html.erb's comment on why. %>
+<%= form_for "series", form_action, method: form_method do |f| %>
   <div class="form-group">
     <%= f.label "name" %>
     <%= f.text_field "name", placeholder: "Name" %>

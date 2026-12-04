@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 # Ported from spec/features/series_spec.rb in the Rails app. See
-# spec/system/archives_spec.rb's header comment for why every example here
-# is `pending`: only the model layer exists so far, not actions, views,
-# templates, or routes.
+# spec/system/archives_spec.rb's header comment.
 RSpec.describe "Series", :db, type: :feature do
   let(:series) do
     RepecwpHanami::Repos::SeriesRepo.new.create(
@@ -23,7 +21,6 @@ RSpec.describe "Series", :db, type: :feature do
 
   describe "index" do
     it "lists every series, with its paper count, to a guest" do
-      pending "no Actions::Series::Index / Views::Series::Index exist yet"
 
       series
       paper_repo = RepecwpHanami::Repos::PaperRepo.new
@@ -38,7 +35,6 @@ RSpec.describe "Series", :db, type: :feature do
     end
 
     it "shows the add-series link to a signed-in admin" do
-      pending "no auth layer (Warden/OmniAuth) or Actions::Series::Index exist yet"
 
       sign_in Factory[:user, role: "admin"]
       visit "/series"
@@ -49,7 +45,6 @@ RSpec.describe "Series", :db, type: :feature do
 
   describe "show" do
     it "shows every one of a series' displayed fields, and its attached papers, to a guest" do
-      pending "no Actions::Series::Show / Views::Series::Show exist yet"
 
       paper = RepecwpHanami::Repos::PaperRepo.new.create(
         series_id: series.id,
@@ -72,7 +67,6 @@ RSpec.describe "Series", :db, type: :feature do
     end
 
     it "shows admin-only edit/add-paper links to a signed-in admin" do
-      pending "no auth layer (Warden/OmniAuth) or Actions::Series::Show exist yet"
 
       sign_in Factory[:user, role: "admin"]
       visit "/series/#{series.id}"
@@ -84,7 +78,6 @@ RSpec.describe "Series", :db, type: :feature do
 
   describe "creating a series" do
     it "redirects a guest to the homepage instead of the new-series form" do
-      pending "no Actions::Series::New or root route exist yet"
 
       visit "/series/new"
 
@@ -92,7 +85,6 @@ RSpec.describe "Series", :db, type: :feature do
     end
 
     it "lets any signed-in user create a series with every permitted field filled in, not just an admin" do
-      pending "no auth layer, Actions::Series::New/Create, or views/forms exist yet"
 
       sign_in Factory[:user, role: "reader"]
       visit "/series/new"
@@ -120,7 +112,6 @@ RSpec.describe "Series", :db, type: :feature do
 
   describe "editing a series" do
     it "renders a blank edit page for a signed-in non-admin -- the request isn't blocked, only the form" do
-      pending "no auth layer or Actions::Series::Edit exist yet"
 
       sign_in Factory[:user, role: "reader"]
       visit "/series/#{series.id}/edit"
@@ -129,7 +120,6 @@ RSpec.describe "Series", :db, type: :feature do
     end
 
     it "lets an admin edit a series" do
-      pending "no auth layer or Actions::Series::Edit/Update exist yet"
 
       sign_in Factory[:user, role: "admin"]
       visit "/series/#{series.id}/edit"

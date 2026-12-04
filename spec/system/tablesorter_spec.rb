@@ -1,10 +1,12 @@
 # frozen_string_literal: true
 
 # Ported from spec/features/tablesorter_spec.rb in the Rails app. See
-# spec/system/archives_spec.rb's header comment for why every example here
-# is `pending`: there is no jquery-tablesorter (or any JS asset pipeline --
-# this app was generated with --skip-assets), no views/templates with
-# sortable/filterable tables, and no JS Capybara driver configured yet.
+# spec/system/archives_spec.rb's header comment -- the index views here
+# do render sortable `table.tablesorter` markup now, and the CSS half of
+# the hanami-assets pipeline is wired up (see claude_conversion.txt), but
+# the jquery-tablesorter *JS* behavior itself hasn't been ported, and
+# (being `js: true`) these need a real JS Capybara driver, which isn't
+# configured -- so every example here stays `pending`.
 RSpec.describe "jquery-tablesorter", :db, type: :feature, js: true do
   def row_texts
     all("table.tablesorter tbody tr").map(&:text)
@@ -29,12 +31,12 @@ RSpec.describe "jquery-tablesorter", :db, type: :feature, js: true do
     end
 
     before do
-      pending "no Views::Series::Index, tablesorter assets, or JS driver exist yet"
+      pending "needs a JS driver and the tablesorter JS asset, not yet ported"
       visit "/series"
     end
 
     it "sorts rows by Name ascending, then descending, when the header is clicked" do
-      pending "no Views::Series::Index, tablesorter assets, or JS driver exist yet"
+      pending "needs a JS driver and the tablesorter JS asset, not yet ported"
 
       expect(row_texts.first).to include("Bravo Series")
 
@@ -48,7 +50,7 @@ RSpec.describe "jquery-tablesorter", :db, type: :feature, js: true do
     end
 
     it "filters rows down to the ones matching the Name filter" do
-      pending "no Views::Series::Index, tablesorter assets, or JS driver exist yet"
+      pending "needs a JS driver and the tablesorter JS asset, not yet ported"
 
       filter_column(0, "Bravo")
 
@@ -58,7 +60,7 @@ RSpec.describe "jquery-tablesorter", :db, type: :feature, js: true do
     end
 
     it "searches with a case-insensitive partial match, and clears back to every row" do
-      pending "no Views::Series::Index, tablesorter assets, or JS driver exist yet"
+      pending "needs a JS driver and the tablesorter JS asset, not yet ported"
 
       filter_column(0, "SERIES") # uppercase substring, matches both -- not a prefix of either name
 
@@ -95,12 +97,12 @@ RSpec.describe "jquery-tablesorter", :db, type: :feature, js: true do
     end
 
     before do
-      pending "no Views::Archives::Index, tablesorter assets, or JS driver exist yet"
+      pending "needs a JS driver and the tablesorter JS asset, not yet ported"
       visit "/archives"
     end
 
     it "sorts rows by Handle ascending when the header is clicked" do
-      pending "no Views::Archives::Index, tablesorter assets, or JS driver exist yet"
+      pending "needs a JS driver and the tablesorter JS asset, not yet ported"
 
       expect(row_texts.first).to include("RePEc:z")
 
@@ -110,7 +112,7 @@ RSpec.describe "jquery-tablesorter", :db, type: :feature, js: true do
     end
 
     it "filters rows down to the ones matching the Handle filter" do
-      pending "no Views::Archives::Index, tablesorter assets, or JS driver exist yet"
+      pending "needs a JS driver and the tablesorter JS asset, not yet ported"
 
       filter_column(0, "RePEc:z")
 
@@ -120,7 +122,7 @@ RSpec.describe "jquery-tablesorter", :db, type: :feature, js: true do
     end
 
     it "searches with a case-insensitive partial match, and clears back to every row" do
-      pending "no Views::Archives::Index, tablesorter assets, or JS driver exist yet"
+      pending "needs a JS driver and the tablesorter JS asset, not yet ported"
 
       filter_column(1, "archive") # lowercase substring of the Name column, matches both
 
@@ -152,14 +154,14 @@ RSpec.describe "jquery-tablesorter", :db, type: :feature, js: true do
     let!(:alpha) { RepecwpHanami::Repos::PaperRepo.new.create(series_id: series.id, title: "Alpha Paper") }
 
     before do
-      pending "no auth layer, Views::Papers::Index, tablesorter assets, or JS driver exist yet"
+      pending "needs a JS driver and the tablesorter JS asset, not yet ported"
       # papers#index is not public -- any signed-in user can reach it.
       sign_in Factory[:user, role: "reader"]
       visit "/papers"
     end
 
     it "sorts rows by Title ascending when the header is clicked" do
-      pending "no auth layer, Views::Papers::Index, tablesorter assets, or JS driver exist yet"
+      pending "needs a JS driver and the tablesorter JS asset, not yet ported"
 
       expect(row_texts.first).to include("Zeta Paper")
 
@@ -169,7 +171,7 @@ RSpec.describe "jquery-tablesorter", :db, type: :feature, js: true do
     end
 
     it "filters rows down to the ones matching the Title filter" do
-      pending "no auth layer, Views::Papers::Index, tablesorter assets, or JS driver exist yet"
+      pending "needs a JS driver and the tablesorter JS asset, not yet ported"
 
       filter_column(0, "Zeta")
 
@@ -179,7 +181,7 @@ RSpec.describe "jquery-tablesorter", :db, type: :feature, js: true do
     end
 
     it "searches with a case-insensitive partial match, and clears back to every row" do
-      pending "no auth layer, Views::Papers::Index, tablesorter assets, or JS driver exist yet"
+      pending "needs a JS driver and the tablesorter JS asset, not yet ported"
 
       filter_column(0, "paper") # lowercase substring, matches both -- not a prefix of either title
 

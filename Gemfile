@@ -18,6 +18,7 @@ gem "rake"
 gem "pg"
 gem "csv"
 gem "faraday"
+gem "warden", "~> 1.2"
 
 group :development do
   gem "hanami-webconsole", "~> 3.0.0"

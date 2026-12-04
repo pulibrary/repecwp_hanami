@@ -1,8 +1,4 @@
-<%# Ported from archives/index.html.erb. `notice` has no port yet --
-    flash isn't wired (layer-mapping.md §15), there's no action to set
-    it -- so the div is left empty rather than referencing a
-    `flash`/`session` call nothing feeds yet. %>
-<div id="notice"></div>
+<div id="notice"><%= flash[:notice] %></div>
 
 <h1>Listing Archives</h1>
 

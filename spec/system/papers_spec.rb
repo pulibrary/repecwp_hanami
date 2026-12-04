@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 # Ported from spec/features/papers_spec.rb in the Rails app. See
-# spec/system/archives_spec.rb's header comment for why every example here
-# is `pending`: only the model layer exists so far, not actions, views,
-# templates, or routes.
+# spec/system/archives_spec.rb's header comment. "destroying a paper" below
+# stays `pending` -- it needs the `data-method="delete"` JS click handler
+# this app hasn't ported, not any of actions/views/routes/auth.
 RSpec.describe "Papers", :db, type: :feature do
   let(:series) do
     RepecwpHanami::Repos::SeriesRepo.new.create(
@@ -31,7 +31,6 @@ RSpec.describe "Papers", :db, type: :feature do
 
   describe "index" do
     it "redirects a guest to the homepage instead of the papers list" do
-      pending "no Actions::Papers::Index or root route exist yet"
 
       visit "/papers"
 
@@ -39,7 +38,6 @@ RSpec.describe "Papers", :db, type: :feature do
     end
 
     it "lists every paper, with working Edit/Destroy links, to any signed-in user" do
-      pending "no auth layer, Actions::Papers::Index, or views exist yet"
 
       paper
       sign_in Factory[:user, role: "reader"]
@@ -53,7 +51,6 @@ RSpec.describe "Papers", :db, type: :feature do
 
   describe "show" do
     it "shows every one of a paper's fields to a guest, with no edit link" do
-      pending "no Actions::Papers::Show / Views::Papers::Show exist yet"
 
       visit "/papers/#{paper.id}"
 
@@ -77,7 +74,6 @@ RSpec.describe "Papers", :db, type: :feature do
     end
 
     it "shows the edit link to a signed-in admin" do
-      pending "no auth layer (Warden/OmniAuth) or Actions::Papers::Show exist yet"
 
       sign_in Factory[:user, role: "admin"]
       visit "/papers/#{paper.id}"
@@ -88,7 +84,6 @@ RSpec.describe "Papers", :db, type: :feature do
 
   describe "creating a paper" do
     it "redirects a guest to the homepage instead of the new-paper form" do
-      pending "no Actions::Papers::New or root route exist yet"
 
       visit "/papers/new"
 
@@ -96,7 +91,6 @@ RSpec.describe "Papers", :db, type: :feature do
     end
 
     it "lets any signed-in user create a paper with every field filled in, not just an admin" do
-      pending "no auth layer, Actions::Papers::New/Create, or views/forms exist yet"
 
       series # belongs_to :series requires presence -- the form picks it by sectionurlid
       sign_in Factory[:user, role: "reader"]
@@ -136,7 +130,6 @@ RSpec.describe "Papers", :db, type: :feature do
 
   describe "editing a paper" do
     it "renders a blank edit page for a signed-in non-admin -- the form itself is admin-gated" do
-      pending "no auth layer or Actions::Papers::Edit exist yet"
 
       sign_in Factory[:user, role: "reader"]
       visit "/papers/#{paper.id}/edit"
@@ -146,7 +139,6 @@ RSpec.describe "Papers", :db, type: :feature do
     end
 
     it "lets an admin edit a paper" do
-      pending "no auth layer or Actions::Papers::Edit/Update exist yet"
 
       sign_in Factory[:user, role: "admin"]
       visit "/papers/#{paper.id}/edit"
@@ -161,7 +153,7 @@ RSpec.describe "Papers", :db, type: :feature do
 
   describe "destroying a paper", js: true do
     it "lets any signed-in user destroy a paper straight from the index" do
-      pending "no auth layer, Actions::Papers::Index/Destroy, or JS driver exist yet"
+      pending "needs a JS driver and the data-method=delete click handler"
 
       paper
       sign_in Factory[:user, role: "admin"]

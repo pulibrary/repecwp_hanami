@@ -1,5 +1,5 @@
-<%# params: {} explicitly -- see archives/_form.html.erb's comment on why. %>
-<%= form_for "paper", form_action, method: form_method, class: "form-horizontal", params: {} do |f| %>
+<%# params: left at its default -- see archives/_form.html.erb's comment on why. %>
+<%= form_for "paper", form_action, method: form_method, class: "form-horizontal" do |f| %>
   <div class="form-group">
     <%= f.label "title" %>
     <%= f.text_field "title", placeholder: "Title" %>

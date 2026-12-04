@@ -1,10 +1,11 @@
 # frozen_string_literal: true
 
 # Ported from spec/features/rdf_files_menu_spec.rb in the Rails app. See
-# spec/system/archives_spec.rb's header comment for why every example here
-# is `pending`: only the model layer exists so far, not actions, views,
-# templates, or routes -- including the "RDF Files" menu partial and the
-# legacy /priarch.rdf and /priseri.rdf routes themselves.
+# spec/system/archives_spec.rb's header comment -- the main CRUD layers it
+# describes now exist. What's still missing, and why every example here
+# stays `pending`, is narrower: the "RDF Files" menu partial and the legacy
+# /priarch.rdf and /priseri.rdf routes haven't been ported, and (being
+# `js: true`) these need a real JS Capybara driver, which isn't configured.
 RSpec.describe "RDF Files menu", :db, type: :feature, js: true do
   let!(:archive) do
     RepecwpHanami::Repos::ArchiveRepo.new.create(
@@ -33,7 +34,7 @@ RSpec.describe "RDF Files menu", :db, type: :feature, js: true do
   end
 
   it "is available to a guest, with no sign in required" do
-    pending "no layout/menu partial, routes, or JS driver exist yet"
+    pending "needs a JS driver, and the RDF menu partial/routes are not yet ported"
 
     visit "/"
 
@@ -48,7 +49,7 @@ RSpec.describe "RDF Files menu", :db, type: :feature, js: true do
   end
 
   it "navigates to the Archive Description RDF file" do
-    pending "no layout/menu partial, /priarch.rdf route, or JS driver exist yet"
+    pending "needs a JS driver, and the /priarch.rdf route is not yet ported"
 
     visit "/"
     click_button "RDF Files"
@@ -61,7 +62,7 @@ RSpec.describe "RDF Files menu", :db, type: :feature, js: true do
   end
 
   it "navigates to the Series Listings RDF file" do
-    pending "no layout/menu partial, /priseri.rdf route, or JS driver exist yet"
+    pending "needs a JS driver, and the /priseri.rdf route is not yet ported"
 
     visit "/"
     click_button "RDF Files"
@@ -74,7 +75,7 @@ RSpec.describe "RDF Files menu", :db, type: :feature, js: true do
   end
 
   it "is reachable from a non-root page too" do
-    pending "no layout/menu partial, Actions::Archives::Index, or JS driver exist yet"
+    pending "needs a JS driver, and the RDF menu partial is not yet ported"
 
     visit "/archives"
     click_button "RDF Files"
