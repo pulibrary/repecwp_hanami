@@ -7,10 +7,14 @@ import * as assets from "hanami-assets";
 
 await assets.run({
   esbuildOptionsFn: (args, esbuildOptions) => {
-    // Customize your `esbuildOptions` here.
-    //
-    // Use the `args.watch` boolean as a condition to apply diffierent options
-    // when running `hanami assets watch` vs `hanami assets compile`.
+    // The npm `vue` package's "module" field points at the runtime-only
+    // build (no template compiler). Lux is mounted via Vue 3's in-DOM
+    // template feature (`createApp({}).mount('#app')`, compiling `#app`'s
+    // existing server-rendered innerHTML as its template), which needs
+    // the compiler -- without this alias, the mount silently no-ops
+    // instead of erroring (rails-to-hanami skill, layer-mapping.md §18).
+    esbuildOptions.alias ??= {};
+    esbuildOptions.alias.vue = "vue/dist/vue.esm-bundler.js";
 
     return esbuildOptions;
   },

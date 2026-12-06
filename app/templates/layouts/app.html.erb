@@ -2,23 +2,17 @@
 <html lang="en-US">
 <head>
   <title>Repec</title>
-  <%# Ported from layouts/application.html.erb. The local stylesheet is
-      now real, compiled by hanami-assets from app/assets/css/app.css
-      (see that file's header comment). The local script is still a
-      placeholder, though: app/assets/js/app.js only imports the CSS so
-      far, not the jQuery/tablesorter/Vue-mount behavior Rails'
-      application.js had -- that's a separate, not-yet-requested task
-      (layer-mapping.md §18). The CDN tags are real, external, and work
-      today regardless. %>
+  <%# Ported from layouts/application.html.erb. The stylesheet (app CSS +
+      Lux's own CSS) and script (jQuery/tablesorter + the real Vue/Lux
+      mount) are both compiled by hanami-assets from app/assets/css/app.css
+      and app/assets/js/app.js now -- no more CDN `<script>`/`<link>` tags;
+      see that file's header comment and layer-mapping.md §18. %>
   <%= stylesheet_tag "app" %>
-  <link rel="stylesheet" href="https://unpkg.com/lux-design-system@5.6.3/dist/style.css">
-  <script src="https://unpkg.com/vue@3.5.6/dist/vue.global.prod.js"></script>
-  <script src="https://unpkg.com/lux-design-system@5.6.3/dist/lux-styleguidist.iife.js"></script>
-  <script src="/application.js"></script>
-  <%# csrf_meta_tags has no port yet -- Hanami sessions/CSRF aren't
-      configured (layer-mapping.md §15), and there's no action/auth layer
-      to protect. Add this back (and the OmniAuth-login CSRF handling in
-      §4) once that layer lands. %>
+  <%# Ported `csrf_meta_tags`' essential half: a page-wide token for
+      hand-built JS requests that don't go through `form_for` (the
+      app/assets/js/ujs.js "Destroy" link handler). Every real `<form>`
+      still gets its own token straight from `form_for` instead. %>
+  <meta name="csrf-token" content="<%= request? ? csrf_token : "" %>">
 </head>
 <body>
   <div id="app">
@@ -30,5 +24,11 @@
     </main>
     <lux-library-footer type="footer"></lux-library-footer>
   </div>
+  <%# `javascript_tag` must be at the end of `<body>`, not in `<head>` --
+      esbuild's bundle here is a plain IIFE (no `defer`/`type="module"`),
+      so a `<head>` placement would run before `#app`'s content exists and
+      the Vue mount above would silently find no container
+      (layer-mapping.md §18). %>
+  <%= javascript_tag "app" %>
 </body>
 </html>

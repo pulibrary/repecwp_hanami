@@ -1,11 +1,12 @@
 # frozen_string_literal: true
 
-# Ported from spec/features/rdf_files_menu_spec.rb in the Rails app. See
-# spec/system/archives_spec.rb's header comment -- the main CRUD layers it
-# describes now exist. What's still missing, and why every example here
-# stays `pending`, is narrower: the "RDF Files" menu partial and the legacy
-# /priarch.rdf and /priseri.rdf routes haven't been ported, and (being
-# `js: true`) these need a real JS Capybara driver, which isn't configured.
+# Ported from spec/features/rdf_files_menu_spec.rb in the Rails app. The
+# "RDF Files" dropdown is `app/templates/shared/_menu.html.erb`'s
+# `<lux-menu-bar>`, now mounted for real through a real Vue/Lux bundle
+# (app/assets/js/app.js, layer-mapping.md §18), exercised here through a
+# real headless-Firefox Capybara driver (:selenium_headless). The
+# /priarch.rdf and /priseri.rdf endpoints are
+# `Actions::{Archives,Series}::Rdf`.
 RSpec.describe "RDF Files menu", :db, type: :feature, js: true do
   let!(:archive) do
     RepecwpHanami::Repos::ArchiveRepo.new.create(
@@ -34,8 +35,6 @@ RSpec.describe "RDF Files menu", :db, type: :feature, js: true do
   end
 
   it "is available to a guest, with no sign in required" do
-    pending "needs a JS driver, and the RDF menu partial/routes are not yet ported"
-
     visit "/"
 
     expect(page).to have_button("RDF Files")
@@ -49,8 +48,6 @@ RSpec.describe "RDF Files menu", :db, type: :feature, js: true do
   end
 
   it "navigates to the Archive Description RDF file" do
-    pending "needs a JS driver, and the /priarch.rdf route is not yet ported"
-
     visit "/"
     click_button "RDF Files"
     click_link "Archive Description"
@@ -62,8 +59,6 @@ RSpec.describe "RDF Files menu", :db, type: :feature, js: true do
   end
 
   it "navigates to the Series Listings RDF file" do
-    pending "needs a JS driver, and the /priseri.rdf route is not yet ported"
-
     visit "/"
     click_button "RDF Files"
     click_link "Series Listings"
@@ -75,8 +70,6 @@ RSpec.describe "RDF Files menu", :db, type: :feature, js: true do
   end
 
   it "is reachable from a non-root page too" do
-    pending "needs a JS driver, and the RDF menu partial is not yet ported"
-
     visit "/archives"
     click_button "RDF Files"
     click_link "Series Listings"

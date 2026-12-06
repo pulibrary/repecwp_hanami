@@ -47,4 +47,6 @@ group :test do
   # Web integration
   gem "capybara"
   gem "rack-test"
+  gem "selenium-webdriver"
+  gem "axe-core-rspec" # provides `require "axe-rspec"` and `be_axe_clean`
 end

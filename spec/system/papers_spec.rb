@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 # Ported from spec/features/papers_spec.rb in the Rails app. See
-# spec/system/archives_spec.rb's header comment. "destroying a paper" below
-# stays `pending` -- it needs the `data-method="delete"` JS click handler
-# this app hasn't ported, not any of actions/views/routes/auth.
+# spec/system/archives_spec.rb's header comment. "destroying a paper"
+# below runs through a real headless-Firefox Capybara driver
+# (:selenium_headless) and app/assets/js/ujs.js's data-method handler.
 RSpec.describe "Papers", :db, type: :feature do
   let(:series) do
     RepecwpHanami::Repos::SeriesRepo.new.create(
@@ -153,8 +153,6 @@ RSpec.describe "Papers", :db, type: :feature do
 
   describe "destroying a paper", js: true do
     it "lets any signed-in user destroy a paper straight from the index" do
-      pending "needs a JS driver and the data-method=delete click handler"
-
       paper
       sign_in Factory[:user, role: "admin"]
       visit "/papers"

@@ -44,5 +44,12 @@ module RepecwpHanami
     # middleware is what actually rewrites the request's HTTP method from
     # it, the same job Rails' own middleware stack does by default.
     config.middleware.use Rack::MethodOverride
+
+    # Vue's runtime template compiler (needed to mount onto #app's
+    # server-rendered innerHTML -- see app/assets/js/app.js and
+    # config/assets.js's vue alias) turns templates into callable
+    # functions via `new Function(...)`, which Hanami's default CSP
+    # `script_src` ('self' only) blocks outright (layer-mapping.md §18).
+    config.actions.content_security_policy[:script_src] += " 'unsafe-eval'"
   end
 end

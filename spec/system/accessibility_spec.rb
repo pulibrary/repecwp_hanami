@@ -1,15 +1,19 @@
 # frozen_string_literal: true
 
+require "axe-rspec"
+
 # Ported from spec/features/accessibility_spec.rb in the Rails app, which
-# required the `axe-rspec` gem for its `be_axe_clean` matcher. That gem is
-# still *not* in this app's Gemfile; the pages it would audit (series
-# index, papers index, the new-series form) do exist and render now, so
-# adding `gem "axe-rspec"` (and a JS Capybara driver, since these are
-# `js: true`) is the only remaining blocker -- then un-pend these.
+# required the `axe-core-rspec` gem (which provides `require
+# "axe-rspec"`) for its `be_axe_clean` matcher. The Rails source visited
+# the hardcoded path "/series/2" with no series set up to have that id --
+# relying on leftover seed/dev data outside the spec itself. Hanami's
+# specs run against a clean `:db`-cleaned database (see
+# spec/support/db/cleaning.rb), so that id never exists here; visit a
+# series this spec creates itself instead, which audits the same "list of
+# papers" (series show) page without that fragility.
 RSpec.describe "accessibility", :db, type: :feature, js: true do
   context "series listing page" do
     before do
-      pending "needs axe-rspec in the Gemfile and a JS Capybara driver"
       visit "/"
     end
 
@@ -20,9 +24,14 @@ RSpec.describe "accessibility", :db, type: :feature, js: true do
   end
 
   context "list of papers" do
+    let!(:series) do
+      RepecwpHanami::Repos::SeriesRepo.new.create(
+        name: "Working Papers", handle: "wp", provider_homepage: "https://example.org"
+      )
+    end
+
     before do
-      pending "needs axe-rspec in the Gemfile and a JS Capybara driver"
-      visit "/series/2"
+      visit "/series/#{series.id}"
     end
 
     it "complies with wcag" do
@@ -33,7 +42,6 @@ RSpec.describe "accessibility", :db, type: :feature, js: true do
 
   context "adding a new series" do
     before do
-      pending "needs axe-rspec in the Gemfile and a JS Capybara driver"
       sign_in Factory[:user, role: "admin"]
       visit "/series/new"
     end
