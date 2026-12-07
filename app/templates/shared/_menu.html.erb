@@ -1,9 +1,12 @@
-<%# Ported from pul-assets/_menu.html.erb. priarch_path/priseri_path (the
-    legacy RDF-dump routes) don't exist yet, so their hrefs are literal
-    strings -- see spec/system/rdf_files_menu_spec.rb, which already
-    expects exactly these two paths. script_name (an asset-prefix helper
-    tied to Rails' Sprockets config) has no Hanami equivalent and isn't
-    needed here, so it's dropped from both hrefs. %>
+<%# Ported from pul-assets/_menu.html.erb. There's no Hanami path-helper
+    equivalent to Rails' `priarch_path`/`priseri_path`, so their hrefs are
+    literal strings instead -- see spec/system/rdf_files_menu_spec.rb.
+    script_name (an asset-prefix helper tied to Rails' Sprockets config)
+    has no Hanami equivalent and isn't needed here, so it's dropped from
+    both hrefs. The "Login" link's `method: 'post'` becomes a real
+    `data-method="post"` attribute (Lux's own convention for this, same
+    as a Rails `link_to method:` -- see `<lux-menu-bar>`'s docs in
+    node_modules), handled by app/assets/js/ujs.js. %>
 <lux-menu-bar type="main-menu" :menu-items="[
   {name: 'RDF Files', children: [
     {name: 'Archive Description', href: '/priarch.rdf'},

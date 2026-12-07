@@ -13,6 +13,11 @@
       app/assets/js/ujs.js "Destroy" link handler). Every real `<form>`
       still gets its own token straight from `form_for` instead. %>
   <meta name="csrf-token" content="<%= request? ? csrf_token : "" %>">
+  <%# A second, separately-formatted token for the "Login" link's POST to
+      `/auth/entra_id` -- OmniAuth's own request-phase CSRF check, not
+      Hanami's (see app/views/helpers.rb's `omniauth_authenticity_token`
+      doc for why these can't be the same token). %>
+  <meta name="omniauth-authenticity-token" content="<%= request? ? omniauth_authenticity_token : "" %>">
 </head>
 <body>
   <div id="app">

@@ -4,13 +4,20 @@ module RepecwpHanami
   class Routes < Hanami::Routes
     # Ported from the Rails app's `config/routes.rb`: `resources
     # :archives/:series/:papers` plus `root 'series#index'`. The
-    # per-series `pri_handle` routes and `/auth/entra_id/callback`/`/logout`
-    # are deliberately not ported yet (no real OmniAuth login flow -- see
-    # layer-mapping.md §4).
+    # per-series `pri_handle` routes (legacy per-series RDF dumps) are
+    # deliberately not ported yet -- a separate, not-yet-requested gap.
     root to: "series.index"
 
     get "/priarch.rdf", to: "archives.rdf"
     get "/priseri.rdf", to: "series.rdf"
+
+    # No route for `/auth/entra_id` itself (the request phase) -- the
+    # `OmniAuth::Builder` middleware in config/app.rb intercepts that path
+    # before it ever reaches this router, same as in the Rails app
+    # (layer-mapping.md §4).
+    get "/auth/entra_id/callback", to: "omniauth_callbacks.entra_id"
+    get "/auth/failure", to: "omniauth_callbacks.failure"
+    get "/logout", to: "sessions.destroy"
 
     get "/archives", to: "archives.index"
     get "/archives/new", to: "archives.new"

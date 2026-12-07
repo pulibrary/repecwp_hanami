@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "rack/protection/authenticity_token"
+
 module RepecwpHanami
   module Views
     # Mixed into `Hanami::View::Scope` by naming convention (template
@@ -37,6 +39,32 @@ module RepecwpHanami
             workplace: paper.public_send(:"author#{n}workplace")
           }
         end
+      end
+
+      # A real, correctly-formatted CSRF token for OmniAuth's own
+      # request-phase check (`OmniAuth::AuthenticityTokenProtection`,
+      # which guards the "Login" link's POST to `/auth/entra_id`).
+      #
+      # NOT the same token Hanami's own CSRF protection uses (see the
+      # `<meta name="csrf-token">` tag in the layout) -- that one is a
+      # plain, unmasked `SecureRandom.hex` string, while
+      # `Rack::Protection::AuthenticityToken` (what
+      # `OmniAuth::AuthenticityTokenProtection` is built on) expects its
+      # own masked, base64 format; feeding it the wrong kind decodes
+      # without raising but never validates, which looks identical to a
+      # missing-token bug and is easy to chase in the wrong place
+      # (layer-mapping.md §4). `path: nil` (the default) builds one
+      # global, page-wide token good for any path/verb on this session --
+      # the same shape Rails' own `csrf_meta_tags` produces -- rather than
+      # a token baked into one specific link's query string.
+      #
+      # @param session [Rack::Request::Session] defaults to the current
+      #   request's session; must be passed explicitly from a View
+      #   `expose` block, where a bare `session` call can't resolve (see
+      #   {RepecwpHanami::Views::Helpers} module doc)
+      # @return [String] the masked, base64-encoded token
+      def omniauth_authenticity_token(path = nil, verb: :post, session: self.session)
+        Rack::Protection::AuthenticityToken.token(session, path:, method: verb)
       end
 
       private

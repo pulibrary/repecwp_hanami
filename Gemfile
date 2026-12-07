@@ -19,6 +19,8 @@ gem "pg"
 gem "csv"
 gem "faraday"
 gem "warden", "~> 1.2"
+gem "omniauth"
+gem "omniauth-entra-id"
 
 group :development do
   gem "hanami-webconsole", "~> 3.0.0"

@@ -637,3 +637,101 @@ Please update repecwp_hanami/claude_conversion.txt with this prompt
 ASSISTANT:
 Appended this exchange (JS driver + un-pending every remaining system
 spec) to this transcript file.
+
+USER:
+What functionality did we miss in the rails application?
+
+ASSISTANT:
+A pure research turn, no code changes -- read through the Rails
+source app's controllers/models/helpers/rake tasks/initializers and
+compared each against what's actually been ported so far. Flagged,
+but did not act on without confirmation:
+
+- **Login/logout entirely missing.** The Rails app's
+  `omniauth_callbacks_controller.rb` and `logout_controller.rb`, plus
+  `config/initializers/omniauth.rb`, have no Hanami-side counterpart
+  at all yet -- the menu already renders Login/Logout links (from an
+  earlier turn), but they 404/error, since nothing is wired up behind
+  them.
+- JSON API format (the Rails app's `*.json.jbuilder` templates for
+  archives/series/papers) -- not ported, only HTML and the two RDF
+  dump formats exist on the Hanami side.
+- Per-series legacy RDF dump (`series/show.rdf.erb`, reached via the
+  old `pri_handle`-style routes) -- only the archive-level/series-level
+  *index* RDF dumps (`priarch.rdf`/`priseri.rdf`) were ported, not the
+  per-record one.
+- `rake repec:url_check` (the Rails app's paper-URL-liveness checker)
+  and the `health_monitor` initializer -- not ported; lower priority,
+  no system spec exercises either.
+
+Of these, only the login/logout gap got picked up immediately, in the
+next exchange below -- the rest remain open and unconfirmed.
+
+USER:
+login is not working.  The error is "No route found for POST
+/auth/entra_id" Is Omniauth Entra installed?
+
+ASSISTANT:
+Confirmed by grepping the Hanami app's Gemfile/config/routes.rb: no,
+not installed at all on this side -- no `omniauth`/`omniauth-entra-id`
+gems, no `OmniAuth::Builder` middleware, no `/auth/*` routes. The
+Rails source app has all of this fully configured
+(`config/initializers/omniauth.rb`,
+`omniauth_callbacks_controller.rb`). Asked the user whether to port
+the real Entra ID login now; they confirmed "Yes, port it now."
+
+Ported it following layer-mapping.md §4, including its two
+documented, non-obvious gotchas (addressed up front, not discovered
+by trial and error):
+
+- **OmniAuth's own CSRF check is a different token format than
+  Hanami's.** OmniAuth's request-phase middleware
+  (`OmniAuth::AuthenticityTokenProtection`) guards POST
+  `/auth/entra_id` with `Rack::Protection::AuthenticityToken`'s
+  masked/base64 format; Hanami's own CSRF token is a plain unmasked
+  `SecureRandom.hex` string. Reusing the existing `csrf-token` meta
+  tag/field would silently and permanently fail this check. Added a
+  second, separate `omniauth_authenticity_token` helper (in
+  app/views/helpers.rb) and a second meta tag
+  (`omniauth-authenticity-token`) in the layout, and extended
+  app/assets/js/ujs.js's `data-method` form-rebuild to attach both
+  tokens.
+- **Chrome enforces CSP `form-action` across a form's whole redirect
+  chain** (the POST to `/auth/entra_id` 302s straight to
+  `login.microsoftonline.com`); Firefox does not, so headless-Firefox
+  system specs can't catch a regression here. Allowlisted
+  `https://login.microsoftonline.com` in
+  `config.actions.content_security_policy[:form_action]` up front.
+
+Also added: `config/settings.rb` entries for
+`entra_client_id`/`entra_client_secret`/`entra_tenant_id` (same env
+var names as Rails); `Actions::OmniauthCallbacks::EntraId` (builds the
+same `{provider, uid}` hash the Rails controller did -- `uid` is the
+Entra token's `unique_name` claim with `@princeton.edu` stripped --
+looks the user up via `UserRepo#from_omniauth`, and logs them in via
+`warden_session(request).set_user(user)`, passing the whole user
+struct rather than a bare uid, to match this app's own
+`serialize_into_session(&:uid)` convention from an earlier turn, not
+the skill's literal example); `Actions::OmniauthCallbacks::Failure`
+(OmniAuth's `on_failure` redirects to `/auth/failure` on any strategy
+failure, which 404s without an explicit route+action); and
+`Actions::Sessions::Destroy` for `/logout`.
+
+Wrote a throwaway `spec/system/zz_omniauth_debug_spec.rb` using
+`OmniAuth.config.test_mode`/`mock_auth` to click through the real
+Login -> admin-link-appears -> Logout flow, plus the
+not-authorized-user path -- nothing in the existing 110-example suite
+exercised any of this new code. First run failed both examples on
+`click_button "Login"`/`have_button "Logout ..."`: `<lux-menu-bar>`
+renders its menu items as plain `<a>` tags (confirmed by dumping the
+live DOM), not buttons, so the spec itself was wrong, not the
+app -- switched to `click_link`/`have_link` and both examples passed
+immediately. Deleted the debug spec afterward per the established
+pattern; `bundle exec rspec` is still 110 examples, 0 failures.
+
+USER:
+Please update repecwp_hanami/claude_conversion.txt with this prompt
+
+ASSISTANT:
+Appended this exchange (missed-functionality audit + real Entra ID
+login/logout port, verified end-to-end) to this transcript file.

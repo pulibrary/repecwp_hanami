@@ -32,6 +32,19 @@ document.addEventListener("click", (event) => {
     form.append(csrfField);
   }
 
+  // Only the "Login" link (POST to /auth/entra_id) actually needs this --
+  // it's harmless to attach to every other data-method link too, since
+  // nothing else reads an `authenticity_token` param. Simpler than
+  // conditionally checking the link's destination.
+  const omniauthMeta = document.querySelector('meta[name="omniauth-authenticity-token"]');
+  if (omniauthMeta) {
+    const omniauthField = document.createElement("input");
+    omniauthField.type = "hidden";
+    omniauthField.name = "authenticity_token";
+    omniauthField.value = omniauthMeta.content;
+    form.append(omniauthField);
+  }
+
   document.body.append(form);
   form.submit();
 });

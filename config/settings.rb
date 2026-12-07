@@ -10,5 +10,14 @@ module RepecwpHanami
     setting :session_secret,
             default: "repecwp_hanami development only secret -- do not use this value anywhere else",
             constructor: Types::String
+
+    # Same env var names as the Rails app's config/initializers/omniauth.rb
+    # (ENTRA_CLIENT_ID/ENTRA_CLIENT_SECRET/ENTRA_TENANT_ID). Left unset by
+    # default -- `OmniAuth::Strategies::EntraId#client` only raises once an
+    # actual request reaches the request/callback phase, not at boot, so
+    # dev/test without real credentials still boots fine.
+    setting :entra_client_id, constructor: Types::String.optional
+    setting :entra_client_secret, constructor: Types::String.optional
+    setting :entra_tenant_id, constructor: Types::String.optional
   end
 end

@@ -2,6 +2,8 @@
 
 require "hanami"
 require "warden"
+require "omniauth"
+require "omniauth-entra-id"
 
 module RepecwpHanami
   class App < Hanami::App
@@ -21,12 +23,7 @@ module RepecwpHanami
     # enabled -- no template changes needed for that.
     config.actions.sessions = :cookie, {secret: Hanami.app.settings.session_secret}
 
-    # Replaces Devise/OmniAuth (layer-mapping.md §4). No OmniAuth
-    # provider is wired up yet -- there's no real Entra ID login flow to
-    # click through yet, only the `before :set_current_user` lookup on
-    # the base Action and the `sign_in` test helper
-    # (Warden::Test::Helpers), both of which only need `request.env
-    # ["warden"]` to exist, not a configured strategy.
+    # Replaces Devise/OmniAuth (layer-mapping.md §4).
     #
     # Serialize by `uid` (not the whole struct) so the session cookie only
     # ever has to Marshal a String, and so `serialize_from_session` goes
@@ -36,6 +33,18 @@ module RepecwpHanami
     Warden::Manager.serialize_from_session { |uid| Hanami.app["repos.user_repo"].find_by_uid(uid) }
 
     config.middleware.use Warden::Manager
+
+    # Real Entra ID (Azure AD) SSO, same strategy/env-var names as the
+    # Rails app's config/initializers/omniauth.rb. Left configured even
+    # with no real credentials set (settings default to nil) -- the
+    # strategy only raises once an actual request reaches it, not at
+    # boot (layer-mapping.md §4).
+    config.middleware.use OmniAuth::Builder do
+      provider :entra_id,
+               client_id: Hanami.app.settings.entra_client_id,
+               client_secret: Hanami.app.settings.entra_client_secret,
+               tenant_id: Hanami.app.settings.entra_tenant_id
+    end
 
     # A PATCH/PUT/DELETE `<form>` (no real HTTP verb besides GET/POST
     # exists in HTML) submits as POST with a hidden `_method` field --
@@ -51,5 +60,14 @@ module RepecwpHanami
     # functions via `new Function(...)`, which Hanami's default CSP
     # `script_src` ('self' only) blocks outright (layer-mapping.md §18).
     config.actions.content_security_policy[:script_src] += " 'unsafe-eval'"
+
+    # Chrome enforces CSP's `form_action` across a form submission's
+    # *entire* redirect chain, not just the initial (same-origin) target
+    # -- so the Login form's POST to `/auth/entra_id`, which 302s straight
+    # to Entra ID, gets silently blocked by the default `form_action:
+    # 'self'` the instant it leaves this origin. Firefox doesn't enforce
+    # this, so the `js: true` system-spec suite (headless Firefox) can't
+    # catch a regression here (layer-mapping.md §4/§18).
+    config.actions.content_security_policy[:form_action] += " https://login.microsoftonline.com"
   end
 end
