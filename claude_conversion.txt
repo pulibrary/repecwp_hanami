@@ -735,3 +735,52 @@ Please update repecwp_hanami/claude_conversion.txt with this prompt
 ASSISTANT:
 Appended this exchange (missed-functionality audit + real Entra ID
 login/logout port, verified end-to-end) to this transcript file.
+
+USER:
+Please implement the RDF routes
+
+ASSISTANT:
+Ported the one remaining flagged gap: the per-series legacy RDF dump
+(`series/show.rdf.erb`, reached in the Rails app via its `pri_handle`
+route hack:
+`get "#{ser.pri_handle}/#{ser.pri_handle}", to: 'series#show', id:
+ser.id, format: true`, one literal static route generated per series
+row at boot).
+
+Deliberately did not port this literally. Baking a route per DB row
+into config/routes.rb's class body means querying the database while
+the router itself is being built -- fragile, since the DB isn't
+guaranteed to be up whenever this file loads (asset precompile,
+console boot, a rake task) -- and a brand-new series' legacy URL
+wouldn't work until the next deploy/restart. Ported it instead as a
+single dynamic route, `get "/:pri_handle/:pri_handle2.rdf", to:
+"series.papers_rdf"`, looking the series up by `pri_handle` at request
+time. Confirmed via a quick `Mustermann.new(..., type: :rails)` check
+that a dynamic segment followed by a literal `.rdf` suffix
+(`:pri_handle2.rdf`) parses correctly -- it does not match `/pu/pu`
+or `/pu/pu.json`, only `/pu/pu.rdf`, and doesn't shadow
+`/archives/new` or similar static routes. Only the `.rdf` format was
+ported (the html/json formats the Rails route also exposed at that
+same two-segment URL are already reachable at `/series/:id`, just
+under the normal URL for the same record).
+
+Added:
+- `SeriesRepo#find_with_papers_by_pri_handle` (a `.where(pri_handle:)
+  .one` lookup on the existing `series_with_papers` combine, returning
+  `nil` rather than raising when nothing matches).
+- `Actions::Series::PapersRdf` -- a dedicated action (not a format
+  branch on `Actions::Series::Show`, same reasoning as
+  `Actions::Archives::Rdf`/`Actions::Series::Rdf`, layer-mapping.md
+  §6): 404s if the two path segments don't match or no series has
+  that `pri_handle`, else builds each paper's ReDIF-Paper entry
+  directly (bypassing the view/template layer), reusing the existing
+  `Views::Helpers#format_authors`/`#format_name` by including that
+  module directly into the action rather than duplicating the
+  author-formatting loop a third time.
+- `spec/requests/series_papers_rdf_spec.rb` -- 4 examples (full
+  rendering, blank-optional-field omission, both 404 paths). No
+  Rails-side spec existed to port from; the source app never tested
+  this route either.
+
+`bundle exec rspec` is now 114 examples, 0 failures -- confirmed
+stable across two different `--seed` values.

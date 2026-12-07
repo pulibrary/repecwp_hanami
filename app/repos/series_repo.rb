@@ -28,6 +28,17 @@ module RepecwpHanami
       # @raise [ROM::TupleCountMismatchError] if no series has that id
       def get_with_papers(id) = series_with_papers.by_pk(id).one!
 
+      # Used by {RepecwpHanami::Actions::Series::PapersRdf} (the legacy
+      # per-series `/:pri_handle/:pri_handle.rdf` route) to look the
+      # series up at request time instead of baking a static route per
+      # row in at boot, the way the Rails source's `pri_handle` route
+      # hack did.
+      #
+      # @param pri_handle [String] the series' legacy `pri_handle` column
+      # @return [RepecwpHanami::Structs::Series, nil] combined with its
+      #   `papers` array, or `nil` if no series has that `pri_handle`
+      def find_with_papers_by_pri_handle(pri_handle) = series_with_papers.where(pri_handle:).one
+
       # Persists a new series, stamping `created_at`/`updated_at` by hand
       # since ROM does not manage these columns automatically.
       #
