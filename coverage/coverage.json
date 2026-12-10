@@ -1,0 +1,1462 @@
+{
+  "$schema": "https://raw.githubusercontent.com/simplecov-ruby/simplecov/main/schemas/coverage-v1.3.schema.json",
+  "meta": {
+    "schema_version": "1.3",
+    "simplecov_version": "1.3.2",
+    "command_name": "RSpec",
+    "command_names": [
+      "RSpec"
+    ],
+    "project_name": "Repecwp hanami",
+    "timestamp": "2026-12-09T17:50:56.184+00:00",
+    "root": "/usr/src/app/repecwp_hanami",
+    "commit": "6e8e1cd31a4071ba0228d3879376cf4b174b6e49",
+    "primary_coverage": "line",
+    "line_coverage": true,
+    "branch_coverage": false,
+    "method_coverage": false
+  },
+  "total": {
+    "lines": {
+      "covered": 114,
+      "missed": 0,
+      "omitted": 350,
+      "total": 114,
+      "percent": 100.0,
+      "strength": 65.54385964912281
+    }
+  },
+  "coverage": {
+    "app/db/relation.rb": {
+      "source": [
+        "# frozen_string_literal: true",
+        "",
+        "require \"hanami/db/relation\"",
+        "",
+        "module RepecwpHanami",
+        "  # Base classes for the database layer.",
+        "  module DB",
+        "    # Base class for every relation in `app/relations/`.",
+        "    #",
+        "    # @abstract",
+        "    class Relation < Hanami::DB::Relation",
+        "    end",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        null,
+        null,
+        1,
+        null,
+        1,
+        null,
+        1,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 4,
+      "missed_lines": 0,
+      "omitted_lines": 10,
+      "total_lines": 4
+    },
+    "app/db/repo.rb": {
+      "source": [
+        "# frozen_string_literal: true",
+        "",
+        "require \"hanami/db/repo\"",
+        "",
+        "module RepecwpHanami",
+        "  module DB",
+        "    # Base class for every repo in `app/repos/`.",
+        "    #",
+        "    # @abstract",
+        "    class Repo < Hanami::DB::Repo",
+        "    end",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        null,
+        null,
+        1,
+        null,
+        1,
+        1,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 4,
+      "missed_lines": 0,
+      "omitted_lines": 9,
+      "total_lines": 4
+    },
+    "app/db/struct.rb": {
+      "source": [
+        "# frozen_string_literal: true",
+        "",
+        "require \"hanami/db/struct\"",
+        "",
+        "module RepecwpHanami",
+        "  module DB",
+        "    # Base class for every database-backed struct in `app/structs/`.",
+        "    #",
+        "    # @abstract",
+        "    class Struct < Hanami::DB::Struct",
+        "    end",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        null,
+        null,
+        1,
+        null,
+        1,
+        1,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 4,
+      "missed_lines": 0,
+      "omitted_lines": 9,
+      "total_lines": 4
+    },
+    "app/operation.rb": {
+      "source": [
+        "# auto_register: false",
+        "# frozen_string_literal: true",
+        "",
+        "require \"dry/operation\"",
+        "",
+        "module RepecwpHanami",
+        "  # Base class for every operation. Subclasses build `call` from `step`s; the first",
+        "  # step that returns a `Failure` stops the operation and becomes its result.",
+        "  #",
+        "  # @abstract Subclass it in `app/operations/`.",
+        "  class Operation < Dry::Operation",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        null,
+        null,
+        null,
+        1,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 3,
+      "missed_lines": 0,
+      "omitted_lines": 10,
+      "total_lines": 3
+    },
+    "app/operations/check_paper_url.rb": {
+      "source": [
+        "# frozen_string_literal: true",
+        "",
+        "require \"faraday\"",
+        "",
+        "module RepecwpHanami",
+        "  # Business logic that can fail. Each operation returns a `Dry::Monads` result",
+        "  # (`Success` or `Failure`) instead of raising, so callers can pattern-match on it.",
+        "  module Operations",
+        "    # Checks that a paper's URL responds. Replaces the Rails `Paper#check_url` method,",
+        "    # which moved out of the struct because it makes a network request.",
+        "    #",
+        "    # @example In a rake task",
+        "    #   case RepecwpHanami::Operations::CheckPaperUrl.new.call(paper)",
+        "    #   in Dry::Monads::Result::Success(response) then puts response.status",
+        "    #   in Dry::Monads::Result::Failure(:no_url) then puts \"No URL\"",
+        "    #   in Dry::Monads::Result::Failure(message) then puts \"Error: #{message}\"",
+        "    #   end",
+        "    class CheckPaperUrl < RepecwpHanami::Operation",
+        "      # Sends a GET request to the paper's URL.",
+        "      #",
+        "      # Any HTTP status counts as success; check `response.status` to tell a working",
+        "      # link from a broken one.",
+        "      #",
+        "      # @param paper [RepecwpHanami::Structs::Paper] a paper loaded with its `url`",
+        "      # @return [Dry::Monads::Success<Faraday::Response>] the URL answered",
+        "      # @return [Dry::Monads::Failure<:no_url>] the paper has no URL (Rails returned nil)",
+        "      # @return [Dry::Monads::Failure<String>] the request failed, with the error message",
+        "      #   (Rails raised instead)",
+        "      def call(paper)",
+        "        url = step url_for(paper)",
+        "        step fetch(url)",
+        "      end",
+        "",
+        "      private",
+        "",
+        "      # @param paper [RepecwpHanami::Structs::Paper]",
+        "      # @return [Dry::Monads::Result] Success(url), or Failure(:no_url) when it is nil",
+        "      def url_for(paper)",
+        "        paper.url.nil? ? Failure(:no_url) : Success(paper.url)",
+        "      end",
+        "",
+        "      # @param url [String]",
+        "      # @return [Dry::Monads::Result] Success(response), or Failure(message) when",
+        "      #   Faraday raises or the URL cannot be parsed",
+        "      def fetch(url)",
+        "        Success(Faraday.get(url))",
+        "      rescue Faraday::Error, URI::InvalidURIError => e",
+        "        Failure(e.message)",
+        "      end",
+        "    end",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        null,
+        null,
+        1,
+        null,
+        1,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        7,
+        6,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        1,
+        7,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        6,
+        null,
+        3,
+        null,
+        null,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 13,
+      "missed_lines": 0,
+      "omitted_lines": 39,
+      "total_lines": 13
+    },
+    "app/relations/archives.rb": {
+      "source": [
+        "# frozen_string_literal: true",
+        "",
+        "module RepecwpHanami",
+        "  # ROM relations: one class per database table. A relation declares the table's",
+        "  # schema (inferred from the database) and its associations, and nothing else.",
+        "  # Query and persistence methods belong in {RepecwpHanami::Repos}.",
+        "  module Relations",
+        "    # The `archives` table: RePEc archives (the top-level RePEc handle, e.g.",
+        "    # `RePEc:pri`, and who maintains it).",
+        "    #",
+        "    # Ported from the Rails `Archive` model, which had no associations.",
+        "    class Archives < RepecwpHanami::DB::Relation",
+        "      schema :archives, infer: true",
+        "    end",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        1,
+        1,
+        null,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 4,
+      "missed_lines": 0,
+      "omitted_lines": 12,
+      "total_lines": 4
+    },
+    "app/relations/papers.rb": {
+      "source": [
+        "# frozen_string_literal: true",
+        "",
+        "module RepecwpHanami",
+        "  module Relations",
+        "    # The `papers` table: one working paper, with up to five authors stored as flat",
+        "    # `author<N>first/mid/last/workplace` columns, as in the Rails app.",
+        "    #",
+        "    # Ported from the Rails `Paper` model.",
+        "    #",
+        "    # Associations:",
+        "    # - `belongs_to :series` (via `papers.series_id`, a real foreign key)",
+        "    class Papers < RepecwpHanami::DB::Relation",
+        "      schema :papers, infer: true do",
+        "        associations do",
+        "          belongs_to :series",
+        "        end",
+        "      end",
+        "    end",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        null,
+        null,
+        1,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        1,
+        1,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 6,
+      "missed_lines": 0,
+      "omitted_lines": 14,
+      "total_lines": 6
+    },
+    "app/relations/series.rb": {
+      "source": [
+        "# frozen_string_literal: true",
+        "",
+        "module RepecwpHanami",
+        "  module Relations",
+        "    # The `series` table: a RePEc working-paper series (e.g. the Industrial Relations",
+        "    # Section's \"Working Papers\"), identified within the app by `sectionurlid`.",
+        "    #",
+        "    # Ported from the Rails `Series` model.",
+        "    #",
+        "    # Associations:",
+        "    # - `has_many :papers` (via `papers.series_id`)",
+        "    class Series < RepecwpHanami::DB::Relation",
+        "      schema :series, infer: true do",
+        "        associations do",
+        "          has_many :papers",
+        "        end",
+        "      end",
+        "    end",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        null,
+        null,
+        1,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        1,
+        1,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 6,
+      "missed_lines": 0,
+      "omitted_lines": 14,
+      "total_lines": 6
+    },
+    "app/relations/users.rb": {
+      "source": [
+        "# frozen_string_literal: true",
+        "",
+        "module RepecwpHanami",
+        "  module Relations",
+        "    # The `users` table: people allowed to log in via Entra ID (OmniAuth). Users are",
+        "    # looked up by `provider` and `uid`; `role` decides admin access.",
+        "    #",
+        "    # Ported from the Rails `User` model, after its Devise columns were removed.",
+        "    class Users < RepecwpHanami::DB::Relation",
+        "      schema :users, infer: true",
+        "    end",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        null,
+        null,
+        1,
+        1,
+        null,
+        null,
+        null,
+        null,
+        1,
+        1,
+        null,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 4,
+      "missed_lines": 0,
+      "omitted_lines": 9,
+      "total_lines": 4
+    },
+    "app/repos/archive_repo.rb": {
+      "source": [
+        "# frozen_string_literal: true",
+        "",
+        "module RepecwpHanami",
+        "  # Repositories: every query and write for a table goes through its repo, replacing",
+        "  # ActiveRecord calls such as `Archive.find`, `.create` and `.where`. ROM does not",
+        "  # manage timestamps, so each repo sets `created_at`/`updated_at` itself.",
+        "  #",
+        "  # Repos are registered in the app container, e.g. `Hanami.app[\"repos.archive_repo\"]`.",
+        "  module Repos",
+        "    # Reads and writes {RepecwpHanami::Structs::Archive} records.",
+        "    class ArchiveRepo < RepecwpHanami::DB::Repo",
+        "      # @return [Array<RepecwpHanami::Structs::Archive>] every archive, ordered by id",
+        "      def all = archives.order(:id).to_a",
+        "",
+        "      # @param id [Integer] the archive's primary key",
+        "      # @return [RepecwpHanami::Structs::Archive]",
+        "      # @raise [ROM::TupleCountMismatchError] if no archive has that id",
+        "      def get(id) = archives.by_pk(id).one!",
+        "",
+        "      # Creates an archive, setting both timestamps to now.",
+        "      #",
+        "      # @param attributes [Hash{Symbol => Object}] column values (`handle`, `name`, ...)",
+        "      # @return [RepecwpHanami::Structs::Archive] the new archive",
+        "      def create(attributes)",
+        "        now = Time.now",
+        "        archives.changeset(:create, attributes.merge(created_at: now, updated_at: now)).commit",
+        "      end",
+        "",
+        "      # Updates an archive and sets `updated_at` to now.",
+        "      #",
+        "      # @param id [Integer] the archive's primary key",
+        "      # @param attributes [Hash{Symbol => Object}] the columns to change",
+        "      # @return [RepecwpHanami::Structs::Archive, nil] the updated archive, or nil if",
+        "      #   no archive has that id",
+        "      def update(id, attributes)",
+        "        archives.by_pk(id).changeset(:update, attributes.merge(updated_at: Time.now)).commit",
+        "      end",
+        "",
+        "      # @param id [Integer] the archive's primary key",
+        "      # @return [Integer] the number of rows deleted (0 or 1)",
+        "      def delete(id) = archives.by_pk(id).delete",
+        "    end",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        1,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        8,
+        8,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        2,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 11,
+      "missed_lines": 0,
+      "omitted_lines": 33,
+      "total_lines": 11
+    },
+    "app/repos/paper_repo.rb": {
+      "source": [
+        "# frozen_string_literal: true",
+        "",
+        "require \"csv\"",
+        "",
+        "module RepecwpHanami",
+        "  module Repos",
+        "    # Reads and writes {RepecwpHanami::Structs::Paper} records. Reads always load the",
+        "    # paper's series, so {RepecwpHanami::Structs::Paper#format_file_url} works on the",
+        "    # result.",
+        "    class PaperRepo < RepecwpHanami::DB::Repo",
+        "      # @return [Array<RepecwpHanami::Structs::Paper>] every paper with its `series`,",
+        "      #   ordered by id",
+        "      def all = papers.combine(:series).order(:id).to_a",
+        "",
+        "      # @param id [Integer] the paper's primary key",
+        "      # @return [RepecwpHanami::Structs::Paper] the paper with its `series`",
+        "      # @raise [ROM::TupleCountMismatchError] if no paper has that id",
+        "      def get(id) = papers.combine(:series).by_pk(id).one!",
+        "",
+        "      # Creates a paper, setting both timestamps to now.",
+        "      #",
+        "      # @param attributes [Hash{Symbol => Object}] column values (`title`, `series_id`, ...)",
+        "      # @return [RepecwpHanami::Structs::Paper] the new paper (without its series)",
+        "      # @raise [ROM::SQL::ForeignKeyConstraintError] if `series_id` names no series",
+        "      def create(attributes)",
+        "        now = Time.now",
+        "        papers.changeset(:create, attributes.merge(created_at: now, updated_at: now)).commit",
+        "      end",
+        "",
+        "      # Updates a paper and sets `updated_at` to now.",
+        "      #",
+        "      # @param id [Integer] the paper's primary key",
+        "      # @param attributes [Hash{Symbol => Object}] the columns to change",
+        "      # @return [RepecwpHanami::Structs::Paper, nil] the updated paper (without its",
+        "      #   series), or nil if no paper has that id",
+        "      def update(id, attributes)",
+        "        papers.by_pk(id).changeset(:update, attributes.merge(updated_at: Time.now)).commit",
+        "      end",
+        "",
+        "      # @param id [Integer] the paper's primary key",
+        "      # @return [Integer] the number of rows deleted (0 or 1)",
+        "      def delete(id) = papers.by_pk(id).delete",
+        "",
+        "      # Creates one paper per row of a CSV file whose headers are `papers` column",
+        "      # names. Replaces the Rails `Paper.import` class method.",
+        "      #",
+        "      # All rows are inserted in one transaction: if any row fails, none are saved.",
+        "      #",
+        "      # @note Unlike Rails' `create!`, which raised on an unknown attribute, columns",
+        "      #   that `papers` does not have are silently ignored.",
+        "      #",
+        "      # @param csv_path [String] path to the CSV file",
+        "      # @return [void]",
+        "      # @raise [Errno::ENOENT] if the file does not exist",
+        "      # @raise [ROM::SQL::Error] if a row cannot be inserted (e.g. a `series_id` with",
+        "      #   no matching series)",
+        "      def import(csv_path)",
+        "        papers.transaction do",
+        "          CSV.foreach(csv_path, headers: true) { |row| create(row.to_hash.transform_keys(&:to_sym)) }",
+        "        end",
+        "      end",
+        "    end",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        null,
+        null,
+        1,
+        null,
+        1,
+        1,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        1462,
+        1462,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        1451,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        4,
+        9,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 15,
+      "missed_lines": 0,
+      "omitted_lines": 49,
+      "total_lines": 15
+    },
+    "app/repos/series_repo.rb": {
+      "source": [
+        "# frozen_string_literal: true",
+        "",
+        "module RepecwpHanami",
+        "  module Repos",
+        "    # Reads and writes {RepecwpHanami::Structs::Series} records. Reads load each",
+        "    # series' papers too, replacing Rails' `series.papers`.",
+        "    class SeriesRepo < RepecwpHanami::DB::Repo",
+        "      # @return [Array<RepecwpHanami::Structs::Series>] every series with its `papers`,",
+        "      #   ordered by id",
+        "      def all = series.combine(:papers).order(:id).to_a",
+        "",
+        "      # @param id [Integer] the series' primary key",
+        "      # @return [RepecwpHanami::Structs::Series] the series with its `papers`",
+        "      # @raise [ROM::TupleCountMismatchError] if no series has that id",
+        "      def get(id) = series.combine(:papers).by_pk(id).one!",
+        "",
+        "      # Finds a series by its short code, as used in the paper seed CSV.",
+        "      #",
+        "      # @param sectionurlid [String] e.g. `\"IRS\"`",
+        "      # @return [RepecwpHanami::Structs::Series, nil] the series (without papers),",
+        "      #   or nil if none matches",
+        "      # @raise [ROM::TupleCountMismatchError] if more than one series matches",
+        "      def by_sectionurlid(sectionurlid) = series.where(sectionurlid:).one",
+        "",
+        "      # Creates a series, setting both timestamps to now.",
+        "      #",
+        "      # @param attributes [Hash{Symbol => Object}] column values (`name`, `base_url`, ...)",
+        "      # @return [RepecwpHanami::Structs::Series] the new series (without papers)",
+        "      def create(attributes)",
+        "        now = Time.now",
+        "        series.changeset(:create, attributes.merge(created_at: now, updated_at: now)).commit",
+        "      end",
+        "",
+        "      # Updates a series and sets `updated_at` to now.",
+        "      #",
+        "      # @param id [Integer] the series' primary key",
+        "      # @param attributes [Hash{Symbol => Object}] the columns to change",
+        "      # @return [RepecwpHanami::Structs::Series, nil] the updated series (without",
+        "      #   papers), or nil if no series has that id",
+        "      def update(id, attributes)",
+        "        series.by_pk(id).changeset(:update, attributes.merge(updated_at: Time.now)).commit",
+        "      end",
+        "",
+        "      # Deletes a series.",
+        "      #",
+        "      # @param id [Integer] the series' primary key",
+        "      # @return [Integer] the number of rows deleted (0 or 1)",
+        "      # @raise [Sequel::ForeignKeyConstraintViolation] if papers still belong to the",
+        "      #   series (foreign key on `papers.series_id`)",
+        "      def delete(id) = series.by_pk(id).delete",
+        "    end",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        null,
+        null,
+        1,
+        1,
+        null,
+        null,
+        1,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        20,
+        20,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        2,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 12,
+      "missed_lines": 0,
+      "omitted_lines": 41,
+      "total_lines": 12
+    },
+    "app/repos/user_repo.rb": {
+      "source": [
+        "# frozen_string_literal: true",
+        "",
+        "module RepecwpHanami",
+        "  module Repos",
+        "    # Reads and writes {RepecwpHanami::Structs::User} records.",
+        "    class UserRepo < RepecwpHanami::DB::Repo",
+        "      # @param id [Integer] the user's primary key",
+        "      # @return [RepecwpHanami::Structs::User]",
+        "      # @raise [ROM::TupleCountMismatchError] if no user has that id",
+        "      def get(id) = users.by_pk(id).one!",
+        "",
+        "      # Finds the user matching an OmniAuth login. Only existing users can log in:",
+        "      # this never creates one. Replaces the Rails `User.from_omniauth` class method.",
+        "      #",
+        "      # @param omniauth_hash [Hash{String => Object}] the OmniAuth auth hash (or the",
+        "      #   copy kept in the session); only its `\"provider\"` and `\"uid\"` keys are read",
+        "      # @return [RepecwpHanami::Structs::User, nil] the user, or nil if none matches",
+        "      def from_omniauth(omniauth_hash)",
+        "        users.where(provider: omniauth_hash[\"provider\"], uid: omniauth_hash[\"uid\"]).first",
+        "      end",
+        "",
+        "      # Creates a user, setting both timestamps to now.",
+        "      #",
+        "      # @param attributes [Hash{Symbol => Object}] column values (`uid`, `provider`, `role`, ...)",
+        "      # @return [RepecwpHanami::Structs::User] the new user",
+        "      def create(attributes)",
+        "        now = Time.now",
+        "        users.changeset(:create, attributes.merge(created_at: now, updated_at: now)).commit",
+        "      end",
+        "",
+        "      # Updates a user and sets `updated_at` to now.",
+        "      #",
+        "      # @param id [Integer] the user's primary key",
+        "      # @param attributes [Hash{Symbol => Object}] the columns to change",
+        "      # @return [RepecwpHanami::Structs::User, nil] the updated user, or nil if no",
+        "      #   user has that id",
+        "      def update(id, attributes)",
+        "        users.by_pk(id).changeset(:update, attributes.merge(updated_at: Time.now)).commit",
+        "      end",
+        "    end",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        null,
+        null,
+        1,
+        1,
+        null,
+        1,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        4,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        2,
+        2,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        2,
+        null,
+        null,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 11,
+      "missed_lines": 0,
+      "omitted_lines": 31,
+      "total_lines": 11
+    },
+    "app/structs/archive.rb": {
+      "source": [
+        "# frozen_string_literal: true",
+        "",
+        "module RepecwpHanami",
+        "  # Immutable, read-only entities returned by the repos. Rails instance methods that",
+        "  # were pure logic over a record's attributes live here; anything that saves data",
+        "  # lives in a repo, and anything that can fail lives in an operation.",
+        "  module Structs",
+        "    # A RePEc archive, as read from the `archives` table.",
+        "    #",
+        "    # Attributes: `id`, `handle`, `name`, `maintainer_email`, `description`, `url`,",
+        "    # `created_at`, `updated_at`.",
+        "    class Archive < RepecwpHanami::DB::Struct",
+        "    end",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 3,
+      "missed_lines": 0,
+      "omitted_lines": 12,
+      "total_lines": 3
+    },
+    "app/structs/paper.rb": {
+      "source": [
+        "# frozen_string_literal: true",
+        "",
+        "module RepecwpHanami",
+        "  module Structs",
+        "    # A working paper, as read from the `papers` table.",
+        "    #",
+        "    # Attributes include `id`, `title`, `author1first` ... `author5workplace`,",
+        "    # `abstract`, `creationdate`, `sectionurlid`, `papernumber`, `filefunction`,",
+        "    # `jel`, `keywords`, `suppress`, `wpid`, `series_id`, `url`, `created_at`,",
+        "    # `updated_at`.",
+        "    #",
+        "    # When loaded through {RepecwpHanami::Repos::PaperRepo}, `series` is also",
+        "    # available as a {Series} (or `nil` when the paper has no series).",
+        "    class Paper < RepecwpHanami::DB::Struct",
+        "      # Builds the paper's full-text URL from its series' base URL and its paper number.",
+        "      #",
+        "      # Rails looked the series up with `Series.find(series_id)`; here the repo loads",
+        "      # the series with the paper, so this method does no database access.",
+        "      #",
+        "      # @example",
+        "      #   paper.format_file_url #=> \"http://arks.princeton.edu/ark:/88435/dsp01m613mx58m\"",
+        "      #",
+        "      # @return [String] the series' `base_url` followed by `papernumber`",
+        "      # @return [nil] when the paper has no series",
+        "      # @raise [ROM::Struct::MissingAttribute] if the struct was loaded without its",
+        "      #   series (e.g. straight from the relation rather than through the repo)",
+        "      def format_file_url",
+        "        return if series_id.nil?",
+        "",
+        "        \"#{series.base_url}#{papernumber}\"",
+        "      end",
+        "    end",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        null,
+        null,
+        1,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        1453,
+        null,
+        1440,
+        null,
+        null,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 6,
+      "missed_lines": 0,
+      "omitted_lines": 28,
+      "total_lines": 6
+    },
+    "app/structs/series.rb": {
+      "source": [
+        "# frozen_string_literal: true",
+        "",
+        "module RepecwpHanami",
+        "  module Structs",
+        "    # A working-paper series, as read from the `series` table.",
+        "    #",
+        "    # Attributes: `id`, `name`, `provider_name`, `provider_homepage`,",
+        "    # `provider_institution`, `maintainer_name`, `maintainer_email`, `series_type`,",
+        "    # `handle`, `sectionurlid`, `base_url`, `pri_handle`, `created_at`, `updated_at`.",
+        "    #",
+        "    # When loaded through {RepecwpHanami::Repos::SeriesRepo}, `papers` is also",
+        "    # available as an array of {Paper}.",
+        "    class Series < RepecwpHanami::DB::Struct",
+        "    end",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        null,
+        null,
+        1,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 3,
+      "missed_lines": 0,
+      "omitted_lines": 13,
+      "total_lines": 3
+    },
+    "app/structs/user.rb": {
+      "source": [
+        "# frozen_string_literal: true",
+        "",
+        "module RepecwpHanami",
+        "  module Structs",
+        "    # A user, as read from the `users` table.",
+        "    #",
+        "    # Attributes: `id`, `provider` (e.g. `\"entra_id\"`), `uid` (the login name),",
+        "    # `role` (`\"admin\"` or `\"reader\"`), `current_sign_in_at`, `last_sign_in_at`,",
+        "    # `created_at`, `updated_at`.",
+        "    class User < RepecwpHanami::DB::Struct",
+        "      # Whether this user may create, edit and delete records.",
+        "      #",
+        "      # @return [Boolean] true only when `role` is exactly `\"admin\"`",
+        "      def admin? = role == \"admin\"",
+        "",
+        "      # The user's login name, used wherever the user is shown as text.",
+        "      #",
+        "      # @return [String, nil] the user's `uid`",
+        "      def to_s = uid",
+        "    end",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        null,
+        null,
+        1,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 5,
+      "missed_lines": 0,
+      "omitted_lines": 17,
+      "total_lines": 5
+    }
+  },
+  "groups": {
+    "Relations": {
+      "lines": {
+        "covered": 20,
+        "missed": 0,
+        "omitted": 49,
+        "total": 20,
+        "percent": 100.0,
+        "strength": 1.0
+      },
+      "files": [
+        "app/relations/archives.rb",
+        "app/relations/papers.rb",
+        "app/relations/series.rb",
+        "app/relations/users.rb"
+      ]
+    },
+    "Repos": {
+      "lines": {
+        "covered": 49,
+        "missed": 0,
+        "omitted": 154,
+        "total": 49,
+        "percent": 100.0,
+        "strength": 91.6734693877551
+      },
+      "files": [
+        "app/repos/archive_repo.rb",
+        "app/repos/paper_repo.rb",
+        "app/repos/series_repo.rb",
+        "app/repos/user_repo.rb"
+      ]
+    },
+    "Structs": {
+      "lines": {
+        "covered": 17,
+        "missed": 0,
+        "omitted": 70,
+        "total": 17,
+        "percent": 100.0,
+        "strength": 171.05882352941177
+      },
+      "files": [
+        "app/structs/archive.rb",
+        "app/structs/paper.rb",
+        "app/structs/series.rb",
+        "app/structs/user.rb"
+      ]
+    },
+    "Operations": {
+      "lines": {
+        "covered": 13,
+        "missed": 0,
+        "omitted": 39,
+        "total": 13,
+        "percent": 100.0,
+        "strength": 2.8461538461538463
+      },
+      "files": [
+        "app/operations/check_paper_url.rb"
+      ]
+    },
+    "Ungrouped": {
+      "lines": {
+        "covered": 15,
+        "missed": 0,
+        "omitted": 38,
+        "total": 15,
+        "percent": 100.0,
+        "strength": 1.0
+      },
+      "files": [
+        "app/db/relation.rb",
+        "app/db/repo.rb",
+        "app/db/struct.rb",
+        "app/operation.rb"
+      ]
+    }
+  },
+  "errors": {},
+  "history": [
+    {
+      "created_at": "2026-12-09T17:50:32Z",
+      "branch": "repecwp-with-claude-orcid-generator",
+      "commit": "6e8e1cd31a4071ba0228d3879376cf4b174b6e49",
+      "totals": {
+        "line": 100.0
+      },
+      "groups": {
+        "Relations": {
+          "line": 100.0
+        },
+        "Repos": {
+          "line": 100.0
+        },
+        "Structs": {
+          "line": 100.0
+        },
+        "Operations": {
+          "line": 100.0
+        },
+        "Ungrouped": {
+          "line": 100.0
+        }
+      },
+      "files": {
+        "app/db/relation.rb": {
+          "line": 100.0
+        },
+        "app/db/repo.rb": {
+          "line": 100.0
+        },
+        "app/db/struct.rb": {
+          "line": 100.0
+        },
+        "app/operation.rb": {
+          "line": 100.0
+        },
+        "app/operations/check_paper_url.rb": {
+          "line": 100.0
+        },
+        "app/relations/archives.rb": {
+          "line": 100.0
+        },
+        "app/relations/papers.rb": {
+          "line": 100.0
+        },
+        "app/relations/series.rb": {
+          "line": 100.0
+        },
+        "app/relations/users.rb": {
+          "line": 100.0
+        },
+        "app/repos/archive_repo.rb": {
+          "line": 100.0
+        },
+        "app/repos/paper_repo.rb": {
+          "line": 100.0
+        },
+        "app/repos/series_repo.rb": {
+          "line": 100.0
+        },
+        "app/repos/user_repo.rb": {
+          "line": 100.0
+        },
+        "app/structs/archive.rb": {
+          "line": 100.0
+        },
+        "app/structs/paper.rb": {
+          "line": 100.0
+        },
+        "app/structs/series.rb": {
+          "line": 100.0
+        },
+        "app/structs/user.rb": {
+          "line": 100.0
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-09T17:50:45Z",
+      "branch": "repecwp-with-claude-orcid-generator",
+      "commit": "6e8e1cd31a4071ba0228d3879376cf4b174b6e49",
+      "totals": {
+        "line": 100.0
+      },
+      "groups": {
+        "Relations": {
+          "line": 100.0
+        },
+        "Repos": {
+          "line": 100.0
+        },
+        "Structs": {
+          "line": 100.0
+        },
+        "Operations": {
+          "line": 100.0
+        },
+        "Ungrouped": {
+          "line": 100.0
+        }
+      },
+      "files": {
+        "app/db/relation.rb": {
+          "line": 100.0
+        },
+        "app/db/repo.rb": {
+          "line": 100.0
+        },
+        "app/db/struct.rb": {
+          "line": 100.0
+        },
+        "app/operation.rb": {
+          "line": 100.0
+        },
+        "app/operations/check_paper_url.rb": {
+          "line": 100.0
+        },
+        "app/relations/archives.rb": {
+          "line": 100.0
+        },
+        "app/relations/papers.rb": {
+          "line": 100.0
+        },
+        "app/relations/series.rb": {
+          "line": 100.0
+        },
+        "app/relations/users.rb": {
+          "line": 100.0
+        },
+        "app/repos/archive_repo.rb": {
+          "line": 100.0
+        },
+        "app/repos/paper_repo.rb": {
+          "line": 100.0
+        },
+        "app/repos/series_repo.rb": {
+          "line": 100.0
+        },
+        "app/repos/user_repo.rb": {
+          "line": 100.0
+        },
+        "app/structs/archive.rb": {
+          "line": 100.0
+        },
+        "app/structs/paper.rb": {
+          "line": 100.0
+        },
+        "app/structs/series.rb": {
+          "line": 100.0
+        },
+        "app/structs/user.rb": {
+          "line": 100.0
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-09T17:50:56Z",
+      "branch": "repecwp-with-claude-orcid-generator",
+      "commit": "6e8e1cd31a4071ba0228d3879376cf4b174b6e49",
+      "totals": {
+        "line": 100.0
+      },
+      "groups": {
+        "Relations": {
+          "line": 100.0
+        },
+        "Repos": {
+          "line": 100.0
+        },
+        "Structs": {
+          "line": 100.0
+        },
+        "Operations": {
+          "line": 100.0
+        },
+        "Ungrouped": {
+          "line": 100.0
+        }
+      },
+      "files": {
+        "app/db/relation.rb": {
+          "line": 100.0
+        },
+        "app/db/repo.rb": {
+          "line": 100.0
+        },
+        "app/db/struct.rb": {
+          "line": 100.0
+        },
+        "app/operation.rb": {
+          "line": 100.0
+        },
+        "app/operations/check_paper_url.rb": {
+          "line": 100.0
+        },
+        "app/relations/archives.rb": {
+          "line": 100.0
+        },
+        "app/relations/papers.rb": {
+          "line": 100.0
+        },
+        "app/relations/series.rb": {
+          "line": 100.0
+        },
+        "app/relations/users.rb": {
+          "line": 100.0
+        },
+        "app/repos/archive_repo.rb": {
+          "line": 100.0
+        },
+        "app/repos/paper_repo.rb": {
+          "line": 100.0
+        },
+        "app/repos/series_repo.rb": {
+          "line": 100.0
+        },
+        "app/repos/user_repo.rb": {
+          "line": 100.0
+        },
+        "app/structs/archive.rb": {
+          "line": 100.0
+        },
+        "app/structs/paper.rb": {
+          "line": 100.0
+        },
+        "app/structs/series.rb": {
+          "line": 100.0
+        },
+        "app/structs/user.rb": {
+          "line": 100.0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,241 @@
+{
+  "simplecov_history": {
+    "format_version": 1,
+    "entries": [
+      {
+        "created_at": "2026-12-09T17:50:32Z",
+        "branch": "repecwp-with-claude-orcid-generator",
+        "commit": "6e8e1cd31a4071ba0228d3879376cf4b174b6e49",
+        "totals": {
+          "line": 100.0
+        },
+        "groups": {
+          "Relations": {
+            "line": 100.0
+          },
+          "Repos": {
+            "line": 100.0
+          },
+          "Structs": {
+            "line": 100.0
+          },
+          "Operations": {
+            "line": 100.0
+          },
+          "Ungrouped": {
+            "line": 100.0
+          }
+        },
+        "files": {
+          "app/db/relation.rb": {
+            "line": 100.0
+          },
+          "app/db/repo.rb": {
+            "line": 100.0
+          },
+          "app/db/struct.rb": {
+            "line": 100.0
+          },
+          "app/operation.rb": {
+            "line": 100.0
+          },
+          "app/operations/check_paper_url.rb": {
+            "line": 100.0
+          },
+          "app/relations/archives.rb": {
+            "line": 100.0
+          },
+          "app/relations/papers.rb": {
+            "line": 100.0
+          },
+          "app/relations/series.rb": {
+            "line": 100.0
+          },
+          "app/relations/users.rb": {
+            "line": 100.0
+          },
+          "app/repos/archive_repo.rb": {
+            "line": 100.0
+          },
+          "app/repos/paper_repo.rb": {
+            "line": 100.0
+          },
+          "app/repos/series_repo.rb": {
+            "line": 100.0
+          },
+          "app/repos/user_repo.rb": {
+            "line": 100.0
+          },
+          "app/structs/archive.rb": {
+            "line": 100.0
+          },
+          "app/structs/paper.rb": {
+            "line": 100.0
+          },
+          "app/structs/series.rb": {
+            "line": 100.0
+          },
+          "app/structs/user.rb": {
+            "line": 100.0
+          }
+        }
+      },
+      {
+        "created_at": "2026-12-09T17:50:45Z",
+        "branch": "repecwp-with-claude-orcid-generator",
+        "commit": "6e8e1cd31a4071ba0228d3879376cf4b174b6e49",
+        "totals": {
+          "line": 100.0
+        },
+        "groups": {
+          "Relations": {
+            "line": 100.0
+          },
+          "Repos": {
+            "line": 100.0
+          },
+          "Structs": {
+            "line": 100.0
+          },
+          "Operations": {
+            "line": 100.0
+          },
+          "Ungrouped": {
+            "line": 100.0
+          }
+        },
+        "files": {
+          "app/db/relation.rb": {
+            "line": 100.0
+          },
+          "app/db/repo.rb": {
+            "line": 100.0
+          },
+          "app/db/struct.rb": {
+            "line": 100.0
+          },
+          "app/operation.rb": {
+            "line": 100.0
+          },
+          "app/operations/check_paper_url.rb": {
+            "line": 100.0
+          },
+          "app/relations/archives.rb": {
+            "line": 100.0
+          },
+          "app/relations/papers.rb": {
+            "line": 100.0
+          },
+          "app/relations/series.rb": {
+            "line": 100.0
+          },
+          "app/relations/users.rb": {
+            "line": 100.0
+          },
+          "app/repos/archive_repo.rb": {
+            "line": 100.0
+          },
+          "app/repos/paper_repo.rb": {
+            "line": 100.0
+          },
+          "app/repos/series_repo.rb": {
+            "line": 100.0
+          },
+          "app/repos/user_repo.rb": {
+            "line": 100.0
+          },
+          "app/structs/archive.rb": {
+            "line": 100.0
+          },
+          "app/structs/paper.rb": {
+            "line": 100.0
+          },
+          "app/structs/series.rb": {
+            "line": 100.0
+          },
+          "app/structs/user.rb": {
+            "line": 100.0
+          }
+        }
+      },
+      {
+        "created_at": "2026-12-09T17:50:56Z",
+        "branch": "repecwp-with-claude-orcid-generator",
+        "commit": "6e8e1cd31a4071ba0228d3879376cf4b174b6e49",
+        "totals": {
+          "line": 100.0
+        },
+        "groups": {
+          "Relations": {
+            "line": 100.0
+          },
+          "Repos": {
+            "line": 100.0
+          },
+          "Structs": {
+            "line": 100.0
+          },
+          "Operations": {
+            "line": 100.0
+          },
+          "Ungrouped": {
+            "line": 100.0
+          }
+        },
+        "files": {
+          "app/db/relation.rb": {
+            "line": 100.0
+          },
+          "app/db/repo.rb": {
+            "line": 100.0
+          },
+          "app/db/struct.rb": {
+            "line": 100.0
+          },
+          "app/operation.rb": {
+            "line": 100.0
+          },
+          "app/operations/check_paper_url.rb": {
+            "line": 100.0
+          },
+          "app/relations/archives.rb": {
+            "line": 100.0
+          },
+          "app/relations/papers.rb": {
+            "line": 100.0
+          },
+          "app/relations/series.rb": {
+            "line": 100.0
+          },
+          "app/relations/users.rb": {
+            "line": 100.0
+          },
+          "app/repos/archive_repo.rb": {
+            "line": 100.0
+          },
+          "app/repos/paper_repo.rb": {
+            "line": 100.0
+          },
+          "app/repos/series_repo.rb": {
+            "line": 100.0
+          },
+          "app/repos/user_repo.rb": {
+            "line": 100.0
+          },
+          "app/structs/archive.rb": {
+            "line": 100.0
+          },
+          "app/structs/paper.rb": {
+            "line": 100.0
+          },
+          "app/structs/series.rb": {
+            "line": 100.0
+          },
+          "app/structs/user.rb": {
+            "line": 100.0
+          }
+        }
+      }
+    ]
+  }
+}
