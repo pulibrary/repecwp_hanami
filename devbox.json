@@ -1,6 +1,6 @@
 {
   "packages": {
-    "ruby":   {"version": "4.0.9"},
+    "ruby":       {"version": "4.0.9"},
     "pkg-config": {"version": "latest"},
 
     "libyaml": {"version": "latest", "outputs": ["out", "dev"]},
@@ -8,12 +8,13 @@
 
     "postgresql": {"version": "16", "outputs": ["out", "dev"]},
 
-    "openssl": {"version": "latest"},
-    "zlib":    {"version": "latest"},
-    "libxml2": {"version": "latest"},
-    "libxslt": {"version": "latest"},
-    "git":     "latest",
-    "lastpass-cli": "latest"
+    "openssl":      {"version": "latest"},
+    "zlib":         {"version": "latest"},
+    "libxml2":      {"version": "latest"},
+    "libxslt":      {"version": "latest"},
+    "git":          "latest",
+    "lastpass-cli": "latest",
+    "nodejs":       "latest"
   },
   "shell": {
     "init_hook": [
