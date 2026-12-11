@@ -6,6 +6,11 @@ module RepecwpHanami
     #
     # Ported from the Rails `Archive` model, which declared no behavior of its own.
     class ArchiveRepo < RepecwpHanami::DB::Repo
+      # Ported from `Archive.all` (archives#index).
+      #
+      # @return [Array<RepecwpHanami::Structs::Archive>]
+      def all = archives.to_a
+
       # @param id [Integer] the archive's id
       # @return [RepecwpHanami::Structs::Archive]
       # @raise [ROM::TupleCountMismatchError] if no archive has this id
@@ -27,6 +32,10 @@ module RepecwpHanami
         archives.by_pk(id).changeset(:update, attributes).commit
         get(id)
       end
+
+      # @param id [Integer] the archive's id
+      # @return [void]
+      def destroy(id) = archives.by_pk(id).delete
     end
   end
 end

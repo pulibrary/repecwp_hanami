@@ -35,6 +35,23 @@ RSpec.describe RepecwpHanami::Repos::PaperRepo, :db do
     end
   end
 
+  describe "#all" do
+    it "returns every paper" do
+      repo.create(title: "First")
+      repo.create(title: "Second")
+
+      expect(repo.all.map(&:title)).to contain_exactly("First", "Second")
+    end
+  end
+
+  describe "#destroy" do
+    it "removes the paper" do
+      paper = repo.create(title: "A Paper")
+
+      expect { repo.destroy(paper.id) }.to change { repo.all.size }.by(-1)
+    end
+  end
+
   describe "#import" do
     it "creates a paper for each CSV row" do
       csv = Tempfile.new(["papers", ".csv"])

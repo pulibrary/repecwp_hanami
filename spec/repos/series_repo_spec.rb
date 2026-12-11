@@ -26,10 +26,32 @@ RSpec.describe RepecwpHanami::Repos::SeriesRepo, :db do
   end
 
   describe "#get" do
-    it "fetches a series by id" do
+    it "fetches a series by id, with its papers combined" do
       series = repo.create(name: "Working Papers")
 
-      expect(repo.get(series.id)).to eq(series)
+      fetched = repo.get(series.id)
+      expect(fetched.id).to eq(series.id)
+      expect(fetched.name).to eq("Working Papers")
+      expect(fetched.papers).to eq([])
+    end
+  end
+
+  describe "#all" do
+    it "returns every series, with papers combined" do
+      series = repo.create(name: "Working Papers")
+      RepecwpHanami::Repos::PaperRepo.new.create(series_id: series.id, title: "A Paper")
+
+      all_series = repo.all
+      expect(all_series.map(&:name)).to eq(["Working Papers"])
+      expect(all_series.first.papers.size).to eq(1)
+    end
+  end
+
+  describe "#destroy" do
+    it "removes the series" do
+      series = repo.create(name: "Working Papers")
+
+      expect { repo.destroy(series.id) }.to change { repo.all.size }.by(-1)
     end
   end
 end

@@ -8,6 +8,11 @@ module RepecwpHanami
     #
     # Ported from the Rails `Paper` model (`belongs_to :series`, `self.import`).
     class PaperRepo < RepecwpHanami::DB::Repo
+      # Ported from `Paper.all` (papers#index).
+      #
+      # @return [Array<RepecwpHanami::Structs::Paper>]
+      def all = papers.to_a
+
       # @param id [Integer] the paper's id
       # @return [RepecwpHanami::Structs::Paper] the paper, with its {RepecwpHanami::Structs::Series} combined
       # @raise [ROM::TupleCountMismatchError] if no paper has this id
@@ -30,6 +35,10 @@ module RepecwpHanami
         papers.by_pk(id).changeset(:update, attributes).commit
         get(id)
       end
+
+      # @param id [Integer] the paper's id
+      # @return [void]
+      def destroy(id) = papers.by_pk(id).delete
 
       # Bulk-creates one paper per row of a CSV file.
       #

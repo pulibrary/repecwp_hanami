@@ -1,12 +1,21 @@
-<%# Ported from the Rails app's app/views/archives/index.rdf.erb, unchanged
-    apart from the `archives` exposure name (was `@archives`). This is the
-    template the `/priarch.rdf` route (GET /archives, format: rdf) renders -
-    see spec/requests/rdf_files_menu_spec.rb for the expected output. %>
-<% archives.each do |archive| %>
+<%#
+ Ported from the Rails app's app/views/archives/index.rdf.erb, unchanged
+ apart from the `archives` exposure name (was `@archives`). This is the
+ template the `/priarch.rdf` route (GET /archives, format: rdf) renders -
+ see spec/requests/rdf_files_menu_spec.rb for the expected output.
+
+ Rendered with ERB's "-" trim_mode (see RepecwpHanami::Actions::Rdf::Archives):
+ this comment and the each/end lines below each end with an explicit trim
+ marker so their own trailing newlines are suppressed, leaving exactly one
+ ReDIF record per archive with no stray blank lines. (Note for future edits:
+ that trim marker can't appear earlier in this comment's own text, or ERB
+ reads it as this tag's closer.)
+-%>
+<% archives.each do |archive| -%>
 Template-type: ReDIF-Archive 1.0
 Handle: <%= archive.handle %>
 Name: <%= archive.name %>
 Maintainer-Email: <%= archive.maintainer_email %>
 Description: <%= archive.description.strip %>
 URL: <%= archive.url %>
-<% end %>
+<% end -%>

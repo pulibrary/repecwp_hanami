@@ -47,4 +47,12 @@ group :test do
   # Web integration
   gem "capybara"
   gem "rack-test"
+  gem "selenium-webdriver"
+
+  # Test data factories (ported from Rails' spec/factories/users.rb)
+  gem "factory_bot"
+
+  # WCAG accessibility auditing (spec/system/accessibility_spec.rb)
+  gem "axe-core-api"
+  gem "axe-core-rspec"
 end

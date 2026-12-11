@@ -3,24 +3,20 @@
 # Copied from the Rails app's spec/features/rdf_files_menu_spec.rb, converted
 # to Hanami/RSpec syntax (dropped `require 'rails_helper'`, which Hanami has
 # no equivalent of - spec_helper.rb is auto-required via .rspec instead).
-#
-# Marked `pending` as a whole: `root_path`/`archives_path`, the `/priarch.rdf`
-# and `/priseri.rdf` routes/actions, the `pul-assets/_menu` view, and the bare
-# `Archive`/`Series` models (now `RepecwpHanami::Repos::{Archive,Series}Repo` /
-# `RepecwpHanami::Structs::{Archive,Series}`) have no Hanami equivalent yet.
-# Un-pend once those exist.
+# `Archive.create!`/`Series.create!` became
+# `RepecwpHanami::Repos::{Archive,Series}Repo#create`.
 #
 # End-to-end coverage for the "RDF Files" menu
-# (app/views/pul-assets/_menu.html.erb): a real browser click through the
+# (app/templates/pul_assets/_menu.html.erb): a real browser click through the
 # lux-menu-bar submenu into each RDF endpoint. The request spec
-# (spec/requests/rdf_files_menu_spec.rb) and routing spec
-# (spec/routing/rdf_files_menu_routing_spec.rb) already cover the raw
-# HTTP/routing layer; this covers that a guest can actually find and use the
-# menu in the rendered page. "RDF Files" is a submenu toggle button -- its
-# links aren't visible/clickable until it's opened.
-RSpec.describe "RDF Files menu", type: :feature, js: true, pending: "RDF actions/routes and the pul-assets menu view aren't ported yet" do
+# (spec/requests/rdf_files_menu_spec.rb) already covers the raw HTTP/routing
+# layer; this covers that a guest can actually find and use the menu in the
+# rendered page (lux-design-system + Vue, now bundled via hanami-assets - see
+# app/assets/js/app.js). "RDF Files" is a submenu toggle button -- its links
+# aren't visible/clickable until it's opened.
+RSpec.describe "RDF Files menu", type: :feature, js: true do
   let!(:archive) do
-    Archive.create!(
+    RepecwpHanami::Repos::ArchiveRepo.new.create(
       handle: "RePEc:pu",
       name: "Princeton Economics",
       maintainer_email: "econ@princeton.edu",
@@ -30,7 +26,7 @@ RSpec.describe "RDF Files menu", type: :feature, js: true, pending: "RDF actions
   end
 
   let!(:series) do
-    Series.create!(
+    RepecwpHanami::Repos::SeriesRepo.new.create(
       name: "Working Papers",
       provider_name: "Princeton University Department of Economics",
       provider_homepage: "https://economics.princeton.edu",

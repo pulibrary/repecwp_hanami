@@ -2,22 +2,18 @@
 
 # Copied from the Rails app's spec/features/tablesorter_spec.rb, converted to
 # Hanami/RSpec syntax (dropped `require 'rails_helper'`, which Hanami has no
-# equivalent of - spec_helper.rb is auto-required via .rspec instead).
-#
-# Marked `pending` as a whole: the index actions/views/routes for series,
-# archives and papers, `sign_in`, FactoryBot's `:valid_princeton_patron`, the
-# jquery-tablesorter asset itself, and the bare `Series`/`Archive`/`Paper`
-# models (now `RepecwpHanami::Repos::*Repo` / `RepecwpHanami::Structs::*`)
-# have no Hanami equivalent yet. Un-pend once those exist.
+# equivalent of - spec_helper.rb is auto-required via .rspec instead). The
+# bare `Series`/`Archive`/`Paper` model calls became
+# `RepecwpHanami::Repos::*Repo#create`.
 #
 # End-to-end coverage for the jquery-tablesorter behavior wired up in
-# app/assets/javascripts/application.js (`$("table").tablesorter(...)`,
-# widgets: stickyHeaders, filter, zebra) on the three resource listing
-# tables that use it: series#index, archives#index, and papers#index.
-# Clicking a column header sorts the rows by that column (toggling
-# ascending/descending), and typing into that column's filter-row input
-# narrows the visible rows to matches.
-RSpec.describe "jquery-tablesorter", type: :feature, js: true, pending: "index actions/views/routes and the tablesorter asset aren't ported yet" do
+# app/assets/js/app.js (`jQuery("table").tablesorter(...)`, widgets:
+# stickyHeaders, filter, zebra - now the `tablesorter` npm package, bundled
+# via hanami-assets) on the three resource listing tables that use it:
+# series#index, archives#index, and papers#index. Clicking a column header
+# sorts the rows by that column (toggling ascending/descending), and typing
+# into that column's filter-row input narrows the visible rows to matches.
+RSpec.describe "jquery-tablesorter", type: :feature, js: true do
   def row_texts
     all("table.tablesorter tbody tr").map(&:text)
   end
@@ -33,8 +29,8 @@ RSpec.describe "jquery-tablesorter", type: :feature, js: true, pending: "index a
   end
 
   describe "Series index" do
-    let!(:bravo) { Series.create!(name: "Bravo Series", provider_institution: "B Univ", handle: "bbb") }
-    let!(:alpha) { Series.create!(name: "Alpha Series", provider_institution: "A Univ", handle: "aaa") }
+    let!(:bravo) { RepecwpHanami::Repos::SeriesRepo.new.create(name: "Bravo Series", provider_institution: "B Univ", handle: "bbb") }
+    let!(:alpha) { RepecwpHanami::Repos::SeriesRepo.new.create(name: "Alpha Series", provider_institution: "A Univ", handle: "aaa") }
 
     before { visit series_index_path }
 
@@ -81,11 +77,11 @@ RSpec.describe "jquery-tablesorter", type: :feature, js: true, pending: "index a
 
   describe "Archives index" do
     let!(:zulu) do
-      Archive.create!(handle: "RePEc:z", name: "Zulu Archive", maintainer_email: "z@example.org",
+      RepecwpHanami::Repos::ArchiveRepo.new.create(handle: "RePEc:z", name: "Zulu Archive", maintainer_email: "z@example.org",
                        description: "d", url: "https://example.org/z")
     end
     let!(:alpha) do
-      Archive.create!(handle: "RePEc:a", name: "Alpha Archive", maintainer_email: "a@example.org",
+      RepecwpHanami::Repos::ArchiveRepo.new.create(handle: "RePEc:a", name: "Alpha Archive", maintainer_email: "a@example.org",
                        description: "d", url: "https://example.org/a")
     end
 
@@ -129,9 +125,9 @@ RSpec.describe "jquery-tablesorter", type: :feature, js: true, pending: "index a
   end
 
   describe "Papers index" do
-    let!(:series) { Series.create!(name: "Working Papers", sectionurlid: "wp", base_url: "https://example.org/wp/") }
-    let!(:zeta) { Paper.create!(series_id: series.id, title: "Zeta Paper") }
-    let!(:alpha) { Paper.create!(series_id: series.id, title: "Alpha Paper") }
+    let!(:series) { RepecwpHanami::Repos::SeriesRepo.new.create(name: "Working Papers", sectionurlid: "wp", base_url: "https://example.org/wp/") }
+    let!(:zeta) { RepecwpHanami::Repos::PaperRepo.new.create(series_id: series.id, title: "Zeta Paper") }
+    let!(:alpha) { RepecwpHanami::Repos::PaperRepo.new.create(series_id: series.id, title: "Alpha Paper") }
 
     before do
       # papers#index is not public -- any signed-in user can reach it.

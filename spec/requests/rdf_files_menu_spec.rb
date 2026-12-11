@@ -3,23 +3,16 @@
 # Copied from the Rails app's spec/requests/rdf_files_menu_spec.rb, converted
 # to Hanami/RSpec syntax: dropped `require 'rails_helper'`; swapped
 # `response`/`have_http_status` (rspec-rails-only) for `last_response` and a
-# plain status check.
-#
-# Marked `pending`: there's no `/priarch.rdf` or `/priseri.rdf` route/action
-# in Hanami yet, and the bare `Archive`/`Series` constants (now
-# `RepecwpHanami::Repos::{Archive,Series}Repo` /
-# `RepecwpHanami::Structs::{Archive,Series}`) don't exist either - that
-# `let!` block raising is what the `pending:` tag is catching here. Un-pend
-# once the RDF actions/routes are ported.
+# plain status check; the bare `Archive`/`Series` AR constants became
+# `RepecwpHanami::Repos::{Archive,Series}Repo#create`.
 #
 # Covers the two links in the "RDF Files" menu
 # (app/views/pul-assets/_menu.html.erb): "Archive Description"
-# (/priarch.rdf) and "Series Listings" (/priseri.rdf). Neither the
-# underlying .rdf responses nor these legacy aliases had any test coverage.
-RSpec.describe "RDF Files menu", type: :request, pending: "the /priarch.rdf and /priseri.rdf actions/routes aren't ported yet" do
+# (/priarch.rdf) and "Series Listings" (/priseri.rdf).
+RSpec.describe "RDF Files menu", type: :request, db: true do
   describe "Archive Description (/priarch.rdf)" do
     let!(:archive) do
-      Archive.create!(
+      RepecwpHanami::Repos::ArchiveRepo.new.create(
         handle: "RePEc:pu",
         name: "Princeton Economics",
         maintainer_email: "econ@princeton.edu",
@@ -45,7 +38,7 @@ RSpec.describe "RDF Files menu", type: :request, pending: "the /priarch.rdf and 
     end
 
     it "lists every archive, not just the first" do
-      Archive.create!(
+      RepecwpHanami::Repos::ArchiveRepo.new.create(
         handle: "RePEc:other",
         name: "Other Archive",
         maintainer_email: "other@example.org",
@@ -62,7 +55,7 @@ RSpec.describe "RDF Files menu", type: :request, pending: "the /priarch.rdf and 
 
   describe "Series Listings (/priseri.rdf)" do
     let!(:series) do
-      Series.create!(
+      RepecwpHanami::Repos::SeriesRepo.new.create(
         name: "Working Papers",
         provider_name: "Princeton University Department of Economics",
         provider_homepage: "https://economics.princeton.edu",
@@ -97,7 +90,7 @@ RSpec.describe "RDF Files menu", type: :request, pending: "the /priarch.rdf and 
     end
 
     it "lists every series, not just the first" do
-      Series.create!(
+      RepecwpHanami::Repos::SeriesRepo.new.create(
         name: "Other Series",
         provider_name: "Other Provider",
         provider_homepage: "https://example.org",

@@ -3,13 +3,10 @@
 # Copied from the Rails app's spec/features/archives_spec.rb, converted to
 # Hanami/RSpec syntax (dropped `require 'rails_helper'`, which Hanami has no
 # equivalent of - spec_helper.rb is auto-required via .rspec instead).
-#
-# Marked `pending` as a whole: `archives_path`/`archive_path`/`new_archive_path`/
-# `edit_archive_path`/`root_path` (Rails route helpers), `sign_in`, FactoryBot's
-# `:princeton_admin`/`:valid_princeton_patron`, and the bare `Archive` model
-# (now `RepecwpHanami::Repos::ArchiveRepo` / `RepecwpHanami::Structs::Archive`)
-# have no Hanami equivalent yet - there's no archives action, view, or route.
-# Un-pend once those exist.
+# `archives_path`/`archive_path`/`new_archive_path`/`edit_archive_path`/
+# `root_path` come from spec/support/route_helpers.rb (Rails-style route
+# helper stand-ins); `sign_in` from spec/support/authentication.rb; the bare
+# `Archive` model became `RepecwpHanami::Repos::ArchiveRepo`.
 #
 # The previous archives coverage was just a scaffold-generated controller
 # spec checking `assigns(:archive)`, with several examples `skip`ped. These
@@ -17,9 +14,9 @@
 # new/create/edit/update require *any* signed-in user (not specifically an
 # admin -- `@current_user&.admin?` only toggles whether links/forms render),
 # and there's no destroy link anywhere in these views.
-RSpec.describe "Archives", type: :feature, pending: "archives actions/views/routes and auth aren't ported yet" do
+RSpec.describe "Archives", type: :feature do
   let(:archive) do
-    Archive.create!(
+    RepecwpHanami::Repos::ArchiveRepo.new.create(
       name: "Princeton Economics",
       handle: "RePEc:pu",
       maintainer_email: "econ@princeton.edu",

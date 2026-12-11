@@ -6,7 +6,10 @@
     future create/update action can read it the same way Rails' strong
     params did. `f.input`/`f.button :submit` became plain <label>/<input>
     tags; there's no error_notification yet since there's no
-    operation/validation layer to produce one. %>
+    operation/validation layer to produce one. Label text matches simple_form's
+    default (`ActiveSupport::String#humanize`, e.g. "Maintainer email", "Url" -
+    not hand-typed title case) since spec/system/archives_spec.rb's `fill_in`
+    calls expect exactly that text. %>
 <% if archive&.id %>
   <form action="/archives/<%= archive.id %>" method="post">
     <input type="hidden" name="_method" value="patch">
@@ -22,7 +25,7 @@
     <input type="text" name="archive[name]" id="archive_name" placeholder="Name" value="<%= archive&.name %>">
   </div>
   <div class="form-group">
-    <label for="archive_maintainer_email">Maintainer Email</label>
+    <label for="archive_maintainer_email">Maintainer email</label>
     <input type="text" name="archive[maintainer_email]" id="archive_maintainer_email" placeholder="Maintainer Email" value="<%= archive&.maintainer_email %>">
   </div>
   <div class="form-group">
@@ -30,7 +33,7 @@
     <input type="text" name="archive[description]" id="archive_description" placeholder="Description" value="<%= archive&.description %>">
   </div>
   <div class="form-group">
-    <label for="archive_url">URL</label>
+    <label for="archive_url">Url</label>
     <input type="text" name="archive[url]" id="archive_url" placeholder="URL" value="<%= archive&.url %>">
   </div>
 

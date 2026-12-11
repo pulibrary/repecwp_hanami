@@ -9,11 +9,47 @@ module RepecwpHanami
       # app/helpers/application_helper.rb) callable from every template.
       include Helpers
 
-      # `current_user` and `flash` are referenced by the ported templates
-      # (archives/papers/series index/show, pul_assets/_menu) but aren't
-      # wired up yet - there's no auth or session/flash layer ported. Define
-      # these once that work happens; until then, every template that calls
-      # them will raise NoMethodError if actually rendered.
+      # `request`/`response` come from `RepecwpHanami::Action#view_context_options`
+      # - `request` is supplied by the framework itself for every
+      # app-integrated action; `response` is added there explicitly so
+      # `#flash` below has something to read.
+      #
+      # This class comes *before* the framework's own
+      # `Context::ClassExtension::InstanceMethods#initialize` in the
+      # ancestor chain (a module prepended to a superclass still resolves
+      # after an un-prepended subclass's own methods), so this runs first on
+      # every `Context.new` call - including `inflector:`/`routes:`/
+      # `assets:`/`i18n:`, which that later `initialize` needs to set up
+      # `#assets`/`#routes`/etc. They have to be re-forwarded through `super`
+      # here rather than dropped, or every template's `favicon_tag` and
+      # friends break with "Assets not available".
+      attr_reader :request, :response
+
+      def initialize(request: nil, response: nil, **rest)
+        @request = request
+        @response = response
+        super(request: request, **rest)
+      end
+
+      # Ported from `ApplicationController#get_current_user!`
+      # (`User.from_omniauth(session[:omniauth])`), used by every template's
+      # `current_user&.admin?` checks. `dup_for_rendering` (used for each
+      # partial/nested render) shallow-copies this memoized value along with
+      # the rest of the context, so this only queries once per request even
+      # though partials each get their own Context instance.
+      #
+      # @return [RepecwpHanami::Structs::User, nil]
+      def current_user
+        return @current_user if defined?(@current_user)
+
+        omniauth_hash = request&.session&.[](:omniauth)
+        @current_user = omniauth_hash ? RepecwpHanami::Repos::UserRepo.new.from_omniauth(omniauth_hash) : nil
+      end
+
+      # @return [Hanami::Action::Flash, Hash] the current request's flash
+      def flash
+        response&.flash || {}
+      end
     end
   end
 end

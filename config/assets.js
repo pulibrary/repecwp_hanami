@@ -7,10 +7,22 @@ import * as assets from "hanami-assets";
 
 await assets.run({
   esbuildOptionsFn: (args, esbuildOptions) => {
-    // Customize your `esbuildOptions` here.
-    //
-    // Use the `args.watch` boolean as a condition to apply diffierent options
-    // when running `hanami assets watch` vs `hanami assets compile`.
+    // `vue`'s default npm entry point is the runtime-only build (no
+    // template compiler), meant for apps that precompile `.vue` SFCs at
+    // build time. This app has no SFCs - the Rails original mounted Vue
+    // directly onto `#app`'s existing server-rendered HTML
+    // (`createApp().mount('#app')`), which needs the *compiler* to turn
+    // that HTML into a render function at runtime. The CDN port of this
+    // (`vue.global.prod.js`) was the full build for exactly that reason.
+    // Aliasing the bare `vue` specifier to the full ESM build gives both
+    // our own `import "vue"` (app/assets/js/app.js) and
+    // lux-design-system's internal `import "vue"` the same single
+    // compiler-including copy - critical, since two separately-bundled
+    // Vue module instances can't share runtime state with each other.
+    esbuildOptions.alias = {
+      ...esbuildOptions.alias,
+      vue: "vue/dist/vue.esm-browser.prod.js",
+    };
 
     return esbuildOptions;
   },

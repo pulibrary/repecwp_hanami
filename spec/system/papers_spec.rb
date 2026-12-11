@@ -2,13 +2,10 @@
 
 # Copied from the Rails app's spec/features/papers_spec.rb, converted to
 # Hanami/RSpec syntax (dropped `require 'rails_helper'`, which Hanami has no
-# equivalent of - spec_helper.rb is auto-required via .rspec instead).
-#
-# Marked `pending` as a whole: the `*_path` route helpers, `sign_in`,
-# FactoryBot's `:valid_princeton_patron`/`:princeton_admin`, and the bare
-# `Series`/`Paper` models (now `RepecwpHanami::Repos::{Series,Paper}Repo` /
-# `RepecwpHanami::Structs::{Series,Paper}`) have no Hanami equivalent yet -
-# there's no papers action, view, or route. Un-pend once those exist.
+# equivalent of - spec_helper.rb is auto-required via .rspec instead). The
+# `*_path` route helpers come from spec/support/route_helpers.rb, `sign_in`
+# from spec/support/authentication.rb; the bare `Series`/`Paper` models
+# became `RepecwpHanami::Repos::{Series,Paper}Repo`.
 #
 # repecwp had no feature-spec coverage at all for papers -- only
 # spec/views/papers/show.html.erb_spec.rb, a Rails view spec that stubs
@@ -22,12 +19,13 @@
 # - the index page's Edit/Destroy links are **not** gated behind `admin?` at
 #   all (unlike the edit page, which is) -- any signed-in user sees and can
 #   click them straight from the index.
-RSpec.describe "Papers", type: :feature, pending: "papers actions/views/routes and auth aren't ported yet" do
+#
+RSpec.describe "Papers", type: :feature do
   let(:series) do
-    Series.create!(name: "Working Papers", sectionurlid: "wp", base_url: "https://www.princeton.edu/repec/wp/")
+    RepecwpHanami::Repos::SeriesRepo.new.create(name: "Working Papers", sectionurlid: "wp", base_url: "https://www.princeton.edu/repec/wp/")
   end
   let(:paper) do
-    Paper.create!(
+    RepecwpHanami::Repos::PaperRepo.new.create(
       series_id: series.id,
       title: "A Working Paper",
       author1first: "Jane", author1mid: "Q", author1last: "Doe", author1workplace: "Princeton University",

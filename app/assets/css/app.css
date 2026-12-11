@@ -6,11 +6,13 @@
    its own rules (now below) ahead of the required tree. That reordering
    doesn't change anything visually: none of these files' rules conflict.
 
-   `*= require jquery-tablesorter/theme.black-ice` isn't ported - that's the
-   vendored jquery-tablesorter-rails gem's own asset, not a file in this
-   app, and no equivalent package is installed here (the tablesorter JS
-   behavior it styles isn't ported yet either - see
-   spec/system/tablesorter_spec.rb). */
+   `*= require jquery-tablesorter/theme.black-ice` became the `tablesorter`
+   npm package's equivalent theme file (theme.blackice.min.css) - it's not
+   just cosmetic: tablesorter's filter widget marks a filtered-out row with
+   a `filtered` class but doesn't hide it itself, it relies on this theme's
+   `.filtered { display: none }` rule to actually do so (see
+   spec/system/tablesorter_spec.rb's filter examples). */
+@import "tablesorter/dist/css/theme.blackice.min.css";
 @import "./archives.css";
 @import "./papers.css";
 @import "./scaffolds.css";

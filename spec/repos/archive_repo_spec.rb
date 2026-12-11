@@ -32,4 +32,21 @@ RSpec.describe RepecwpHanami::Repos::ArchiveRepo, :db do
       expect(repo.get(archive.id)).to eq(archive)
     end
   end
+
+  describe "#all" do
+    it "returns every archive" do
+      repo.create(name: "First")
+      repo.create(name: "Second")
+
+      expect(repo.all.map(&:name)).to contain_exactly("First", "Second")
+    end
+  end
+
+  describe "#destroy" do
+    it "removes the archive" do
+      archive = repo.create(name: "RePEc Archive")
+
+      expect { repo.destroy(archive.id) }.to change { repo.all.size }.by(-1)
+    end
+  end
 end

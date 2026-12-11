@@ -7,12 +7,10 @@
 # route helpers of that name here); `response`/`have_http_status`
 # (rspec-rails-only) became `last_response`/a plain status check.
 #
-# Marked `pending`: there's no archives route/action in Hanami yet. This was
-# always just the Rails scaffold-generated placeholder spec, never "real"
-# coverage - see spec/system/archives_spec.rb for the actual archives
-# behavior (also pending). Un-pend once an archives index action/route
-# exists.
-RSpec.describe "Archives", type: :request, pending: "an archives action/route isn't ported yet" do
+# This was always just the Rails scaffold-generated placeholder spec, never
+# "real" coverage - see spec/system/archives_spec.rb for the actual archives
+# behavior.
+RSpec.describe "Archives", type: :request do
   describe "GET /archives" do
     it "works! (now write some real specs)" do
       get "/archives"

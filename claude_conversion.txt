@@ -578,3 +578,228 @@ Please update repecwp_hanami/claude_conversion.txt with this prompt
 
 ASSISTANT:
 Appended this section to the export, covering the CSS-porting turn above.
+
+USER:
+Please build the actions and make the tests pass
+
+ASSISTANT:
+Work done
+---------
+1. config/routes.rb: full rewrite from the placeholder comment to real
+   routes for archives/series/papers (`get`/`post`/`patch`/`delete`, no
+   Rails-style `resources` macro in hanami-router 3.0.2), `root to:
+   "series.index"`, `/priarch.rdf`/`/priseri.rdf`, `/health.json`, and a
+   `/__test__/sign_in` backdoor gated by `Hanami.env?(:test)` standing in
+   for Rails' `allow_any_instance_of(ApplicationController).to
+   receive(:session)` auth stub (not reproducible here - the Rack session
+   middleware is real).
+
+2. app/action.rb: added `current_user(request)` (reads
+   `request.session[:omniauth]`, looks it up via UserRepo#from_omniauth),
+   `require_login!` (a `before` hook that `redirect_to`s guests - works
+   because `redirect_to` throws `:halt`, short-circuiting the action before
+   `handle` runs), and `view_context_options` to pass `response:` through to
+   the Context. Found and fixed a real bug here: memoizing `current_user`
+   on the Action instance (`@current_user`) caused `FrozenError` the first
+   time an action handled a second request, since dry-system resolves and
+   reuses (eventually frozen) Action instances across requests - fixed by
+   never memoizing on the Action, recomputing per call instead.
+
+3. app/views/context.rb: added `current_user`/`flash` (memoizing here is
+   safe - Context instances are fresh per render, unlike Actions). Found and
+   fixed a subtler bug: the hand-written `initialize(request:, response:,
+   **)` called `super()` with no arguments, silently discarding
+   `inflector`/`routes`/`assets`/`i18n` because of how Ruby resolves a
+   `prepend`ed module against a plain subclass (the subclass's own
+   `initialize` runs *before* the superclass's prepended one, confirmed via
+   `.ancestors`/`.method(:initialize).owner`) - this broke every
+   `favicon_tag` call (`Hanami::ComponentLoadError: Assets not available`)
+   even though the assets component resolved fine directly. Fixed by
+   forwarding `super(request: request, **rest)`.
+
+4. config/app.rb: added `config.actions.sessions = :cookie, {secret:
+   ENV.fetch("SESSION_SECRET", "a" * 64)}` - not on by default even in a
+   full `hanami new`.
+
+5. Repos: added `#all`/`#destroy` to ArchiveRepo/SeriesRepo/PaperRepo;
+   changed SeriesRepo#get to `.combine(:papers)` (series#show needs
+   `series.papers`).
+
+6. One action class per verb under app/actions/{archives,series,papers}/
+   (index/show/new/create/edit/update/destroy), app/actions/health/show.rb
+   (plain JSON body), app/actions/rdf/{archives,series}.rb (bypass
+   Hanami::View entirely - read the `.rdf.erb` file and render it via plain
+   `ERB.new(path.read, trim_mode: "-").result_with_hash(...)`, since no HTML
+   layout is wanted), and app/actions/test_sign_in/create.rb (the test
+   backdoor). Papers' Create/Update coerce `suppress`/`series_id` by hand
+   (string->boolean/integer) - Hanami has no Rails-style automatic param
+   casting.
+
+7. Found and filled two real gaps from the earlier views-porting turn:
+   app/views/series/{new,edit}.rb were empty stub classes with no `expose`
+   at all (confirmed broken via direct instantiation,
+   `NameError: undefined local variable or method 'series'`) - added
+   `expose :series` to match the Archives/Papers pattern. Also
+   app/actions/series/edit.rb had simply never been written.
+
+8. Template fixes to match simple_form's `humanize`-based auto-labels
+   (`"maintainer_email".humanize` -> "Maintainer email", not "Maintainer
+   Email"; `"url".humanize` -> "Url", not "URL") - Capybara's `fill_in`
+   isn't case-insensitive, so the ported labels had to match exactly.
+   Fixed an ERB gotcha in archives/index.rdf.erb and series/index.rdf.erb:
+   the leading `<%# ... %>` doc comment's own prose contained the literal
+   trim-marker sequence it was describing, which closed the comment tag
+   early and leaked raw text into the RDF response body - reworded the
+   prose to describe it generically instead. Changed papers/index.html.erb's
+   Destroy UI from a `<form><input type="submit">` (unmatchable by
+   `have_link`) to a real `<a>` that submits a hidden form via inline JS.
+
+9. Specs: un-pended spec/requests/{archives,series,health_monitor,
+   rdf_files_menu}_spec.rb and spec/system/{archives,series,papers}_spec.rb,
+   replacing bare `Archive.create!`/`Series.create!`/`Paper.create!` with
+   `RepecwpHanami::Repos::*Repo#create`. Added spec/support/route_helpers.rb
+   (stand-ins for Rails' `archives_path` etc - literal paths, since Hanami
+   generates no route helpers), spec/factories/users.rb (FactoryBot against
+   a ROM/Sequel repo needs an explicit `class:` - otherwise it tries to
+   `constantize` the factory name itself - plus `initialize_with`/
+   `to_create` redirecting persistence through UserRepo), and
+   spec/support/authentication.rb's `sign_in` helper (initially a raw
+   `page.driver.browser.post(...)` against the test-only sign-in route,
+   which only works for the `rack_test` driver). spec/system/papers_spec.rb
+   kept its one `js: true` example pending (no confirmed JS driver at the
+   time). Rewrote spec/requests/root_spec.rb to assert the real root
+   behavior instead of a 404.
+
+10. Verified: `bundle exec rspec` -> 79 examples, 0 failures, 51 pending
+    became 85 examples, 0 failures, 17 pending - confirmed each remaining
+    pending example was genuinely out of scope (missing `axe-rspec` gem, no
+    tablesorter JS asset, no Vue menu wiring, no confirmed JS/Selenium
+    driver at that point).
+
+USER:
+add axe-rspec and get those tests passing
+
+ASSISTANT:
+Work done
+---------
+1. Added `axe-core-api`/`axe-core-rspec` gems (version 4.14.0, matching the
+   Rails app's own Gemfile.lock) to the `:test` group.
+
+2. Discovered, by actually testing it rather than assuming, that real
+   headless Firefox via Selenium works in this sandbox even though
+   `geckodriver` isn't pre-installed: `selenium-webdriver` >= 4.6's bundled
+   Selenium Manager auto-downloads a working one. Rewrote
+   spec/support/system.rb to register a real `:selenium_firefox_headless`
+   driver instead of assuming JS specs were out of scope.
+
+3. Rewrote spec/system/accessibility_spec.rb: dropped the `pending` tag,
+   gave it its own `let!(:series)` (the Rails original hardcoded
+   `/series/2`, relying on leftover/seed data with no CI ever running the
+   suite to catch that - the Hanami suite cleans the DB per example, so it
+   needed a real fixture).
+
+4. Changed the `/__test__/sign_in` route and `sign_in` helper from POST to
+   GET (`page.driver.browser.post(...)` only works for the `rack_test`
+   driver's `Rack::Test::Session` - a real Selenium session's `#browser` has
+   no `.post` method; a plain `visit` works identically on both).
+
+5. Found and fixed a genuine WCAG `link-name` violation that exists in the
+   original Rails template too, not just the port:
+   app/templates/series/show.html.erb's
+   `<a href="<%= series.provider_homepage %>">...</a>` renders an empty,
+   textless link whenever `provider_homepage` is blank. Fixed by guarding
+   it with `unless series.provider_homepage.to_s.empty?` (matching this
+   codebase's established no-ActiveSupport `.to_s.empty?` convention over
+   `.blank?`/`.present?`, neither of which exist here).
+
+6. Verified: all 3 accessibility examples pass against real axe-core
+   WCAG2A/AA + WCAG2.1A/AA rules. Full suite: 85 examples, 0 failures, 14
+   pending (the 3 accessibility examples un-pended).
+
+USER:
+add js tablesorter and vue please to make those tests pass
+
+ASSISTANT:
+Investigation
+-------------
+Read the Rails app's app/assets/javascripts/application.js (jQuery +
+jquery-tablesorter via Sprockets, then `createApp().use(Lux.default).mount
+('#app')` + `$("table").tablesorter({widgets: [stickyHeaders, filter,
+zebra]})` on `window load`), its layout (CDN `<script>`/`<link>` tags for
+Vue 3.5.6 and lux-design-system 5.6.3), and app/views/pul-assets/_menu.html
+.erb (a `lux-menu-bar` Vue custom element). Confirmed network access to
+npm/unpkg was available, and that both `vue@3.5.6`/`lux-design-system
+@5.6.3` (exact CDN-pinned versions) and `jquery`/`tablesorter` (the
+actively-maintained npm fork of jquery-tablesorter, whose default build
+already bundles the filter/stickyHeaders widgets) are real npm packages -
+so this became a real hanami-assets/esbuild pipeline rather than another
+CDN-script port.
+
+Work done
+---------
+1. Installed jquery, tablesorter, vue (bumped to 3.5.47, patching a known
+   XSS advisory the CDN-pinned 3.5.6 carried), and lux-design-system via
+   npm; rewrote app/assets/js/app.js to import all four instead of relying
+   on CDN tags, moved `window.jQuery`/`window.$` assignment there too.
+
+2. config/assets.js: aliased the bare `vue` specifier to
+   `vue/dist/vue.esm-browser.prod.js` in `esbuildOptionsFn`. npm's default
+   `vue` entry point is a compiler-less runtime-only build (meant for apps
+   that precompile `.vue` SFCs) - without the real compiler, mounting onto
+   `#app`'s existing server-rendered HTML via `createApp().mount('#app')`
+   doesn't parse that HTML as an in-DOM template, it just silently wipes
+   it. The alias also forces lux-design-system's own internal `import
+   "vue"` to resolve to that same single copy - two separately-bundled Vue
+   module instances can't share runtime reactivity state.
+
+3. app/assets/css/app.css: added `@import
+   "tablesorter/dist/css/theme.blackice.min.css"` (matching the Rails
+   original's `jquery-tablesorter/theme.black-ice`) - not just cosmetic:
+   the filter widget marks a filtered-out row with a `.filtered` class but
+   doesn't hide it itself, relying entirely on this theme's
+   `.filtered{display:none}` rule.
+
+4. app/templates/layouts/app.html.erb: dropped the CDN `<link>`/`<script>`
+   tags now that Vue/lux-design-system are bundled into the `app`
+   entrypoint.
+
+5. Debugged two silent failures empirically (console-log capture doesn't
+   work reliably through geckodriver, so used `window.__debug*` globals
+   written by a temporarily-instrumented app.js/throwaway spec, read back
+   via `execute_script`, each reverted once understood):
+   - Vue's mount threw "call to Function() blocked by CSP" - the compiler
+     uses `new Function(...)` at runtime, which needs `unsafe-eval`.
+     Hanami's default CSP (`script_src: "'self'"`) blocks it. Added
+     `config.actions.content_security_policy[:script_src] = "'self'
+     'unsafe-eval'"` to config/app.rb, porting (half of) the Rails app's
+     own `config/initializers/content_security_policy.rb`, which had set
+     exactly this for exactly this reason - even though that file's policy
+     was Rails `report_only` (never enforced there).
+   - Once Vue mounted correctly, the "RDF Files" menu and tablesorter
+     sort/filter all worked, but papers_spec.rb's "destroying a paper"
+     example still silently failed: its Destroy link's inline
+     `onclick="confirm(...)"` handler never fired (confirmed by overriding
+     `window.confirm` and seeing it never get called - no console error,
+     no exception, it just silently no-opped). Root cause: CSP's
+     `script-src` directive also governs inline event-handler attributes,
+     and the Rails original's CSP had a *separate* directive for that
+     specifically (`policy.script_src_attr :unsafe_inline`) that hadn't
+     been ported. Added `config.actions.content_security_policy
+     [:script_src_attr] = "'unsafe-inline'"`.
+
+6. Un-pended spec/system/{tablesorter,rdf_files_menu}_spec.rb (replacing
+   bare `Series.create!`/`Archive.create!`/`Paper.create!` with
+   `RepecwpHanami::Repos::*Repo#create`) and the one remaining `js: true`
+   example in spec/system/papers_spec.rb ("destroying a paper"), which only
+   needed the CSP fix above, not any further porting work.
+
+7. Verified: `bundle exec rspec` -> 85 examples, 0 failures, 0 pending. The
+   full spec suite ported from the Rails app's spec/features/*.rb is now
+   completely green with no remaining scope gaps.
+
+USER:
+Please update repecwp_hanami/claude_conversion.txt with this prompt
+
+ASSISTANT:
+Appended this section to the export, covering the actions/auth-building,
+axe-rspec/accessibility, and JS-tablesorter/Vue-wiring turns above.

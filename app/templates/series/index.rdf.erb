@@ -1,9 +1,19 @@
-<%# Ported from the Rails app's app/views/series/index.rdf.erb, unchanged
-    apart from the `series_list` exposure name (was `@series`) - see
-    index.html.erb's comment on the naming. This is the template the
-    `/priseri.rdf` route (GET /series, format: rdf) renders - see
-    spec/requests/rdf_files_menu_spec.rb for the expected output. %>
-<% series_list.each do |series| %>
+<%#
+ Ported from the Rails app's app/views/series/index.rdf.erb, unchanged
+ apart from the `series_list` exposure name (was `@series`) - see
+ index.html.erb's comment on the naming. This is the template the
+ `/priseri.rdf` route (GET /series, format: rdf) renders - see
+ spec/requests/rdf_files_menu_spec.rb for the expected output.
+
+ Rendered with ERB's "-" trim_mode (see RepecwpHanami::Actions::Rdf::Series):
+ this comment and the each/end lines below each end with an explicit trim
+ marker so their own trailing newlines are suppressed; the blank line
+ before the final `end` is real output (one blank line after each record),
+ matching the original Rails rendering. (Note for future edits: that trim
+ marker can't appear earlier in this comment's own text, or ERB reads it as
+ this tag's closer.)
+-%>
+<% series_list.each do |series| -%>
 Template-type: ReDIF-Series 1.0
 Name: <%= series.name %>
 Provider-Name: <%= series.provider_name %>
@@ -14,4 +24,4 @@ Maintainer-Email: <%= series.maintainer_email %>
 Type: <%= series.series_type %>
 Handle: <%= series.handle %>
 
-<% end %>
+<% end -%>

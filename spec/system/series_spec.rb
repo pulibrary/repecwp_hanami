@@ -2,13 +2,10 @@
 
 # Copied from the Rails app's spec/features/series_spec.rb, converted to
 # Hanami/RSpec syntax (dropped `require 'rails_helper'`, which Hanami has no
-# equivalent of - spec_helper.rb is auto-required via .rspec instead).
-#
-# Marked `pending` as a whole: the `*_path` route helpers, `sign_in`,
-# FactoryBot's `:princeton_admin`/`:valid_princeton_patron`, and the bare
-# `Series`/`Paper` models (now `RepecwpHanami::Repos::{Series,Paper}Repo` /
-# `RepecwpHanami::Structs::{Series,Paper}`) have no Hanami equivalent yet -
-# there's no series action, view, or route. Un-pend once those exist.
+# equivalent of - spec_helper.rb is auto-required via .rspec instead). The
+# `*_path` route helpers come from spec/support/route_helpers.rb, `sign_in`
+# from spec/support/authentication.rb; the bare `Series`/`Paper` models
+# became `RepecwpHanami::Repos::{Series,Paper}Repo`.
 #
 # The previous series coverage was just a scaffold-generated controller spec
 # checking `assigns(:series)`, with several examples `skip`ped. These
@@ -17,9 +14,9 @@
 # admin -- `@current_user&.admin?` only toggles whether links/forms render),
 # the show page also lists every paper attached to the series, and there's
 # no destroy link anywhere in these views.
-RSpec.describe "Series", type: :feature, pending: "series actions/views/routes and auth aren't ported yet" do
+RSpec.describe "Series", type: :feature do
   let(:series) do
-    Series.create!(
+    RepecwpHanami::Repos::SeriesRepo.new.create(
       name: "Working Papers",
       provider_name: "Princeton University Department of Economics",
       provider_homepage: "https://economics.princeton.edu",
@@ -37,8 +34,8 @@ RSpec.describe "Series", type: :feature, pending: "series actions/views/routes a
   describe "index" do
     it "lists every series, with its paper count, to a guest" do
       series
-      Paper.create!(series_id: series.id, title: "Paper One")
-      Paper.create!(series_id: series.id, title: "Paper Two")
+      RepecwpHanami::Repos::PaperRepo.new.create(series_id: series.id, title: "Paper One")
+      RepecwpHanami::Repos::PaperRepo.new.create(series_id: series.id, title: "Paper Two")
       visit series_index_path
 
       expect(page).to have_content("Working Papers")
@@ -57,7 +54,7 @@ RSpec.describe "Series", type: :feature, pending: "series actions/views/routes a
 
   describe "show" do
     it "shows every one of a series' displayed fields, and its attached papers, to a guest" do
-      paper = Paper.create!(
+      paper = RepecwpHanami::Repos::PaperRepo.new.create(
         series_id: series.id,
         title: "A Working Paper",
         papernumber: "001",
