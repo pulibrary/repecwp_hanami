@@ -6,17 +6,20 @@
      packages bundled into that same `app` entrypoint instead (see
      app/assets/js/app.js and config/assets.js) rather than separate
      `<script src="https://unpkg.com/...">` tags, so they're gone from here.
-     `csrf_meta_tags` is dropped for now - Hanami's CSRF handling isn't
-     configured yet (no `config.actions.*` in config/app.rb), so there's no
-     token helper to call. `render 'pul-assets/menu'` became `render
-     "pul_assets/menu"` (Hanami partials don't take a leading-`_` Rails
-     partial name - the file itself is still `_menu.html.erb` by convention,
-     same as a Rails partial). -->
+     `csrf_meta_tags` became a single `<meta name="csrf-token">` built from
+     {RepecwpHanami::Views::Helpers#omniauth_authenticity_token} - not
+     Hanami's own CSRF protection (a different, incompatible token format),
+     but the one OmniAuth's request phase checks; see that method's comment
+     and the "Login" link's `data-method` handler in app/assets/js/app.js.
+     `render 'pul-assets/menu'` became `render "pul_assets/menu"` (Hanami
+     partials don't take a leading-`_` Rails partial name - the file itself
+     is still `_menu.html.erb` by convention, same as a Rails partial). -->
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<%= omniauth_authenticity_token %>">
     <title>Repec</title>
     <%= favicon_tag %>
     <%= stylesheet_tag "app" %>

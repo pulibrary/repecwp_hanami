@@ -4,15 +4,22 @@ module RepecwpHanami
   class Routes < Hanami::Routes
     # Ported from the Rails app's config/routes.rb: `root 'series#index'`,
     # `resources :archives/:series/:papers`, the `priarch`/`priseri` RDF
-    # aliases, and `mount HealthMonitor::Engine => '/'` (-> /health.json).
+    # aliases, `mount HealthMonitor::Engine => '/'` (-> /health.json), the
+    # OmniAuth callback (`get 'auth/entra_id/callback', to:
+    # 'omniauth_callbacks#entra_id'`), and `logout`.
     #
     # Not ported: the per-series legacy RDF paths Rails generated dynamically
     # per row (`Series.find_each { |s| get "#{s.pri_handle}/#{s.pri_handle}" }`) -
     # no spec exercises them (only the series/index.html.erb "View RDF" link
-    # points there, unclicked by any ported spec); the OmniAuth callback and
-    # `logout` routes - no real OmniAuth provider is configured, and specs
-    # authenticate via the test-only /__test__/sign_in backdoor instead (see
-    # app/actions/test_sign_in/create.rb).
+    # points there, unclicked by any ported spec).
+    #
+    # The OmniAuth *request* path (`/auth/entra_id` itself, POSTed - see
+    # app/assets/js/app.js) needs no route here: it's fully intercepted by
+    # the `OmniAuth::Builder` middleware mounted in config/app.rb, which
+    # redirects straight to the provider and never reaches the router. Only
+    # the callback the provider redirects back to, and OmniAuth's own
+    # failure redirect (`OmniAuth::FailureEndpoint`, which 404s without a
+    # route of its own), need one.
     root to: "series.index"
 
     get "/archives", to: "archives.index"
@@ -41,6 +48,10 @@ module RepecwpHanami
 
     get "/priarch.rdf", to: "rdf.archives"
     get "/priseri.rdf", to: "rdf.series"
+
+    get "/auth/entra_id/callback", to: "omniauth_callbacks.entra_id"
+    get "/auth/failure", to: "omniauth_callbacks.failure"
+    get "/logout", to: "logout.logout"
 
     get "/health.json", to: "health.show"
 

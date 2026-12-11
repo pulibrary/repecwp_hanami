@@ -22,6 +22,10 @@ gem "sqlite3"
 gem "csv"
 gem "faraday"
 
+gem "omniauth", "~> 2.3"
+gem "omniauth-entra-id", "~> 3.1"
+gem "rack-protection"
+
 group :development do
   gem "hanami-webconsole", "~> 3.0.0"
   gem "yard"

@@ -803,3 +803,84 @@ Please update repecwp_hanami/claude_conversion.txt with this prompt
 ASSISTANT:
 Appended this section to the export, covering the actions/auth-building,
 axe-rspec/accessibility, and JS-tablesorter/Vue-wiring turns above.
+
+USER:
+Login fail with an error "No route found for GET /auth/entra_id"
+
+ASSISTANT:
+Investigation: the model layer for auth (users relation/repo/struct,
+RepecwpHanami::Action#current_user reading session[:omniauth]) had already
+been ported, but nothing actually mounted OmniAuth - no gems in the
+Gemfile, no middleware in config/app.rb, no callback/logout routes. The
+"Login" link in app/templates/pul_assets/_menu.html.erb pointing at
+`/auth/entra_id` was dead: specs never exercised it (they sign in via the
+test-only /__test__/sign_in backdoor instead), so this had gone unnoticed
+until a real login was attempted. Confirmed this against the Rails
+source's config/initializers/omniauth.rb, config/routes.rb,
+app/controllers/omniauth_callbacks_controller.rb and logout_controller.rb.
+
+Work done - wired up real OmniAuth end to end:
+
+1. Gemfile: added `omniauth`, `omniauth-entra-id` (matching the Rails
+   app's gems and config), and `rack-protection` (needed directly - see
+   point 3).
+
+2. config/app.rb: mounted `config.middleware.use OmniAuth::Builder do
+   provider :entra_id, client_id: ENV["ENTRA_CLIENT_ID"], ... end`, reading
+   credentials from ENV the same way SESSION_SECRET already was. This
+   middleware is appended to config.middleware, which Hanami runs *after*
+   the session middleware config.actions.sessions already adds - confirmed
+   by reading Hanami::Slice's router-building code - so
+   env['rack.session'] exists by the time OmniAuth needs it.
+
+3. Ported the Rails original's own (never-enforced, report-only) CSP
+   `form_action` directive for the same reason already discovered in the
+   prior turn's script_src/script_src_attr fixes: OmniAuth's request phase
+   redirects to Microsoft's login page, and Chrome (not Firefox) enforces
+   `form-action` across a form submission's entire redirect chain, not
+   just its own same-origin target. Added
+   `config.actions.content_security_policy[:form_action] += "
+   https://login.microsoftonline.com"`.
+
+4. The "Login" link needed a real CSRF token or OmniAuth's request-phase
+   check (`OmniAuth::AuthenticityTokenProtection`, independent of anything
+   Rails-specific) unconditionally denies it. Added
+   `RepecwpHanami::Views::Helpers#omniauth_authenticity_token`, calling
+   `Rack::Protection::AuthenticityToken.token(session, ...)` directly
+   (same call OmniAuth's own check uses) rather than reusing Hanami's own
+   CSRF token - confirmed those are a different, incompatible format
+   (Hanami's is a plain hex string; Rack::Protection::AuthenticityToken
+   expects masked base64 bytes), not just a different name, so pointing
+   OmniAuth at Hanami's token would silently fail every submission.
+   Rendered once per page as `<meta name="csrf-token">` in
+   app/templates/layouts/app.html.erb (added a `session` reader to
+   app/views/context.rb for the helper's default argument).
+
+5. app/assets/js/app.js: added a small document-level click handler -
+   this app's one stand-in for Sprockets' `//= require jquery_ujs` - that
+   intercepts clicks on `a[data-method]` (lux-menu-bar renders the Login
+   link's `method: 'post'` prop as a `data-method="post"` HTML attribute,
+   confirmed by grepping the compiled lux-design-system bundle), builds a
+   real `<form method="post">` with the CSRF meta tag's value as a hidden
+   `authenticity_token` field, and submits it - same shape as rails-ujs
+   plus `csrf_meta_tags`, which the Rails original relied on together.
+
+6. Added the two routes OmniAuth itself doesn't swallow: `get
+   "/auth/entra_id/callback", to: "omniauth_callbacks.entra_id"` (ported
+   from OmniauthCallbacksController#entra_id - looks up the user via
+   UserRepo#from_omniauth, sets session[:omniauth], redirects) and `get
+   "/logout", to: "logout.logout"` (ported from LogoutController#logout -
+   clears the session, redirects). Also added `get "/auth/failure", to:
+   "omniauth_callbacks.failure"` for OmniAuth::FailureEndpoint's default
+   failure redirect, which 404s without a route of its own - not present
+   in the Rails app either, just never hit there. The request path itself
+   (`/auth/entra_id`) needs no route: it's fully intercepted by the
+   OmniAuth::Builder middleware before the router ever sees it.
+
+7. Verified end to end with a throwaway system spec: clicking "Login"
+   correctly POSTs to /auth/entra_id, passes the CSRF check, and reaches
+   OmniAuth::Strategies::EntraId, which then raises on missing
+   ENTRA_CLIENT_SECRET/ENTRA_TENANT_ID - the expected failure with no real
+   Azure app registration configured in this environment, and proof the
+   original "No route found" error is gone. Deleted the throwaway spec.
+   `bundle exec rspec` -> 85 examples, 0 failures, 0 pending, unchanged.

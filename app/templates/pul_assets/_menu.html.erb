@@ -1,9 +1,11 @@
 <%# Ported from the Rails app's app/views/pul-assets/_menu.html.erb.
     `priarch_path(format: 'rdf', ...)`/`priseri_path(...)` (Rails route
     helpers) became literal paths, since there are no named routes yet.
-    `current_user` is kept as-is: it's expected to come from the view
-    Context once auth is ported (not wired up yet - see the authentication
-    layer in the migration order). %>
+    `current_user` comes from RepecwpHanami::Views::Context#current_user.
+    `method: 'post'` on the Login link is read by lux-menu-bar as a
+    `data-method="post"` attribute on the rendered `<a>` - see the click
+    handler in app/assets/js/app.js that resubmits it as a real POST
+    (OmniAuth's request phase only accepts POST). %>
 <lux-menu-bar type="main-menu" :menu-items="[
   {name: 'RDF Files', children: [
     {name: 'Archive Description', href: '/priarch.rdf'},

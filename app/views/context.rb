@@ -50,6 +50,13 @@ module RepecwpHanami
       def flash
         response&.flash || {}
       end
+
+      # Used by {Helpers#omniauth_authenticity_token}'s default argument.
+      #
+      # @return [Hanami::Action::Request::Session, nil]
+      def session
+        request&.session
+      end
     end
   end
 end

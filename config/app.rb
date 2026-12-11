@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require "hanami"
+require "omniauth"
+require "omniauth-entra-id"
 
 module RepecwpHanami
   class App < Hanami::App
@@ -12,6 +14,31 @@ module RepecwpHanami
     config.actions.sessions = :cookie, {
       secret: ENV.fetch("SESSION_SECRET", "a" * 64)
     }
+
+    # Ported from the Rails app's config/initializers/omniauth.rb. Mounted
+    # as plain Rack middleware (Hanami has no Devise/OmniAuth DSL of its
+    # own) - `config.middleware.use` runs this *after* the session
+    # middleware above (see Hanami::Slice's router-building code), so
+    # `env['rack.session']` already exists by the time OmniAuth needs it.
+    # This only registers the strategy; the actual request/callback
+    # handling is routed in config/routes.rb +
+    # app/actions/omniauth_callbacks/*.rb.
+    config.middleware.use OmniAuth::Builder do
+      provider :entra_id, {
+        client_id: ENV["ENTRA_CLIENT_ID"],
+        client_secret: ENV["ENTRA_CLIENT_SECRET"],
+        tenant_id: ENV["ENTRA_TENANT_ID"]
+      }
+    end
+
+    # Ported from the Rails app's config/initializers/content_security_policy.rb
+    # `form-action` directive. OmniAuth's request phase (`/auth/entra_id`,
+    # POSTed - see the data-method handler in app/assets/js/app.js) 302s
+    # straight to Microsoft's login page once real provider credentials are
+    # set; Chrome (unlike Firefox) enforces `form-action` across a form
+    # submission's *entire* redirect chain, not just its own same-origin
+    # target, and would otherwise silently block that redirect.
+    config.actions.content_security_policy[:form_action] += " https://login.microsoftonline.com"
 
     # Ported from the Rails app's config/initializers/content_security_policy.rb
     # (`policy.script_src :self, :unsafe_eval` and

@@ -1,6 +1,8 @@
 # auto_register: false
 # frozen_string_literal: true
 
+require "rack/protection/authenticity_token"
+
 module RepecwpHanami
   module Views
     # Ported from the Rails app's app/helpers/application_helper.rb (mixed
@@ -53,6 +55,33 @@ module RepecwpHanami
         return raw("") if series.nil?
 
         raw(%(<a class="button" href="/series/#{series.id}">Go to #{series.sectionurlid}</a>))
+      end
+
+      # Ported from the Rails layout's `csrf_meta_tags`, rendered once per
+      # page (see app/templates/layouts/app.html.erb). The "Login" link
+      # (`data-method: post`, app/templates/pul_assets/_menu.html.erb) is
+      # resubmitted as a real POST by the click handler in
+      # app/assets/js/app.js, which attaches this token the same way
+      # rails-ujs attaches Rails' own - OmniAuth's request phase
+      # (`OmniAuth::AuthenticityTokenProtection`) rejects every submission
+      # without it.
+      #
+      # Deliberately *not* Hanami's own CSRF token: it's a plain hex
+      # string, while `Rack::Protection::AuthenticityToken` (what
+      # OmniAuth's check is built on) expects masked base64 bytes in the
+      # session - a format mismatch, not just a different key, that makes
+      # every submitted token fail validation. This calls the same
+      # `Rack::Protection::AuthenticityToken.token` that check itself uses,
+      # so it manages its own correctly-formatted session value instead.
+      #
+      # `path: nil` (the default) builds one global, page-wide token good
+      # for any path/verb on this session - same shape as what Rails embeds
+      # once per page - rather than a token baked into one link's href.
+      #
+      # @param session [Hanami::Action::Request::Session]
+      # @return [String]
+      def omniauth_authenticity_token(path = nil, verb: :post, session: self.session)
+        Rack::Protection::AuthenticityToken.token(session, path: path, method: verb)
       end
     end
   end
