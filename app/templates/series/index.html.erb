@@ -4,10 +4,10 @@
     the same singular or plural in English, so this avoids the ambiguity).
     `series.papers.size` relies on that exposure combining its `papers`
     association (see RepecwpHanami::Views::Series::Index's comment). The
-    per-row "View RDF" link used
-    `"#{script_name}/#{series.pri_handle}/#{series.pri_handle}.rdf"` in
-    Rails (`script_name` being the asset-pipeline path prefix, always "" in
-    practice) - ported as a literal path with that same "" prefix assumed. %>
+    per-row "View RDF" link used Rails' legacy per-series alias
+    (`"#{script_name}/#{series.pri_handle}/#{series.pri_handle}.rdf"`) -
+    pointed at `/series/:id.rdf` instead (see config/routes.rb's comment on
+    why), which renders the exact same app/templates/series/show.rdf.erb. %>
 <div id="notice"><%= flash[:notice] %></div>
   <h1>Series Listings</h1>
 
@@ -33,7 +33,7 @@
           <td><%= series.provider_institution %></td>
           <td><%= series.handle %></td>
           <td><%= series.papers.size %></td>
-          <td><a href="/<%= series.pri_handle %>/<%= series.pri_handle %>.rdf">View RDF</a></td>
+          <td><a href="/series/<%= series.id %>.rdf">View RDF</a></td>
           <td><a href="/series/<%= series.id %>">View Papers</a></td>
           <% if current_user&.admin? %>
             <td><a href="/series/<%= series.id %>/edit">Edit Series</a></td>

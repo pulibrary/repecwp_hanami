@@ -50,6 +50,19 @@ RSpec.describe "Series", type: :feature do
 
       expect(page).to have_link("Add New Series")
     end
+
+    it "links each row's 'View RDF' to that series' own RDF listing of its papers" do
+      RepecwpHanami::Repos::PaperRepo.new.create(series_id: series.id, title: "A Working Paper")
+      visit series_index_path
+
+      expect(page).to have_link("View RDF", href: "/series/#{series.id}.rdf")
+
+      click_link "View RDF"
+
+      expect(page).to have_current_path("/series/#{series.id}.rdf")
+      expect(page).to have_content("Template-Type: ReDIF-Paper 1.0")
+      expect(page).to have_content("Title: A Working Paper")
+    end
   end
 
   describe "show" do

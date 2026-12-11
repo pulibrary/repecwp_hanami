@@ -8,10 +8,20 @@ module RepecwpHanami
     # OmniAuth callback (`get 'auth/entra_id/callback', to:
     # 'omniauth_callbacks#entra_id'`), and `logout`.
     #
-    # Not ported: the per-series legacy RDF paths Rails generated dynamically
-    # per row (`Series.find_each { |s| get "#{s.pri_handle}/#{s.pri_handle}" }`) -
-    # no spec exercises them (only the series/index.html.erb "View RDF" link
-    # points there, unclicked by any ported spec).
+    # Also ported: `series#show`/`papers#show` each responding to
+    # `format.rdf { render rdf: ... }` (`GET /series/:id.rdf`, `GET
+    # /papers/:id.rdf` - Rails' `resources` gives every show route an
+    # implicit `.:format` suffix; Hanami has no such implicit behavior, so
+    # these are explicit routes). `/series/:id.rdf` is what the series
+    # index's per-row "View RDF" link points at - Rails' own version of
+    # that link instead used a legacy per-series alias
+    # (`Series.find_each { |s| get "#{s.pri_handle}/#{s.pri_handle}" }`,
+    # generated dynamically per row at boot, one route per series in the
+    # database), not ported here: it's a backward-compatible alias for
+    # bookmarked pre-Rails URLs, not the primary interface, and doesn't fit
+    # Hanami's routes being declared statically rather than generated from
+    # a DB query at boot. The plain `/series/:id.rdf` route above serves
+    # the exact same content.
     #
     # The OmniAuth *request* path (`/auth/entra_id` itself, POSTed - see
     # app/assets/js/app.js) needs no route here: it's fully intercepted by
@@ -32,6 +42,11 @@ module RepecwpHanami
 
     get "/series", to: "series.index"
     get "/series/new", to: "series.new"
+    # Must precede "/series/:id" below - a `:id` segment matches "3.rdf" just
+    # as happily as "3" (confirmed empirically: whichever of these two is
+    # declared first wins, regardless of how specific the other looks), so
+    # the dot-suffixed route has to be checked first or it's never reached.
+    get "/series/:id.rdf", to: "rdf.series_show"
     get "/series/:id", to: "series.show"
     get "/series/:id/edit", to: "series.edit"
     post "/series", to: "series.create"
@@ -40,6 +55,8 @@ module RepecwpHanami
 
     get "/papers", to: "papers.index"
     get "/papers/new", to: "papers.new"
+    # See the comment above "/series/:id.rdf" - same reasoning.
+    get "/papers/:id.rdf", to: "rdf.paper_show"
     get "/papers/:id", to: "papers.show"
     get "/papers/:id/edit", to: "papers.edit"
     post "/papers", to: "papers.create"

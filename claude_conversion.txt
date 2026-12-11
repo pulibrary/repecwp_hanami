@@ -884,3 +884,74 @@ Work done - wired up real OmniAuth end to end:
    Azure app registration configured in this environment, and proof the
    original "No route found" error is gone. Deleted the throwaway spec.
    `bundle exec rspec` -> 85 examples, 0 failures, 0 pending, unchanged.
+
+USER:
+the View RDF link in the serise listing does not link to the serise rdf
+and I can not add .rdf to the serise link to show the serise in rdf
+format for example http://localhost:2600/papers/1.rdf should be the
+link in the list and should show the listing in RDF format
+
+ASSISTANT:
+Investigation: the series index's per-row "View RDF" link
+(app/templates/series/index.html.erb) pointed at
+`/<pri_handle>/<pri_handle>.rdf` - Rails' own legacy alias, generated
+dynamically per row at boot (`Series.find_each { |s| get
+"#{s.pri_handle}/#{s.pri_handle}" }`), which config/routes.rb's own
+comment had explicitly flagged as "not ported" (no Hanami route
+generates per-row routes from a DB query at boot, and no spec had ever
+exercised the link). Separately, Rails' `resources :series`/`resources
+:papers` give every `show` route an implicit `.:format` suffix handled by
+`respond_to do |format| ... format.rdf { render rdf: @series } ... end`
+(GET /series/:id.rdf, GET /papers/:id.rdf) - Hanami has no equivalent
+implicit behavior, and these routes simply didn't exist yet either, even
+though the corresponding templates (app/templates/{series,papers}/show.rdf.erb)
+had already been ported in an earlier pass and were just sitting unused.
+
+Work done:
+
+1. Added two actions, following the same plain-ERB-render pattern as the
+   existing Rdf::Archives/Rdf::Series actions (no HTML layout, no
+   Hanami::View - see those actions' own comments for why):
+   RepecwpHanami::Actions::Rdf::SeriesShow (app/actions/rdf/series_show.rb)
+   renders series/show.rdf.erb, and Rdf::PaperShow
+   (app/actions/rdf/paper_show.rb) renders papers/show.rdf.erb.
+   series/show.rdf.erb calls `format_authors(paper)`
+   (RepecwpHanami::Views::Helpers), which a bare ERB binding has no access
+   to the way a real Hanami::View Context does - SeriesShow renders
+   through a tiny `Struct.new(:series) { include ...Helpers }` instead of
+   a bare binding, just for that one call.
+
+2. config/routes.rb: added `get "/series/:id.rdf", to: "rdf.series_show"`
+   and `get "/papers/:id.rdf", to: "rdf.paper_show"`. Hit a real routing
+   gotcha doing this: declaration order matters for two routes under the
+   same path whose only difference is a literal suffix on the dynamic
+   segment (`:id` vs `:id.rdf`) - confirmed empirically (a throwaway
+   Hanami::Router instance, then Hanami.app.router.recognize(...) against
+   the real app) that whichever is declared *first* wins for a path like
+   "/series/3.rdf", regardless of which pattern looks more specific; a
+   `:id` segment happily captures "3.rdf" whole. Both new routes had to be
+   declared *before* their corresponding `/series/:id`/`/papers/:id`
+   routes, with a comment explaining why so the ordering isn't "fixed" by
+   a future reorder.
+
+3. Pointed the series index's "View RDF" link at `/series/<id>.rdf`
+   instead of the broken legacy pri_handle path - it renders the exact
+   same series/show.rdf.erb content. Did not try to reconstruct Rails'
+   per-row dynamic route generation (not a fit for Hanami's statically
+   declared routes, and the plain `/series/:id.rdf` route serves
+   identical content); `archives/index.html.erb`'s own per-row RDF link
+   (`archives/:id.rdf`) was left alone - checked the Rails source and
+   that one has no `show.rdf.erb` template at all, so it was already
+   broken there (`render rdf: @archive` with no template resolves to
+   nothing) and out of scope for what was asked.
+
+4. Added test coverage that hadn't existed in either app: a new request
+   spec (spec/requests/record_rdf_spec.rb) covering both new routes'
+   status/content-type/body and confirming the plain HTML show routes
+   are unaffected, plus a system spec example in spec/system/series_spec.rb
+   clicking the index's "View RDF" link end-to-end and checking the
+   rendered ReDIF content.
+
+5. Verified: `bundle exec hanami assets compile` (index.html.erb changed)
+   then `bundle exec rspec` -> 92 examples, 0 failures, 0 pending (85
+   previous + 7 new).
