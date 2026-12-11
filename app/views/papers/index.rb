@@ -5,7 +5,9 @@ module RepecwpHanami
     module Papers
       # Ported from papers#index (`@papers = Paper.all`).
       class Index < RepecwpHanami::View
-        expose :papers
+        expose :papers do
+          RepecwpHanami::Repos::PaperRepo.new.all
+        end
       end
     end
   end

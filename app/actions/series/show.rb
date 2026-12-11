@@ -3,11 +3,9 @@
 module RepecwpHanami
   module Actions
     module Series
-      # Ported from series#show (public).
+      # Ported from series#show (public). Loads no data itself -
+      # RepecwpHanami::Views::Series::Show does that.
       class Show < RepecwpHanami::Action
-        def handle(request, response)
-          response[:series] = RepecwpHanami::Repos::SeriesRepo.new.get(request.params[:id].to_i)
-        end
       end
     end
   end

@@ -5,10 +5,9 @@ module RepecwpHanami
     module Archives
       # Ported from archives#index (`@archives = Archive.all`, public -
       # `skip_before_action :authenticate_user!, only: [:show, :index]`).
+      # Loads no data itself - RepecwpHanami::Views::Archives::Index does
+      # that.
       class Index < RepecwpHanami::Action
-        def handle(_request, response)
-          response[:archives] = RepecwpHanami::Repos::ArchiveRepo.new.all
-        end
       end
     end
   end

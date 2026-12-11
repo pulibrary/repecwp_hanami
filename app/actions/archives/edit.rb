@@ -8,13 +8,10 @@ module RepecwpHanami
       # admin-gated, only the form markup is (see
       # app/templates/archives/edit.html.erb's `current_user&.admin?`) -
       # matches spec/system/archives_spec.rb's "renders a blank edit page
-      # for a signed-in non-admin" example.
+      # for a signed-in non-admin" example. Loads no data itself -
+      # RepecwpHanami::Views::Archives::Edit does that.
       class Edit < RepecwpHanami::Action
         before :require_login!
-
-        def handle(request, response)
-          response[:archive] = RepecwpHanami::Repos::ArchiveRepo.new.get(request.params[:id].to_i)
-        end
       end
     end
   end

@@ -4,10 +4,11 @@ module RepecwpHanami
   module Views
     module Series
       # Ported from series#edit (relies on the same `set_series`
-      # before_action as #show). `series` is expected to come from the
-      # edit action's own exposure of the same name.
+      # before_action as #show) - see Archives::Show's comment on `id:`.
       class Edit < RepecwpHanami::View
-        expose :series
+        expose :series do |id:|
+          RepecwpHanami::Repos::SeriesRepo.new.get(id.to_i)
+        end
       end
     end
   end

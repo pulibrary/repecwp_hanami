@@ -3,11 +3,9 @@
 module RepecwpHanami
   module Actions
     module Papers
-      # Ported from papers#show (public).
+      # Ported from papers#show (public). Loads no data itself -
+      # RepecwpHanami::Views::Papers::Show does that.
       class Show < RepecwpHanami::Action
-        def handle(request, response)
-          response[:paper] = RepecwpHanami::Repos::PaperRepo.new.get(request.params[:id].to_i)
-        end
       end
     end
   end

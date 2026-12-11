@@ -955,3 +955,74 @@ Work done:
 5. Verified: `bundle exec hanami assets compile` (index.html.erb changed)
    then `bundle exec rspec` -> 92 examples, 0 failures, 0 pending (85
    previous + 7 new).
+
+USER:
+Thanks!  Can you please move the loading of data for the templates into
+the views from the actions?
+
+ASSISTANT:
+Every HTML-rendering action (archives/series/papers' show/index/edit/new)
+was doing its own repo query and stuffing the result into
+`response[:key] = ...`, with the paired Hanami::View class just doing a
+bare `expose :key` pass-through - the comment on several of these views
+even said so explicitly ("`archive` is expected to come from the eventual
+... action's own exposure of the same name"). Moved that querying into
+the views themselves, so actions go back to being pure HTTP concerns
+(auth, params, redirects) and views own what data a page needs.
+
+This works because of a Hanami::Action mechanism that wasn't being used
+yet: `Hanami::Extensions::Action::InstanceMethods#view_input` merges
+`request.params` directly into the view's render input, alongside the
+action's own exposures - so a view's `expose` block can declare a keyword
+parameter (`|id:|`) and get the route's `:id` segment straight from the
+request, with no action code needed to relay it at all.
+
+1. Every `show`/`edit` view (Archives::Show/Edit, Series::Show/Edit,
+   Papers::Show/Edit) changed from a bare `expose :x` to `expose :x do
+   |id:| SomeRepo.new.get(id.to_i) end`. Every `index` view
+   (Archives::Index, Series::Index, Papers::Index) changed from a bare
+   `expose :x` to `expose :x do SomeRepo.new.all end`.
+
+2. Papers::New/Papers::Edit needed one more piece: `series_options`
+   (the `<select>` options for a paper's series) already transformed an
+   `all_series` input, but that input used to come from the action's
+   `response[:all_series] = SeriesRepo.new.all`. Added a private
+   `all_series` exposure to each view that loads it directly, and changed
+   `series_options`'s block parameter from `|all_series:|` to
+   `|all_series|` (no colon) - learned, by reading hanami-view's
+   Exposure#dependency_names, that a *positional* block parameter is
+   resolved against another exposure in the same view (computed first, via
+   topological sort), while a *keyword* parameter is resolved against the
+   render input (params/response exposures) instead. Getting this wrong
+   (leaving the colon) would have made `series_options` silently receive
+   `nil` instead of raising, since input lookups default to a missing key
+   rather than failing.
+
+3. Every corresponding action lost its `handle` method entirely wherever
+   it had held nothing but that one data-loading line - `Hanami::Action`'s
+   own base class already defines a no-op `handle(request, response); end`,
+   so an action needing no auth gate and no data of its own is now a
+   genuinely empty class body (just the ported-from comment). Actions that
+   still need `before :require_login!` kept that line and lost only
+   `handle`. Create/Update/Destroy actions were untouched - they redirect
+   rather than render a view, so there's no template data to move.
+
+4. Left the `/priarch.rdf`/`/priseri.rdf`/`/series/:id.rdf`/`/papers/:id.rdf`
+   actions (app/actions/rdf/*.rb) alone - they deliberately bypass
+   Hanami::View entirely (plain ERB, no HTML layout - see their own
+   comments), so there's no separate view class to move their data loading
+   into without inventing one; action and "view" are intentionally the
+   same object there.
+
+5. Verified: `bundle exec rspec` -> 92 examples, 0 failures, 0 pending,
+   unchanged - confirms the view-side `id:`/`all_series` dependency
+   resolution actually works end to end, not just that the code loads.
+
+USER:
+Please update repecwp_hanami/claude_conversion.txt with this prompt
+
+ASSISTANT:
+Appended this exchange itself to the log, keeping the file's running
+record of every prompt/response pair in this conversion effort up to
+date and in sync with the actual state of the app (92 examples,
+0 failures, 0 pending).
