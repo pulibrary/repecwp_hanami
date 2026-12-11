@@ -6,7 +6,7 @@
 <title>
   Module: RepecwpHanami::Repos
   
-    &mdash; Documentation by YARD 0.9.46
+    &mdash; Documentation by YARD 0.9.47
   
 </title>
 
@@ -80,27 +80,15 @@
   
   <dl>
     <dt>Defined in:</dt>
-    <dd>app/repos/archive_repo.rb<span class="defines">,<br>
-  app/repos/user_repo.rb,<br> app/repos/paper_repo.rb,<br> app/repos/series_repo.rb</span>
+    <dd>app/repos/user_repo.rb<span class="defines">,<br>
+  app/repos/paper_repo.rb,<br> app/repos/series_repo.rb,<br> app/repos/archive_repo.rb</span>
 
 </dd>
   </dl>
   
 </div>
 
-<h2>Overview</h2><div class="docstring">
-  <div class="discussion">
-    <p>Repositories: every query and write for a table goes through its repo, replacing
-ActiveRecord calls such as <code>Archive.find</code>, <code>.create</code> and <code>.where</code>. ROM does not
-manage timestamps, so each repo sets <code>created_at</code>/<code>updated_at</code> itself.</p>
-<p>Repos are registered in the app container, e.g. <code>Hanami.app[&quot;repos.archive_repo&quot;]</code>.</p>
-
-  </div>
-</div>
-<div class="tags">
-  
-
-</div><h2>Defined Under Namespace</h2>
+<h2>Defined Under Namespace</h2>
 <p class="children">
   
     
@@ -122,9 +110,9 @@ manage timestamps, so each repo sets <code>created_at</code>/<code>updated_at</c
 </div>
 
       <div id="footer">
-  Generated on Wed Dec  9 17:47:58 2026 by
+  Generated on Thu Dec 10 21:13:33 2026 by
   <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
-  0.9.46 (ruby-4.0.10).
+  0.9.47 (ruby-4.0.10).
 </div>
 
     </div>

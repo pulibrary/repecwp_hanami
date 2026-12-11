@@ -6,7 +6,7 @@
 <title>
   Class: RepecwpHanami::Structs::Paper
   
-    &mdash; Documentation by YARD 0.9.46
+    &mdash; Documentation by YARD 0.9.47
   
 </title>
 
@@ -108,13 +108,10 @@
 
 <h2>Overview</h2><div class="docstring">
   <div class="discussion">
-    <p>A working paper, as read from the <code>papers</code> table.</p>
-<p>Attributes include <code>id</code>, <code>title</code>, <code>author1first</code> ... <code>author5workplace</code>,
-<code>abstract</code>, <code>creationdate</code>, <code>sectionurlid</code>, <code>papernumber</code>, <code>filefunction</code>,
-<code>jel</code>, <code>keywords</code>, <code>suppress</code>, <code>wpid</code>, <code>series_id</code>, <code>url</code>, <code>created_at</code>,
-<code>updated_at</code>.</p>
-<p>When loaded through <span class='object_link'><a href="../Repos/PaperRepo.html" title="RepecwpHanami::Repos::PaperRepo (class)">Repos::PaperRepo</a></span>, <code>series</code> is also
-available as a <span class='object_link'><a href="Series.html" title="RepecwpHanami::Structs::Series (class)">Series</a></span> (or <code>nil</code> when the paper has no series).</p>
+    <p>A RePEc working paper.</p>
+<p>Instances must come from <span class='object_link'><a href="../Repos/PaperRepo.html" title="RepecwpHanami::Repos::PaperRepo (class)">Repos::PaperRepo</a></span>, whose queries
+combine the paper's <span class='object_link'><a href="Series.html" title="RepecwpHanami::Structs::Series (class)">Series</a></span>; <code>#format_file_url</code> relies on that.</p>
+<p>Ported from the Rails <code>Paper &lt; ActiveRecord::Base</code> model.</p>
 
   </div>
 </div>
@@ -139,6 +136,28 @@ available as a <span class='object_link'><a href="Series.html" title="RepecwpHan
         <li class="public ">
   <span class="summary_signature">
     
+      <a href="#check_url-instance_method" title="#check_url (instance method)">#<strong>check_url</strong>  &#x21d2; Faraday::Response<sup>?</sup> </a>
+    
+
+    
+  </span>
+  
+  
+  
+  
+  
+  
+  
+
+  
+    <span class="summary_desc"><div class='inline'><p>Issues a GET request to this paper's <code>url</code>, if any, mirroring the original Rails model's health-check-style method.</p></div></span>
+  
+</li>
+
+      
+        <li class="public ">
+  <span class="summary_signature">
+    
       <a href="#format_file_url-instance_method" title="#format_file_url (instance method)">#<strong>format_file_url</strong>  &#x21d2; String<sup>?</sup> </a>
     
 
@@ -153,7 +172,7 @@ available as a <span class='object_link'><a href="Series.html" title="RepecwpHan
   
 
   
-    <span class="summary_desc"><div class='inline'><p>Builds the paper's full-text URL from its series' base URL and its paper number.</p></div></span>
+    <span class="summary_desc"><div class='inline'><p>The full URL of this paper's file on its series' host.</p></div></span>
   
 </li>
 
@@ -177,9 +196,9 @@ available as a <span class='object_link'><a href="Series.html" title="RepecwpHan
 
     
       <div class="method_details first">
-  <h3 class="signature first" id="format_file_url-instance_method">
+  <h3 class="signature first" id="check_url-instance_method">
   
-    #<strong>format_file_url</strong>  &#x21d2; <tt>String</tt><sup>?</sup> 
+    #<strong>check_url</strong>  &#x21d2; <tt>Faraday::Response</tt><sup>?</sup> 
   
 
   
@@ -187,63 +206,25 @@ available as a <span class='object_link'><a href="Series.html" title="RepecwpHan
   
 </h3><div class="docstring">
   <div class="discussion">
-    <p>Builds the paper's full-text URL from its series' base URL and its paper number.</p>
-<p>Rails looked the series up with <code>Series.find(series_id)</code>; here the repo loads
-the series with the paper, so this method does no database access.</p>
+    <p>Issues a GET request to this paper's <code>url</code>, if any, mirroring the
+original Rails model's health-check-style method.</p>
 
   </div>
 </div>
 <div class="tags">
   
-  <div class="examples">
-    <h4 class="tag_title">Examples:</h4>
-    
-      
-      <pre class="example code"><code><span class='id identifier rubyid_paper'>paper</span><span class='period'>.</span><span class='id identifier rubyid_format_file_url'>format_file_url</span> <span class='comment'>#=&gt; &quot;http://arks.princeton.edu/ark:/88435/dsp01m613mx58m&quot;</span></code></pre>
-    
-  </div>
-
 <p class="tag_title">Returns:</p>
 <ul class="return">
   
     <li>
       
       
-        <span class='type'>(<tt>String</tt>)</span>
+        <span class='type'>(<tt>Faraday::Response</tt>, <tt>nil</tt>)</span>
       
       
       
         &mdash;
-        <div class='inline'><p>the series' <code>base_url</code> followed by <code>papernumber</code></p></div>
-      
-    </li>
-  
-    <li>
-      
-      
-        <span class='type'>(<tt>nil</tt>)</span>
-      
-      
-      
-        &mdash;
-        <div class='inline'><p>when the paper has no series</p></div>
-      
-    </li>
-  
-</ul>
-<p class="tag_title">Raises:</p>
-<ul class="raise">
-  
-    <li>
-      
-      
-        <span class='type'>(<tt>ROM::Struct::MissingAttribute</tt>)</span>
-      
-      
-      
-        &mdash;
-        <div class='inline'><p>if the struct was loaded without its
-series (e.g. straight from the relation rather than through the repo)</p></div>
+        <div class='inline'><p><code>nil</code> when the paper has no <code>url</code></p></div>
       
     </li>
   
@@ -257,15 +238,70 @@ series (e.g. straight from the relation rather than through the repo)</p></div>
 
 27
 28
-29
-30
-31</pre>
+29</pre>
     </td>
     <td>
       <pre class="code"><span class="info file"># File 'app/structs/paper.rb', line 27</span>
 
+<span class='kw'>def</span> <span class='id identifier rubyid_check_url'>check_url</span>
+  <span class='const'>Faraday</span><span class='period'>.</span><span class='id identifier rubyid_get'>get</span><span class='lparen'>(</span><span class='id identifier rubyid_url'>url</span><span class='rparen'>)</span> <span class='kw'>unless</span> <span class='id identifier rubyid_url'>url</span><span class='period'>.</span><span class='id identifier rubyid_nil?'>nil?</span>
+<span class='kw'>end</span></pre>
+    </td>
+  </tr>
+</table>
+</div>
+    
+      <div class="method_details ">
+  <h3 class="signature " id="format_file_url-instance_method">
+  
+    #<strong>format_file_url</strong>  &#x21d2; <tt>String</tt><sup>?</sup> 
+  
+
+  
+
+  
+</h3><div class="docstring">
+  <div class="discussion">
+    <p>The full URL of this paper's file on its series' host.</p>
+
+  </div>
+</div>
+<div class="tags">
+  
+<p class="tag_title">Returns:</p>
+<ul class="return">
+  
+    <li>
+      
+      
+        <span class='type'>(<tt>String</tt>, <tt>nil</tt>)</span>
+      
+      
+      
+        &mdash;
+        <div class='inline'><p><code>nil</code> when the paper has no series</p></div>
+      
+    </li>
+  
+</ul>
+
+</div><table class="source_code">
+  <tr>
+    <td>
+      <pre class="lines">
+
+
+17
+18
+19
+20
+21</pre>
+    </td>
+    <td>
+      <pre class="code"><span class="info file"># File 'app/structs/paper.rb', line 17</span>
+
 <span class='kw'>def</span> <span class='id identifier rubyid_format_file_url'>format_file_url</span>
-  <span class='kw'>return</span> <span class='kw'>if</span> <span class='id identifier rubyid_series_id'>series_id</span><span class='period'>.</span><span class='id identifier rubyid_nil?'>nil?</span>
+  <span class='kw'>return</span> <span class='kw'>if</span> <span class='id identifier rubyid_series'>series</span><span class='period'>.</span><span class='id identifier rubyid_nil?'>nil?</span>
 
   <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='embexpr_beg'>#{</span><span class='id identifier rubyid_series'>series</span><span class='period'>.</span><span class='id identifier rubyid_base_url'>base_url</span><span class='embexpr_end'>}</span><span class='embexpr_beg'>#{</span><span class='id identifier rubyid_papernumber'>papernumber</span><span class='embexpr_end'>}</span><span class='tstring_end'>&quot;</span></span>
 <span class='kw'>end</span></pre>
@@ -279,9 +315,9 @@ series (e.g. straight from the relation rather than through the repo)</p></div>
 </div>
 
       <div id="footer">
-  Generated on Wed Dec  9 17:47:58 2026 by
+  Generated on Thu Dec 10 21:13:34 2026 by
   <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
-  0.9.46 (ruby-4.0.10).
+  0.9.47 (ruby-4.0.10).
 </div>
 
     </div>

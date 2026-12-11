@@ -1,3 +1,5 @@
+# Ported from Rails migration DeviseCreateUsers (db/migrate/20160118042726_devise_create_users.rb).
+# The Devise columns created here are dropped by 20260928175225_entra_id_users.rb.
 ROM::SQL.migration do
   change do
     create_table :users do
@@ -9,20 +11,20 @@ ROM::SQL.migration do
 
       # Recoverable
       column :reset_password_token, String
-      column :reset_password_sent_at, DateTime
+      column :reset_password_sent_at, :timestamp
 
       # Rememberable
-      column :remember_created_at, DateTime
+      column :remember_created_at, :timestamp
 
       # Trackable
       column :sign_in_count, Integer, default: 0, null: false
-      column :current_sign_in_at, DateTime
-      column :last_sign_in_at, DateTime
+      column :current_sign_in_at, :timestamp
+      column :last_sign_in_at, :timestamp
       column :current_sign_in_ip, String
       column :last_sign_in_ip, String
 
-      column :created_at, DateTime, null: false
-      column :updated_at, DateTime, null: false
+      column :created_at, :timestamp, null: false
+      column :updated_at, :timestamp, null: false
     end
 
     add_index :users, :email, unique: true

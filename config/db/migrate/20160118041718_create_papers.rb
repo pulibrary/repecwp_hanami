@@ -1,8 +1,8 @@
+# Ported from Rails migration CreatePapers (db/migrate/20160118041718_create_papers.rb).
 ROM::SQL.migration do
   change do
     create_table :papers do
       primary_key :id
-
       column :title, String
       column :author1first, String
       column :author1mid, String
@@ -24,7 +24,7 @@ ROM::SQL.migration do
       column :author5mid, String
       column :author5last, String
       column :author5workplace, String
-      column :abstract, String, text: true
+      column :abstract, :text
       column :creationdate, String
       column :sectionurlid, String
       column :papernumber, String
@@ -34,8 +34,8 @@ ROM::SQL.migration do
       column :suppress, TrueClass
       column :wpid, Integer
 
-      column :created_at, DateTime, null: false
-      column :updated_at, DateTime, null: false
+      column :created_at, :timestamp, null: false
+      column :updated_at, :timestamp, null: false
     end
   end
 end

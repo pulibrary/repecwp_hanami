@@ -6,7 +6,7 @@
 <title>
   Class: RepecwpHanami::Relations::Papers
   
-    &mdash; Documentation by YARD 0.9.46
+    &mdash; Documentation by YARD 0.9.47
   
 </title>
 
@@ -108,13 +108,9 @@
 
 <h2>Overview</h2><div class="docstring">
   <div class="discussion">
-    <p>The <code>papers</code> table: one working paper, with up to five authors stored as flat
-<code>author&lt;N&gt;first/mid/last/workplace</code> columns, as in the Rails app.</p>
-<p>Ported from the Rails <code>Paper</code> model.</p>
-<p>Associations:</p>
-<ul>
-<li><code>belongs_to :series</code> (via <code>papers.series_id</code>, a real foreign key)</li>
-</ul>
+    <p>The <code>papers</code> table: RePEc working papers, each optionally belonging to a
+<span class='object_link'><a href="Series.html" title="RepecwpHanami::Relations::Series (class)">Series</a></span>.</p>
+<p>Ported from the Rails <code>Paper &lt; ActiveRecord::Base</code> model.</p>
 
   </div>
 </div>
@@ -141,9 +137,9 @@
 </div>
 
       <div id="footer">
-  Generated on Wed Dec  9 17:47:58 2026 by
+  Generated on Thu Dec 10 21:13:34 2026 by
   <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
-  0.9.46 (ruby-4.0.10).
+  0.9.47 (ruby-4.0.10).
 </div>
 
     </div>

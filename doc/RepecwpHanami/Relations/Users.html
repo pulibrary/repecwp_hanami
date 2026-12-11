@@ -6,7 +6,7 @@
 <title>
   Class: RepecwpHanami::Relations::Users
   
-    &mdash; Documentation by YARD 0.9.46
+    &mdash; Documentation by YARD 0.9.47
   
 </title>
 
@@ -108,9 +108,10 @@
 
 <h2>Overview</h2><div class="docstring">
   <div class="discussion">
-    <p>The <code>users</code> table: people allowed to log in via Entra ID (OmniAuth). Users are
-looked up by <code>provider</code> and <code>uid</code>; <code>role</code> decides admin access.</p>
-<p>Ported from the Rails <code>User</code> model, after its Devise columns were removed.</p>
+    <p>The <code>users</code> table: accounts authenticated via Entra ID (formerly Devise +
+CAS). The <code>email</code>/<code>encrypted_password</code>/etc. Devise columns were dropped by
+the <code>20260928175225_entra_id_users</code> migration.</p>
+<p>Ported from the Rails <code>User &lt; ActiveRecord::Base</code> model.</p>
 
   </div>
 </div>
@@ -137,9 +138,9 @@ looked up by <code>provider</code> and <code>uid</code>; <code>role</code> decid
 </div>
 
       <div id="footer">
-  Generated on Wed Dec  9 17:47:58 2026 by
+  Generated on Thu Dec 10 21:13:34 2026 by
   <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
-  0.9.46 (ruby-4.0.10).
+  0.9.47 (ruby-4.0.10).
 </div>
 
     </div>

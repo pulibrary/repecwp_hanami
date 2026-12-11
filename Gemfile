@@ -3,9 +3,12 @@
 source "https://rubygems.org"
 
 gem "hanami", "~> 3.0.0"
+gem "hanami-assets", "~> 3.0.0"
 gem "hanami-action", "~> 3.0.0"
 gem "hanami-db", "~> 3.0.0"
+gem "hanami-mailer", "~> 3.0.0"
 gem "hanami-router", "~> 3.0.0"
+gem "hanami-view", "~> 3.0.0"
 
 gem "dry-types", "~> 1.7"
 gem "dry-operation", ">= 1.0.1"
@@ -13,12 +16,14 @@ gem "dry-validation", "~> 1.11"
 gem "i18n", "~> 1.14"
 gem "puma", ">= 7.1"
 gem "rake"
-gem "pg"
+gem "sqlite3"
+
 gem "csv"
 gem "faraday"
 
 group :development do
   gem "hanami-webconsole", "~> 3.0.0"
+  gem "yard"
 end
 
 group :development, :test do
@@ -38,7 +43,6 @@ end
 group :test do
   # Database
   gem "database_cleaner-sequel"
-  gem "rom-factory"
 
   # Web integration
   gem "capybara"

@@ -6,7 +6,7 @@
 <title>
   Class: RepecwpHanami::Repos::SeriesRepo
   
-    &mdash; Documentation by YARD 0.9.46
+    &mdash; Documentation by YARD 0.9.47
   
 </title>
 
@@ -108,8 +108,8 @@
 
 <h2>Overview</h2><div class="docstring">
   <div class="discussion">
-    <p>Reads and writes <span class='object_link'><a href="../Structs/Series.html" title="RepecwpHanami::Structs::Series (class)">Structs::Series</a></span> records. Reads load each
-series' papers too, replacing Rails' <code>series.papers</code>.</p>
+    <p>Persistence and querying for <span class='object_link'><a href="../Structs/Series.html" title="RepecwpHanami::Structs::Series (class)">Structs::Series</a></span>.</p>
+<p>Ported from the Rails <code>Series</code> model, which only declared <code>has_many :papers</code>.</p>
 
   </div>
 </div>
@@ -134,50 +134,6 @@ series' papers too, replacing Rails' <code>series.papers</code>.</p>
         <li class="public ">
   <span class="summary_signature">
     
-      <a href="#all-instance_method" title="#all (instance method)">#<strong>all</strong>  &#x21d2; Array&lt;RepecwpHanami::Structs::Series&gt; </a>
-    
-
-    
-  </span>
-  
-  
-  
-  
-  
-  
-  
-
-  
-    <span class="summary_desc"><div class='inline'><p>Every series with its <code>papers</code>, ordered by id.</p></div></span>
-  
-</li>
-
-      
-        <li class="public ">
-  <span class="summary_signature">
-    
-      <a href="#by_sectionurlid-instance_method" title="#by_sectionurlid (instance method)">#<strong>by_sectionurlid</strong>(sectionurlid)  &#x21d2; RepecwpHanami::Structs::Series<sup>?</sup> </a>
-    
-
-    
-  </span>
-  
-  
-  
-  
-  
-  
-  
-
-  
-    <span class="summary_desc"><div class='inline'><p>Finds a series by its short code, as used in the paper seed CSV.</p></div></span>
-  
-</li>
-
-      
-        <li class="public ">
-  <span class="summary_signature">
-    
       <a href="#create-instance_method" title="#create (instance method)">#<strong>create</strong>(attributes)  &#x21d2; RepecwpHanami::Structs::Series </a>
     
 
@@ -192,29 +148,7 @@ series' papers too, replacing Rails' <code>series.papers</code>.</p>
   
 
   
-    <span class="summary_desc"><div class='inline'><p>Creates a series, setting both timestamps to now.</p></div></span>
-  
-</li>
-
-      
-        <li class="public ">
-  <span class="summary_signature">
-    
-      <a href="#delete-instance_method" title="#delete (instance method)">#<strong>delete</strong>(id)  &#x21d2; Integer </a>
-    
-
-    
-  </span>
-  
-  
-  
-  
-  
-  
-  
-
-  
-    <span class="summary_desc"><div class='inline'><p>Deletes a series.</p></div></span>
+    <span class="summary_desc"><div class='inline'><p>The newly created series.</p></div></span>
   
 </li>
 
@@ -236,7 +170,7 @@ series' papers too, replacing Rails' <code>series.papers</code>.</p>
   
 
   
-    <span class="summary_desc"><div class='inline'><p>The series with its <code>papers</code>.</p></div></span>
+    <span class="summary_desc"><div class='inline'></div></span>
   
 </li>
 
@@ -244,7 +178,7 @@ series' papers too, replacing Rails' <code>series.papers</code>.</p>
         <li class="public ">
   <span class="summary_signature">
     
-      <a href="#update-instance_method" title="#update (instance method)">#<strong>update</strong>(id, attributes)  &#x21d2; RepecwpHanami::Structs::Series<sup>?</sup> </a>
+      <a href="#update-instance_method" title="#update (instance method)">#<strong>update</strong>(id, attributes)  &#x21d2; RepecwpHanami::Structs::Series </a>
     
 
     
@@ -258,7 +192,7 @@ series' papers too, replacing Rails' <code>series.papers</code>.</p>
   
 
   
-    <span class="summary_desc"><div class='inline'><p>Updates a series and sets <code>updated_at</code> to now.</p></div></span>
+    <span class="summary_desc"><div class='inline'><p>The updated series.</p></div></span>
   
 </li>
 
@@ -282,146 +216,7 @@ series' papers too, replacing Rails' <code>series.papers</code>.</p>
 
     
       <div class="method_details first">
-  <h3 class="signature first" id="all-instance_method">
-  
-    #<strong>all</strong>  &#x21d2; <tt>Array&lt;<span class='object_link'><a href="../Structs/Series.html" title="RepecwpHanami::Structs::Series (class)">RepecwpHanami::Structs::Series</a></span>&gt;</tt> 
-  
-
-  
-
-  
-</h3><div class="docstring">
-  <div class="discussion">
-    <p>Returns every series with its <code>papers</code>,
-ordered by id.</p>
-
-  </div>
-</div>
-<div class="tags">
-  
-<p class="tag_title">Returns:</p>
-<ul class="return">
-  
-    <li>
-      
-      
-        <span class='type'>(<tt>Array&lt;<span class='object_link'><a href="../Structs/Series.html" title="RepecwpHanami::Structs::Series (class)">RepecwpHanami::Structs::Series</a></span>&gt;</tt>)</span>
-      
-      
-      
-        &mdash;
-        <div class='inline'><p>every series with its <code>papers</code>,
-ordered by id</p></div>
-      
-    </li>
-  
-</ul>
-
-</div><table class="source_code">
-  <tr>
-    <td>
-      <pre class="lines">
-
-
-10</pre>
-    </td>
-    <td>
-      <pre class="code"><span class="info file"># File 'app/repos/series_repo.rb', line 10</span>
-
-<span class='kw'>def</span> <span class='id identifier rubyid_all'>all</span> <span class='op'>=</span> <span class='id identifier rubyid_series'>series</span><span class='period'>.</span><span class='id identifier rubyid_combine'>combine</span><span class='lparen'>(</span><span class='symbol'>:papers</span><span class='rparen'>)</span><span class='period'>.</span><span class='id identifier rubyid_order'>order</span><span class='lparen'>(</span><span class='symbol'>:id</span><span class='rparen'>)</span><span class='period'>.</span><span class='id identifier rubyid_to_a'>to_a</span></pre>
-    </td>
-  </tr>
-</table>
-</div>
-    
-      <div class="method_details ">
-  <h3 class="signature " id="by_sectionurlid-instance_method">
-  
-    #<strong>by_sectionurlid</strong>(sectionurlid)  &#x21d2; <tt><span class='object_link'><a href="../Structs/Series.html" title="RepecwpHanami::Structs::Series (class)">RepecwpHanami::Structs::Series</a></span></tt><sup>?</sup> 
-  
-
-  
-
-  
-</h3><div class="docstring">
-  <div class="discussion">
-    <p>Finds a series by its short code, as used in the paper seed CSV.</p>
-
-  </div>
-</div>
-<div class="tags">
-  <p class="tag_title">Parameters:</p>
-<ul class="param">
-  
-    <li>
-      
-        <span class='name'>sectionurlid</span>
-      
-      
-        <span class='type'>(<tt>String</tt>)</span>
-      
-      
-      
-        &mdash;
-        <div class='inline'><p>e.g. <code>&quot;IRS&quot;</code></p></div>
-      
-    </li>
-  
-</ul>
-
-<p class="tag_title">Returns:</p>
-<ul class="return">
-  
-    <li>
-      
-      
-        <span class='type'>(<tt><span class='object_link'><a href="../Structs/Series.html" title="RepecwpHanami::Structs::Series (class)">RepecwpHanami::Structs::Series</a></span></tt>, <tt>nil</tt>)</span>
-      
-      
-      
-        &mdash;
-        <div class='inline'><p>the series (without papers),
-or nil if none matches</p></div>
-      
-    </li>
-  
-</ul>
-<p class="tag_title">Raises:</p>
-<ul class="raise">
-  
-    <li>
-      
-      
-        <span class='type'>(<tt>ROM::TupleCountMismatchError</tt>)</span>
-      
-      
-      
-        &mdash;
-        <div class='inline'><p>if more than one series matches</p></div>
-      
-    </li>
-  
-</ul>
-
-</div><table class="source_code">
-  <tr>
-    <td>
-      <pre class="lines">
-
-
-23</pre>
-    </td>
-    <td>
-      <pre class="code"><span class="info file"># File 'app/repos/series_repo.rb', line 23</span>
-
-<span class='kw'>def</span> <span class='id identifier rubyid_by_sectionurlid'>by_sectionurlid</span><span class='lparen'>(</span><span class='id identifier rubyid_sectionurlid'>sectionurlid</span><span class='rparen'>)</span> <span class='op'>=</span> <span class='id identifier rubyid_series'>series</span><span class='period'>.</span><span class='id identifier rubyid_where'>where</span><span class='lparen'>(</span><span class='label'>sectionurlid:</span><span class='rparen'>)</span><span class='period'>.</span><span class='id identifier rubyid_one'>one</span></pre>
-    </td>
-  </tr>
-</table>
-</div>
-    
-      <div class="method_details ">
-  <h3 class="signature " id="create-instance_method">
+  <h3 class="signature first" id="create-instance_method">
   
     #<strong>create</strong>(attributes)  &#x21d2; <tt><span class='object_link'><a href="../Structs/Series.html" title="RepecwpHanami::Structs::Series (class)">RepecwpHanami::Structs::Series</a></span></tt> 
   
@@ -431,7 +226,7 @@ or nil if none matches</p></div>
   
 </h3><div class="docstring">
   <div class="discussion">
-    <p>Creates a series, setting both timestamps to now.</p>
+    <p>Returns the newly created series.</p>
 
   </div>
 </div>
@@ -444,12 +239,12 @@ or nil if none matches</p></div>
         <span class='name'>attributes</span>
       
       
-        <span class='type'>(<tt>Hash{Symbol =&gt; Object}</tt>)</span>
+        <span class='type'>(<tt>Hash</tt>)</span>
       
       
       
         &mdash;
-        <div class='inline'><p>column values (<code>name</code>, <code>base_url</code>, ...)</p></div>
+        <div class='inline'><p>series attributes; <code>created_at</code>/<code>updated_at</code> are set here</p></div>
       
     </li>
   
@@ -466,7 +261,7 @@ or nil if none matches</p></div>
       
       
         &mdash;
-        <div class='inline'><p>the new series (without papers)</p></div>
+        <div class='inline'><p>the newly created series</p></div>
       
     </li>
   
@@ -478,88 +273,20 @@ or nil if none matches</p></div>
       <pre class="lines">
 
 
-29
-30
-31
-32</pre>
+16
+17
+18
+19
+20</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'app/repos/series_repo.rb', line 29</span>
+      <pre class="code"><span class="info file"># File 'app/repos/series_repo.rb', line 16</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_create'>create</span><span class='lparen'>(</span><span class='id identifier rubyid_attributes'>attributes</span><span class='rparen'>)</span>
-  <span class='id identifier rubyid_now'>now</span> <span class='op'>=</span> <span class='const'>Time</span><span class='period'>.</span><span class='id identifier rubyid_now'>now</span>
-  <span class='id identifier rubyid_series'>series</span><span class='period'>.</span><span class='id identifier rubyid_changeset'>changeset</span><span class='lparen'>(</span><span class='symbol'>:create</span><span class='comma'>,</span> <span class='id identifier rubyid_attributes'>attributes</span><span class='period'>.</span><span class='id identifier rubyid_merge'>merge</span><span class='lparen'>(</span><span class='label'>created_at:</span> <span class='id identifier rubyid_now'>now</span><span class='comma'>,</span> <span class='label'>updated_at:</span> <span class='id identifier rubyid_now'>now</span><span class='rparen'>)</span><span class='rparen'>)</span><span class='period'>.</span><span class='id identifier rubyid_commit'>commit</span>
+  <span class='id identifier rubyid_attributes'>attributes</span><span class='lbracket'>[</span><span class='symbol'>:created_at</span><span class='rbracket'>]</span> <span class='op'>=</span> <span class='const'>Time</span><span class='period'>.</span><span class='id identifier rubyid_now'>now</span>
+  <span class='id identifier rubyid_attributes'>attributes</span><span class='lbracket'>[</span><span class='symbol'>:updated_at</span><span class='rbracket'>]</span> <span class='op'>=</span> <span class='const'>Time</span><span class='period'>.</span><span class='id identifier rubyid_now'>now</span>
+  <span class='id identifier rubyid_series'>series</span><span class='period'>.</span><span class='id identifier rubyid_changeset'>changeset</span><span class='lparen'>(</span><span class='symbol'>:create</span><span class='comma'>,</span> <span class='id identifier rubyid_attributes'>attributes</span><span class='rparen'>)</span><span class='period'>.</span><span class='id identifier rubyid_commit'>commit</span>
 <span class='kw'>end</span></pre>
-    </td>
-  </tr>
-</table>
-</div>
-    
-      <div class="method_details ">
-  <h3 class="signature " id="delete-instance_method">
-  
-    #<strong>delete</strong>(id)  &#x21d2; <tt>Integer</tt> 
-  
-
-  
-
-  
-</h3><div class="docstring">
-  <div class="discussion">
-    <p>Deletes a series. The database refuses this while papers still reference it
-(foreign key on <code>papers.series_id</code>), when foreign keys are enforced.</p>
-
-  </div>
-</div>
-<div class="tags">
-  <p class="tag_title">Parameters:</p>
-<ul class="param">
-  
-    <li>
-      
-        <span class='name'>id</span>
-      
-      
-        <span class='type'>(<tt>Integer</tt>)</span>
-      
-      
-      
-        &mdash;
-        <div class='inline'><p>the series' primary key</p></div>
-      
-    </li>
-  
-</ul>
-
-<p class="tag_title">Returns:</p>
-<ul class="return">
-  
-    <li>
-      
-      
-        <span class='type'>(<tt>Integer</tt>)</span>
-      
-      
-      
-        &mdash;
-        <div class='inline'><p>the number of rows deleted (0 or 1)</p></div>
-      
-    </li>
-  
-</ul>
-
-</div><table class="source_code">
-  <tr>
-    <td>
-      <pre class="lines">
-
-
-49</pre>
-    </td>
-    <td>
-      <pre class="code"><span class="info file"># File 'app/repos/series_repo.rb', line 49</span>
-
-<span class='kw'>def</span> <span class='id identifier rubyid_delete'>delete</span><span class='lparen'>(</span><span class='id identifier rubyid_id'>id</span><span class='rparen'>)</span> <span class='op'>=</span> <span class='id identifier rubyid_series'>series</span><span class='period'>.</span><span class='id identifier rubyid_by_pk'>by_pk</span><span class='lparen'>(</span><span class='id identifier rubyid_id'>id</span><span class='rparen'>)</span><span class='period'>.</span><span class='id identifier rubyid_delete'>delete</span></pre>
     </td>
   </tr>
 </table>
@@ -576,7 +303,7 @@ or nil if none matches</p></div>
   
 </h3><div class="docstring">
   <div class="discussion">
-    <p>Returns the series with its <code>papers</code>.</p>
+    
 
   </div>
 </div>
@@ -594,7 +321,103 @@ or nil if none matches</p></div>
       
       
         &mdash;
-        <div class='inline'><p>the series' primary key</p></div>
+        <div class='inline'><p>the series' id</p></div>
+      
+    </li>
+  
+</ul>
+
+<p class="tag_title">Returns:</p>
+<ul class="return">
+  
+    <li>
+      
+      
+        <span class='type'>(<tt><span class='object_link'><a href="../Structs/Series.html" title="RepecwpHanami::Structs::Series (class)">RepecwpHanami::Structs::Series</a></span></tt>)</span>
+      
+      
+      
+    </li>
+  
+</ul>
+<p class="tag_title">Raises:</p>
+<ul class="raise">
+  
+    <li>
+      
+      
+        <span class='type'>(<tt>ROM::TupleCountMismatchError</tt>)</span>
+      
+      
+      
+        &mdash;
+        <div class='inline'><p>if no series has this id</p></div>
+      
+    </li>
+  
+</ul>
+
+</div><table class="source_code">
+  <tr>
+    <td>
+      <pre class="lines">
+
+
+12</pre>
+    </td>
+    <td>
+      <pre class="code"><span class="info file"># File 'app/repos/series_repo.rb', line 12</span>
+
+<span class='kw'>def</span> <span class='id identifier rubyid_get'>get</span><span class='lparen'>(</span><span class='id identifier rubyid_id'>id</span><span class='rparen'>)</span> <span class='op'>=</span> <span class='id identifier rubyid_series'>series</span><span class='period'>.</span><span class='id identifier rubyid_by_pk'>by_pk</span><span class='lparen'>(</span><span class='id identifier rubyid_id'>id</span><span class='rparen'>)</span><span class='period'>.</span><span class='id identifier rubyid_one!'>one!</span></pre>
+    </td>
+  </tr>
+</table>
+</div>
+    
+      <div class="method_details ">
+  <h3 class="signature " id="update-instance_method">
+  
+    #<strong>update</strong>(id, attributes)  &#x21d2; <tt><span class='object_link'><a href="../Structs/Series.html" title="RepecwpHanami::Structs::Series (class)">RepecwpHanami::Structs::Series</a></span></tt> 
+  
+
+  
+
+  
+</h3><div class="docstring">
+  <div class="discussion">
+    <p>Returns the updated series.</p>
+
+  </div>
+</div>
+<div class="tags">
+  <p class="tag_title">Parameters:</p>
+<ul class="param">
+  
+    <li>
+      
+        <span class='name'>id</span>
+      
+      
+        <span class='type'>(<tt>Integer</tt>)</span>
+      
+      
+      
+        &mdash;
+        <div class='inline'><p>the series' id</p></div>
+      
+    </li>
+  
+    <li>
+      
+        <span class='name'>attributes</span>
+      
+      
+        <span class='type'>(<tt>Hash</tt>)</span>
+      
+      
+      
+        &mdash;
+        <div class='inline'><p>attributes to update; <code>updated_at</code> is refreshed here</p></div>
       
     </li>
   
@@ -611,23 +434,7 @@ or nil if none matches</p></div>
       
       
         &mdash;
-        <div class='inline'><p>the series with its <code>papers</code></p></div>
-      
-    </li>
-  
-</ul>
-<p class="tag_title">Raises:</p>
-<ul class="raise">
-  
-    <li>
-      
-      
-        <span class='type'>(<tt>ROM::TupleCountMismatchError</tt>)</span>
-      
-      
-      
-        &mdash;
-        <div class='inline'><p>if no series has that id</p></div>
+        <div class='inline'><p>the updated series</p></div>
       
     </li>
   
@@ -639,99 +446,19 @@ or nil if none matches</p></div>
       <pre class="lines">
 
 
-15</pre>
+25
+26
+27
+28
+29</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'app/repos/series_repo.rb', line 15</span>
-
-<span class='kw'>def</span> <span class='id identifier rubyid_get'>get</span><span class='lparen'>(</span><span class='id identifier rubyid_id'>id</span><span class='rparen'>)</span> <span class='op'>=</span> <span class='id identifier rubyid_series'>series</span><span class='period'>.</span><span class='id identifier rubyid_combine'>combine</span><span class='lparen'>(</span><span class='symbol'>:papers</span><span class='rparen'>)</span><span class='period'>.</span><span class='id identifier rubyid_by_pk'>by_pk</span><span class='lparen'>(</span><span class='id identifier rubyid_id'>id</span><span class='rparen'>)</span><span class='period'>.</span><span class='id identifier rubyid_one!'>one!</span></pre>
-    </td>
-  </tr>
-</table>
-</div>
-    
-      <div class="method_details ">
-  <h3 class="signature " id="update-instance_method">
-  
-    #<strong>update</strong>(id, attributes)  &#x21d2; <tt><span class='object_link'><a href="../Structs/Series.html" title="RepecwpHanami::Structs::Series (class)">RepecwpHanami::Structs::Series</a></span></tt><sup>?</sup> 
-  
-
-  
-
-  
-</h3><div class="docstring">
-  <div class="discussion">
-    <p>Updates a series and sets <code>updated_at</code> to now.</p>
-
-  </div>
-</div>
-<div class="tags">
-  <p class="tag_title">Parameters:</p>
-<ul class="param">
-  
-    <li>
-      
-        <span class='name'>id</span>
-      
-      
-        <span class='type'>(<tt>Integer</tt>)</span>
-      
-      
-      
-        &mdash;
-        <div class='inline'><p>the series' primary key</p></div>
-      
-    </li>
-  
-    <li>
-      
-        <span class='name'>attributes</span>
-      
-      
-        <span class='type'>(<tt>Hash{Symbol =&gt; Object}</tt>)</span>
-      
-      
-      
-        &mdash;
-        <div class='inline'><p>the columns to change</p></div>
-      
-    </li>
-  
-</ul>
-
-<p class="tag_title">Returns:</p>
-<ul class="return">
-  
-    <li>
-      
-      
-        <span class='type'>(<tt><span class='object_link'><a href="../Structs/Series.html" title="RepecwpHanami::Structs::Series (class)">RepecwpHanami::Structs::Series</a></span></tt>, <tt>nil</tt>)</span>
-      
-      
-      
-        &mdash;
-        <div class='inline'><p>the updated series (without
-papers), or nil if no series has that id</p></div>
-      
-    </li>
-  
-</ul>
-
-</div><table class="source_code">
-  <tr>
-    <td>
-      <pre class="lines">
-
-
-40
-41
-42</pre>
-    </td>
-    <td>
-      <pre class="code"><span class="info file"># File 'app/repos/series_repo.rb', line 40</span>
+      <pre class="code"><span class="info file"># File 'app/repos/series_repo.rb', line 25</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_update'>update</span><span class='lparen'>(</span><span class='id identifier rubyid_id'>id</span><span class='comma'>,</span> <span class='id identifier rubyid_attributes'>attributes</span><span class='rparen'>)</span>
-  <span class='id identifier rubyid_series'>series</span><span class='period'>.</span><span class='id identifier rubyid_by_pk'>by_pk</span><span class='lparen'>(</span><span class='id identifier rubyid_id'>id</span><span class='rparen'>)</span><span class='period'>.</span><span class='id identifier rubyid_changeset'>changeset</span><span class='lparen'>(</span><span class='symbol'>:update</span><span class='comma'>,</span> <span class='id identifier rubyid_attributes'>attributes</span><span class='period'>.</span><span class='id identifier rubyid_merge'>merge</span><span class='lparen'>(</span><span class='label'>updated_at:</span> <span class='const'>Time</span><span class='period'>.</span><span class='id identifier rubyid_now'>now</span><span class='rparen'>)</span><span class='rparen'>)</span><span class='period'>.</span><span class='id identifier rubyid_commit'>commit</span>
+  <span class='id identifier rubyid_attributes'>attributes</span><span class='lbracket'>[</span><span class='symbol'>:updated_at</span><span class='rbracket'>]</span> <span class='op'>=</span> <span class='const'>Time</span><span class='period'>.</span><span class='id identifier rubyid_now'>now</span>
+  <span class='id identifier rubyid_series'>series</span><span class='period'>.</span><span class='id identifier rubyid_by_pk'>by_pk</span><span class='lparen'>(</span><span class='id identifier rubyid_id'>id</span><span class='rparen'>)</span><span class='period'>.</span><span class='id identifier rubyid_changeset'>changeset</span><span class='lparen'>(</span><span class='symbol'>:update</span><span class='comma'>,</span> <span class='id identifier rubyid_attributes'>attributes</span><span class='rparen'>)</span><span class='period'>.</span><span class='id identifier rubyid_commit'>commit</span>
+  <span class='id identifier rubyid_get'>get</span><span class='lparen'>(</span><span class='id identifier rubyid_id'>id</span><span class='rparen'>)</span>
 <span class='kw'>end</span></pre>
     </td>
   </tr>
@@ -743,9 +470,9 @@ papers), or nil if no series has that id</p></div>
 </div>
 
       <div id="footer">
-  Generated on Wed Dec  9 17:47:58 2026 by
+  Generated on Thu Dec 10 21:13:34 2026 by
   <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
-  0.9.46 (ruby-4.0.10).
+  0.9.47 (ruby-4.0.10).
 </div>
 
     </div>

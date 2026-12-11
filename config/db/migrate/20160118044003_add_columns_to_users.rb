@@ -1,14 +1,13 @@
+# Ported from Rails migration AddColumnsToUsers (db/migrate/20160118044003_add_columns_to_users.rb).
 ROM::SQL.migration do
   change do
-    alter_table :users do
-      add_column :provider, String
-      add_index :provider
+    add_column :users, :provider, String
+    add_index :users, :provider
 
-      add_column :uid, String
-      add_index :uid
+    add_column :users, :uid, String
+    add_index :users, :uid
 
-      add_column :username, String
-      add_index :username
-    end
+    add_column :users, :username, String
+    add_index :users, :username
   end
 end

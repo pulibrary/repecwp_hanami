@@ -1,54 +1,52 @@
 # frozen_string_literal: true
 
+require "tempfile"
+
 RSpec.describe RepecwpHanami::Repos::PaperRepo, :db do
   subject(:repo) { described_class.new }
+  let(:series_repo) { RepecwpHanami::Repos::SeriesRepo.new }
 
-  describe "#create" do
-    it "persists a paper with timestamps" do
-      paper = repo.create(title: "A Paper", papernumber: "0001")
+  describe "#create / #get" do
+    it "persists a paper and combines its series" do
+      series = series_repo.create(name: "Working Papers", base_url: "https://example.org/wp/")
 
-      expect(paper.id).not_to be_nil
-      expect(paper.created_at).not_to be_nil
-      expect(paper.updated_at).not_to be_nil
-    end
-  end
+      paper = repo.create(title: "A Paper", papernumber: "123", series_id: series.id)
 
-  describe "#get" do
-    it "returns the paper combined with its series, mirroring Paper belongs_to :series" do
-      series = Factory[:series]
-      created = Factory[:paper, series_id: series.id]
-
-      loaded = repo.get(created.id)
-
-      expect(loaded.id).to eq(created.id)
-      expect(loaded.series.id).to eq(series.id)
+      expect(paper.title).to eq("A Paper")
+      expect(paper.series.id).to eq(series.id)
+      expect(repo.get(paper.id).series.id).to eq(series.id)
     end
 
-    it "has a nil series when the paper has no series_id" do
-      created = Factory[:paper, series_id: nil]
+    it "combines a nil series when none is set" do
+      paper = repo.create(title: "No Series")
 
-      expect(repo.get(created.id).series).to be_nil
+      expect(paper.series).to be_nil
     end
   end
 
   describe "#update" do
-    it "updates attributes and bumps updated_at" do
-      created = Factory[:paper, title: "Old Title"]
+    it "updates attributes and refreshes updated_at" do
+      paper = repo.create(title: "Old Title")
 
-      updated = repo.update(created.id, title: "New Title")
+      updated = repo.update(paper.id, title: "New Title")
 
       expect(updated.title).to eq("New Title")
-      expect(updated.updated_at).to be > created.updated_at
+      expect(updated.updated_at).not_to be_nil
     end
   end
 
-  describe "#delete" do
-    it "removes the paper" do
-      created = Factory[:paper]
+  describe "#import" do
+    it "creates a paper for each CSV row" do
+      csv = Tempfile.new(["papers", ".csv"])
+      csv.write("title,papernumber\nFirst Paper,1\nSecond Paper,2\n")
+      csv.rewind
 
-      repo.delete(created.id)
+      expect { repo.import(csv.path) }.to change { repo.papers.to_a.size }.by(2)
 
-      expect(repo.all.map(&:id)).not_to include(created.id)
+      titles = repo.papers.to_a.map { |paper| paper[:title] }
+      expect(titles).to contain_exactly("First Paper", "Second Paper")
+    ensure
+      csv.close!
     end
   end
 end

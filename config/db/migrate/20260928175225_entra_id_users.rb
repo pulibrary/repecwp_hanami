@@ -1,3 +1,5 @@
+# Ported from Rails migration EntraIdUsers (db/migrate/20260928175225_entra_id_users.rb).
+# Drops the remaining Devise columns and marks existing users as entra_id.
 ROM::SQL.migration do
   DEVISE_COLUMNS = %i[
     email encrypted_password reset_password_token reset_password_sent_at remember_created_at
@@ -5,9 +7,7 @@ ROM::SQL.migration do
   ].freeze
 
   up do
-    alter_table :users do
-      DEVISE_COLUMNS.each { |column| drop_column column }
-    end
+    DEVISE_COLUMNS.each { |column| drop_column :users, column }
     run "UPDATE users SET provider='entra_id'"
   end
 

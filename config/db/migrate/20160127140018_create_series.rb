@@ -1,8 +1,8 @@
+# Ported from Rails migration CreateSeries (db/migrate/20160127140018_create_series.rb).
 ROM::SQL.migration do
   change do
     create_table :series do
       primary_key :id
-
       column :name, String
       column :provider_name, String
       column :provider_homepage, String
@@ -15,8 +15,8 @@ ROM::SQL.migration do
       column :base_url, String
       column :pri_handle, String
 
-      column :created_at, DateTime, null: false
-      column :updated_at, DateTime, null: false
+      column :created_at, :timestamp, null: false
+      column :updated_at, :timestamp, null: false
     end
   end
 end
