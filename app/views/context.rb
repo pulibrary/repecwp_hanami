@@ -46,6 +46,16 @@ module RepecwpHanami
         @current_user = omniauth_hash ? RepecwpHanami::Repos::UserRepo.new.from_omniauth(omniauth_hash) : nil
       end
 
+      # Every admin-only-UI check in a template used to read `current_user&.
+      # admin?` directly - pulled out here so that decision (what counts as
+      # "admin") lives in one place rather than being re-spelled at each call
+      # site.
+      #
+      # @return [Boolean]
+      def admin?
+        !!current_user&.admin?
+      end
+
       # @return [Hanami::Action::Flash, Hash] the current request's flash
       def flash
         response&.flash || {}

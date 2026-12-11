@@ -5,15 +5,14 @@
     `method: 'post'` on the Login link is read by lux-menu-bar as a
     `data-method="post"` attribute on the rendered `<a>` - see the click
     handler in app/assets/js/app.js that resubmits it as a real POST
-    (OmniAuth's request phase only accepts POST). %>
+    (OmniAuth's request phase only accepts POST). The login-vs-logout
+    decision itself lives in RepecwpHanami::Views::Helpers#auth_menu_item,
+    not here - it used to be an `if current_user ... else ... end` straddling
+    this JS-object-literal string. %>
 <lux-menu-bar type="main-menu" :menu-items="[
   {name: 'RDF Files', children: [
     {name: 'Archive Description', href: '/priarch.rdf'},
     {name: 'Series Listings', href: '/priseri.rdf'},
   ]},
-  <% if current_user %>
-    {name: 'Logout <%= current_user.uid %>', href: '/logout'},
-  <% else %>
-    {name: 'Login', href: '/auth/entra_id', method: 'post'},
-  <% end %>
+  <%= auth_menu_item %>
 ]"/>

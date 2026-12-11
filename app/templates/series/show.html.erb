@@ -11,11 +11,7 @@
   <dd><%= series.provider_institution %></dd>
 
   <dt>Provider Homepage</dt>
-  <dd>
-    <% unless series.provider_homepage.to_s.empty? %>
-      <a href="<%= series.provider_homepage %>"><%= series.provider_homepage %></a>
-    <% end %>
-  </dd>
+  <dd><%= link_if_present(series.provider_homepage) %></dd>
 
   <dt>Section ID</dt>
   <dd><%= series.handle %></dd>
@@ -28,7 +24,7 @@
 </dl>
 
 <h2><%= series.papers.size %> Attached Papers</h2>
-<% if current_user&.admin? %>
+<% if admin? %>
   <a href="/papers/new" class="button pul-icon-add pull-right">Add New Paper</a>
 <% end %>
 <table class="tablesorter">
@@ -54,14 +50,14 @@
           <td><%= paper.keywords %></td>
           <td><%= paper.suppress %></td>
           <td><a href="/papers/<%= paper.id %>">View</a></td>
-          <% if current_user&.admin? %>
+          <% if admin? %>
             <td><a href="/papers/<%= paper.id %>/edit">Edit</a></td>
           <% end %>
         </tr>
       <% end %>
     </tbody>
 </table>
-<% if current_user&.admin? %>
+<% if admin? %>
   <a href="/series/<%= series.id %>/edit">Edit Series</a>
 <% end %>
 <a href="/series">Back to Home</a>

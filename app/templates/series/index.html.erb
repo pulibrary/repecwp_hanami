@@ -11,7 +11,7 @@
 <div id="notice"><%= flash[:notice] %></div>
   <h1>Series Listings</h1>
 
-  <% if current_user&.admin? %>
+  <% if admin? %>
     <a href="/series/new" class="button pul-icon-add pull-right">Add New Series</a>
   <% end %>
 
@@ -35,7 +35,7 @@
           <td><%= series.papers.size %></td>
           <td><a href="/series/<%= series.id %>.rdf">View RDF</a></td>
           <td><a href="/series/<%= series.id %>">View Papers</a></td>
-          <% if current_user&.admin? %>
+          <% if admin? %>
             <td><a href="/series/<%= series.id %>/edit">Edit Series</a></td>
           <% end %>
         </tr>
