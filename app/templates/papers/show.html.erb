@@ -5,7 +5,7 @@
     `paper.series_id` the Rails helper re-queried with. %>
 <div id="notice"><%= flash[:notice] %></div>
 
-<% if current_user&.admin? %>
+<% if admin? %>
   <a href="/papers/<%= paper.id %>/edit" class="button pul-icon-edit">Edit</a>
   <%= series_link(paper.series) %>
 <% end %>

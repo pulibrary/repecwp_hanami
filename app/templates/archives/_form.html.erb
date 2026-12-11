@@ -9,13 +9,11 @@
     operation/validation layer to produce one. Label text matches simple_form's
     default (`ActiveSupport::String#humanize`, e.g. "Maintainer email", "Url" -
     not hand-typed title case) since spec/system/archives_spec.rb's `fill_in`
-    calls expect exactly that text. %>
-<% if archive&.id %>
-  <form action="/archives/<%= archive.id %>" method="post">
-    <input type="hidden" name="_method" value="patch">
-<% else %>
-  <form action="/archives" method="post">
-<% end %>
+    calls expect exactly that text. The new-vs-edit action/method-override/
+    submit-label decisions live in RepecwpHanami::Views::Helpers (shared with
+    series/papers' own _form partials), not here. %>
+<form action="<%= form_action_path(archive, "/archives") %>" method="post">
+  <%= method_override_field(archive) %>
   <div class="form-group">
     <label for="archive_handle">Handle</label>
     <input type="text" name="archive[handle]" id="archive_handle" placeholder="Handle" value="<%= archive&.handle %>">
@@ -38,6 +36,6 @@
   </div>
 
   <div class="form-actions">
-    <input type="submit" value="<%= archive&.id ? 'Update Archive' : 'Create Archive' %>">
+    <input type="submit" value="<%= form_submit_label(archive, "Archive") %>">
   </div>
 </form>

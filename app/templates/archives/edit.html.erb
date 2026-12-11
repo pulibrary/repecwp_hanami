@@ -1,7 +1,7 @@
 <%# Ported from the Rails app's app/views/archives/edit.html.erb. %>
 <h1>Editing Archive</h1>
 
-<% if current_user&.admin? %>
+<% if admin? %>
   <%= render "archives/form", archive: archive %>
 <% end %>
 

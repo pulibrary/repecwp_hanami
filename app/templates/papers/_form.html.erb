@@ -1,37 +1,37 @@
 <%# Ported from the Rails app's app/views/papers/_form.html.erb.
     `simple_form_for(@paper, ...)` became a plain <form>, same
-    new-vs-edit/method-override pattern as archives/_form.html.erb. The
-    error_explanation block (`@paper.errors...`) is dropped - there's no
-    validation/operation layer yet to produce errors. `f.label`/`f.text_field`/
-    `f.text_area`/`f.check_box`/`f.select` became plain <label>/<input
-    type="...">/<textarea>/<select> tags; `options_for_select(Series.all...)`
-    became the `series_options` exposure (an Array of [sectionurlid, id]
-    pairs), since templates shouldn't query a repo directly. %>
-<% if paper&.id %>
-  <form action="/papers/<%= paper.id %>" method="post" class="form-horizontal">
-    <input type="hidden" name="_method" value="patch">
-<% else %>
-  <form action="/papers" method="post" class="form-horizontal">
-<% end %>
+    new-vs-edit/method-override pattern as archives/_form.html.erb (the
+    decision itself lives in RepecwpHanami::Views::Helpers, shared across
+    all three resources' partials). The error_explanation block
+    (`@paper.errors...`) is dropped - there's no validation/operation layer
+    yet to produce errors. `f.label`/`f.text_field`/`f.text_area`/
+    `f.check_box`/`f.select` became plain <label>/<input type="...">/
+    <textarea>/<select> tags; `options_for_select(Series.all...)` became the
+    `series_options` exposure (an Array of [sectionurlid, id] pairs), since
+    templates shouldn't query a repo directly - and the per-row "is this the
+    selected one" comparison, like the 1..5 author-field loop below, lives
+    in Helpers too, not here. %>
+<form action="<%= form_action_path(paper, "/papers") %>" method="post" class="form-horizontal">
+  <%= method_override_field(paper) %>
   <div class="form-group">
     <label for="paper_title" class="form-label">Title</label>
     <input type="text" name="paper[title]" id="paper_title" placeholder="Title" value="<%= paper&.title %>">
   </div>
   <div class="form-group">
     <span class="form-label">Author(s)</span>
-    <% (1..5).each do |n| %>
+    <% author_field_rows(paper).each do |f| %>
       <div class="form-inline">
-        <label for="paper_author<%= n %>first" class="visually-hidden">Author<%= n %>first</label>
-        <input type="text" name="paper[author<%= n %>first]" id="paper_author<%= n %>first" placeholder="First Name" value="<%= paper&.public_send(:"author#{n}first") %>">
+        <label for="paper_author<%= f[:n] %>first" class="visually-hidden">Author<%= f[:n] %>first</label>
+        <input type="text" name="paper[author<%= f[:n] %>first]" id="paper_author<%= f[:n] %>first" placeholder="First Name" value="<%= f[:first] %>">
 
-        <label for="paper_author<%= n %>mid" class="visually-hidden">Author<%= n %>mid</label>
-        <input type="text" name="paper[author<%= n %>mid]" id="paper_author<%= n %>mid" placeholder="Middle Name" value="<%= paper&.public_send(:"author#{n}mid") %>">
+        <label for="paper_author<%= f[:n] %>mid" class="visually-hidden">Author<%= f[:n] %>mid</label>
+        <input type="text" name="paper[author<%= f[:n] %>mid]" id="paper_author<%= f[:n] %>mid" placeholder="Middle Name" value="<%= f[:mid] %>">
 
-        <label for="paper_author<%= n %>last" class="visually-hidden">Author<%= n %>last</label>
-        <input type="text" name="paper[author<%= n %>last]" id="paper_author<%= n %>last" placeholder="Last Name" value="<%= paper&.public_send(:"author#{n}last") %>">
+        <label for="paper_author<%= f[:n] %>last" class="visually-hidden">Author<%= f[:n] %>last</label>
+        <input type="text" name="paper[author<%= f[:n] %>last]" id="paper_author<%= f[:n] %>last" placeholder="Last Name" value="<%= f[:last] %>">
 
-        <label for="paper_author<%= n %>workplace" class="visually-hidden">Author<%= n %>workplace</label>
-        <input type="text" name="paper[author<%= n %>workplace]" id="paper_author<%= n %>workplace" placeholder="Workplace" value="<%= paper&.public_send(:"author#{n}workplace") %>">
+        <label for="paper_author<%= f[:n] %>workplace" class="visually-hidden">Author<%= f[:n] %>workplace</label>
+        <input type="text" name="paper[author<%= f[:n] %>workplace]" id="paper_author<%= f[:n] %>workplace" placeholder="Workplace" value="<%= f[:workplace] %>">
       </div>
     <% end %>
   </div>
@@ -69,17 +69,15 @@
   </div>
   <div class="form-group">
     <label for="paper_suppress" class="form-label">Suppress</label><br>
-    <input type="checkbox" name="paper[suppress]" id="paper_suppress" value="true" <%= "checked" if paper&.suppress %>>
+    <input type="checkbox" name="paper[suppress]" id="paper_suppress" value="true" <%= checked_attribute(paper&.suppress) %>>
   </div>
   <div class="form-group">
     <label for="paper_series_id" class="form-label">Series</label><br>
     <select name="paper[series_id]" id="paper_series_id">
-      <% series_options.each do |sectionurlid, id| %>
-        <option value="<%= id %>" <%= "selected" if paper&.series_id == id %>><%= sectionurlid %></option>
-      <% end %>
+      <%= series_option_tags(series_options, paper&.series_id) %>
     </select>
   </div>
   <div class="form-actions">
-    <input type="submit" value="<%= paper&.id ? 'Update Paper' : 'Create Paper' %>">
+    <input type="submit" value="<%= form_submit_label(paper, "Paper") %>">
   </div>
 </form>

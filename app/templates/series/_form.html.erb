@@ -1,11 +1,10 @@
 <%# Ported from the Rails app's app/views/series/_form.html.erb, same
-    conversion pattern as archives/_form.html.erb and papers/_form.html.erb. %>
-<% if series&.id %>
-  <form action="/series/<%= series.id %>" method="post">
-    <input type="hidden" name="_method" value="patch">
-<% else %>
-  <form action="/series" method="post">
-<% end %>
+    conversion pattern as archives/_form.html.erb and papers/_form.html.erb -
+    the new-vs-edit action/method-override/submit-label decisions live in
+    RepecwpHanami::Views::Helpers, shared across all three resources'
+    partials. %>
+<form action="<%= form_action_path(series, "/series") %>" method="post">
+  <%= method_override_field(series) %>
   <div class="form-group">
     <label for="series_name">Name</label>
     <input type="text" name="series[name]" id="series_name" placeholder="Name" value="<%= series&.name %>">
@@ -44,6 +43,6 @@
   </div>
 
   <div class="form-actions">
-    <input type="submit" value="<%= series&.id ? 'Update Series' : 'Create Series' %>">
+    <input type="submit" value="<%= form_submit_label(series, "Series") %>">
   </div>
 </form>

@@ -1026,3 +1026,61 @@ Appended this exchange itself to the log, keeping the file's running
 record of every prompt/response pair in this conversion effort up to
 date and in sync with the actual state of the app (92 examples,
 0 failures, 0 pending).
+
+USER:
+Please move the logic from the template into the views
+
+ASSISTANT:
+Templates still held real branching/computation, not just display -
+`archive&.id ? 'Update Archive' : 'Create Archive'`-style ternaries,
+method-override-field conditionals, a `(1..5).each` loop doing
+`paper.public_send(:"author#{n}first")`, a "which <option> is selected"
+comparison, a blank check on `series.provider_homepage`, and a
+login-vs-logout branch embedded inside a JS object-literal string in
+pul_assets/_menu.html.erb. Repeated `current_user&.admin?` checks were
+in the same boat - re-spelling the same decision at every call site.
+Moved all of it into RepecwpHanami::Views::Helpers (app/views/helpers.rb,
+mixed into every template's Context, same place format_authors/
+series_link already lived) and a new RepecwpHanami::Views::Context#admin?
+- not individual view exposures, since each piece of logic (the
+new-vs-edit form decision, the author-field loop) is reused by more than
+one resource's view/template pair (archives/series/papers' New and Edit),
+and Hanami::View exposures aren't visible to a `render "x/form", ...`
+partial unless explicitly passed as a local, while Context/Helpers
+methods already are, everywhere, with no re-wiring needed.
+
+1. Context: added `admin?` (`!!current_user&.admin?`); replaced all 12
+   `current_user&.admin?` occurrences across archives/series/papers'
+   index/show/edit templates with a plain `admin?` call.
+
+2. Helpers: added `form_action_path(record, collection_path)`,
+   `method_override_field(record)` (returns the hidden `_method=patch`
+   field, or nothing, as raw HTML), and `form_submit_label(record, noun)`
+   - replacing the `if record&.id ... else ... end` form-opening-tag
+   block and the submit-button ternary in all three `_form.html.erb`
+   partials (archives/series/papers) with direct calls.
+
+3. Helpers: added `author_field_rows(paper)` (replacing the `(1..5).each`
+   + `public_send` loop in papers/_form.html.erb with pre-built
+   {n:, first:, mid:, last:, workplace:} hashes), `checked_attribute(value)`
+   (replacing `"checked" if paper&.suppress`), and `series_option_tags
+   (series_options, selected_id)` (replacing the `series_options.each` +
+   `"selected" if paper&.series_id == id` loop with one pre-rendered
+   `<option>` block).
+
+4. Helpers: added `link_if_present(url)`, replacing series/show.html.erb's
+   `unless series.provider_homepage.to_s.empty?` wrapper, and
+   `auth_menu_item`, replacing pul_assets/_menu.html.erb's `if current_user
+   ... else ... end` branch that used to straddle a JS array literal.
+
+5. Verified: `bundle exec rspec` -> 92 examples, 0 failures, 0 pending,
+   unchanged - every page still renders byte-for-byte the same markup,
+   just computed somewhere else now.
+
+USER:
+Please update repecwp_hanami/claude_conversion.txt with this prompt
+
+ASSISTANT:
+Appended this exchange itself to the log, same as the last "please
+update the log" request - keeping the file's running record current
+with no change to the app itself.

@@ -3,7 +3,7 @@
     a tiny inline <form>, same as the Destroy link in papers/index.html.erb. %>
 <h1>Editing Paper</h1>
 
-<% if current_user&.admin? %>
+<% if admin? %>
   <p>
     <form action="/papers/<%= paper.id %>" method="post" onsubmit="return confirm('Are you sure?')" class="button warning">
       <input type="hidden" name="_method" value="delete">
