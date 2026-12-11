@@ -171,3 +171,410 @@ ASSISTANT:
 Checked for a `repec_hanami` directory; only `repecwp_hanami` exists in
 /usr/src/app, so wrote this export to repecwp_hanami/claude_conversion.txt
 instead.
+
+USER:
+please add rspec tests and yard docments to the hanami application
+
+ASSISTANT:
+Investigation
+-------------
+Checked the existing spec/ layout (only spec/repos/*.rb existed, with "struct
+behavior" sub-blocks embedded inside the repo specs) and confirmed, via a
+quick scratch script, that `RepecwpHanami::Structs::Paper.new(...)` built
+directly (not through a repo query) comes back with an EMPTY schema - ROM only
+attaches a query's schema/association attributes (like `series`) to a
+dynamically-extended struct subclass at query time, so unit-testing a struct
+with `described_class.new` here is not viable; real instances have to come
+from their repo. This shaped how the new struct specs were written.
+
+Checked for existing YARD setup: a stale doc/ and .yardoc/ were already present
+(generated at some earlier point from the bare scaffold, predating this
+conversion's files), but there was no `yard` gem in the Gemfile and no
+.yardopts. Confirmed `yard` (0.9.46) was available as a global/bundled gem
+(`/usr/local/bundle/bin/yard`) even before adding it to this app's Gemfile.
+
+Work done
+---------
+1. Reorganized specs to match the Hanami/skill convention of separate
+   spec/repos vs spec/structs directories (skill section 9), rather than
+   nesting struct-behavior tests inside the repo specs:
+     - Moved the format_file_url/check_url examples out of
+       spec/repos/paper_repo_spec.rb into new spec/structs/paper_spec.rb.
+     - Moved the admin?/to_s examples out of spec/repos/user_repo_spec.rb into
+       new spec/structs/user_spec.rb.
+     - Both new struct specs build instances via their repo (`PaperRepo#create`,
+       `UserRepo#create`) rather than `described_class.new`, per the
+       investigation above, and say so in a comment.
+     - spec/repos/*_spec.rb now focus purely on persistence/querying
+       (create/update/get/import/from_omniauth).
+
+2. Added spec/relations/ (new directory): papers_spec.rb, series_spec.rb,
+   users_spec.rb, archives_spec.rb - each resolves the relation via
+   `Hanami.app["relations.<name>"]` and asserts its schema's dataset name and
+   declared associations (e.g. Papers belongs_to :series, Series has_many
+   :papers); users_spec.rb also asserts the exact column set left behind by
+   the Devise -> Entra ID migration.
+
+   Full suite after these changes: `bundle exec rspec` -> 28 examples, 0
+   failures.
+
+3. Added YARD doc comments throughout the ported model layer:
+     - app/relations/*.rb - class-level comment naming the Rails model each
+       was ported from, cross-referencing the associated relation
+       (papers.rb <-> {RepecwpHanami::Relations::Series}, etc.).
+     - app/repos/*.rb - class-level comment per repo, plus @param/@return
+       (and @raise for by_pk lookups) on every public method
+       (get/create/update, plus import and from_omniauth's own doc explaining
+       the CSV-path and non-raising lookup behavior respectively).
+     - app/structs/*.rb - class-level comment per struct (noting that Paper/
+       User instances must come from their repo), plus doc on
+       format_file_url, check_url, admin?, to_s.
+     - config/db/migrate/*.rb - one-line provenance comment on each migration
+       naming the original Rails migration class/file it was ported from.
+
+   First `bundle exec yard doc` run produced 4 "Cannot resolve link" warnings
+   for bare `{Series}`/`{Paper}` cross-references used inside a different
+   module (e.g. `{Series}` written inside the `Repos` module doesn't resolve,
+   since Series only exists as `Relations::Series`/`Structs::Series`); fixed
+   by fully qualifying every cross-reference (`{RepecwpHanami::Structs::Series}`,
+   etc.). Re-ran clean: 0 warnings in the ported code (one pre-existing,
+   unrelated warning remains against the framework-generated app/action.rb's
+   `include Dry::Monads[:result]`, left untouched as out of scope).
+
+4. Added `gem "yard"` to the Gemfile's :development group and a new
+   `.yardopts` file (markdown markup, output to doc/, scoped to app/**/*.rb,
+   config/**/*.rb, lib/**/*.rb, plus README.md), then `bundle install` and
+   regenerated doc/ from scratch (`rm -rf doc .yardoc && bundle exec yard doc`).
+   Final run: 18/18 methods documented (63% overall, since framework
+   boilerplate like app/action.rb, app/view.rb, config/app.rb etc. was left
+   undocumented as out of scope for this models-focused pass).
+
+Noted but not acted on
+-----------------------
+`git status` in /usr/src/app showed most of repecwp_hanami's files, including
+pre-existing ones from before this conversion, already staged ("AM") in the
+index - this predates anything done in this session (no `git add` was run
+here); flagged it to the user rather than silently staging/committing
+anything, since committing wasn't requested.
+
+USER:
+Please update repecwp_hanami/claude_conversion.txt with this prompt
+
+ASSISTANT:
+Appended this section to the export, covering the rspec-tests-and-yard-docs
+turn above.
+
+USER:
+please copy over the system specs from the rails application and convert
+them into hanami syntax. They should run without error, but not pass
+
+ASSISTANT:
+Investigation
+-------------
+repecwp has no spec/system directory; its Capybara-driven, browser-level
+suite lives under spec/features/ instead (spec/rails_helper.rb does
+`config.include Capybara::DSL` globally, with `type: :feature` inferred by
+file location), so that's what "system specs" meant here. Read all 6 files:
+accessibility_spec.rb, archives_spec.rb, papers_spec.rb, rdf_files_menu_spec.rb,
+series_spec.rb, tablesorter_spec.rb. These lean heavily on Rails/Devise-era
+test infrastructure that doesn't exist in repecwp_hanami yet: FactoryBot
+factories (:princeton_admin, :valid_princeton_patron), a `sign_in` helper
+(spec/support/authentication.rb, stubbing an OmniAuth session), Rails route
+helpers (archives_path, paper_path, etc.), and bare ActiveRecord model
+constants (Archive, Series, Paper) - none of which have a port yet, since
+only the models layer exists so far (no actions/views/routes/auth).
+
+Re-read the rails-to-hanami skill's own testing note: "copy spec/features
+into spec/system/ almost unchanged, mark every example pending with a note
+on what Hanami layer is missing, then un-pend each one as you build that
+layer" - this is a direct match for what was asked, so followed it rather
+than hand-translating each assertion into working Hanami calls (which isn't
+possible yet without actions/views/routes/auth to call).
+
+Worked out exactly how to make `pending` catch errors from a `before`/`let!`
+hook, not just the example body: read rspec-core's Example#run (gem
+rspec-core-3.13.6, lib/rspec/core/example.rb) and confirmed
+`Pending.mark_pending!(self, pending) if pending?` runs *before*
+`run_before_example`, and the whole hooks+body run is wrapped in one
+`rescue ... => e; set_exception(e)` - so tagging the outer
+`RSpec.describe "...", pending: "<reason>" do` (metadata-based, inherited by
+every nested example) safely converts a failure anywhere - including in a
+`let!`'s eager `before` hook - into a `pending` result. An inline
+`pending(...)` call as the first line of an `it` block would NOT have been
+safe here, since several of these specs raise before ever reaching the body
+(eager `let!(:archive) { Archive.create!(...) }`, etc.).
+
+Work done
+---------
+1. Created spec/system/ and copied in all 6 files, each with:
+     - `require 'rails_helper'` dropped (no equivalent; spec_helper.rb is
+       auto-required via .rspec instead).
+     - accessibility_spec.rb's `require 'axe-rspec'` dropped too (gem not in
+       this app's Gemfile) - `be_axe_clean` is therefore undefined until it's
+       added.
+     - A header comment per file naming exactly what's missing on the Hanami
+       side (route helpers, sign_in, FactoryBot factories, bare AR models,
+       the pul-assets menu view, the tablesorter JS asset, axe-rspec).
+     - The outer `describe`/`RSpec.describe` tagged
+       `pending: "<what's missing>"`. Everything else (assertions, fill_in
+       calls, bare model/route-helper references) left otherwise unchanged,
+       per the skill's "almost unchanged" guidance - they're a literal
+       checklist of what still needs porting.
+     - Fixed one real file-load error along the way: accessibility_spec.rb
+       used bare `describe` (as in the Rails original), which isn't globally
+       exposed in this app's RSpec config - changed to `RSpec.describe`,
+       since that's a load-time NameError pending can't catch (it only
+       protects example execution, not file loading).
+
+2. Added spec/support/system.rb: `require "capybara/rspec"` (part of the
+   `capybara` gem already in the Gemfile, no new dependency) plus
+   `Capybara.app = Hanami.app`, mirroring `let(:app) { Hanami.app }` in
+   spec/support/requests.rb. `capybara/rspec` auto-includes `Capybara::DSL`
+   for `type: :feature` (and `:system`), which is what makes `visit` resolve
+   at all instead of erroring immediately. No JS driver (selenium-webdriver)
+   was added - `js: true` examples fall back to whatever Capybara does by
+   default, which is itself part of what's pending.
+
+3. Verified end to end: `bundle exec rspec spec/system` -> 42 examples, 0
+   failures, 42 pending. Full suite (`bundle exec rspec`): 70 examples, 0
+   failures, 42 pending, exit code 0 - confirmed the earlier 28 passing specs
+   were untouched.
+
+USER:
+Please update repecwp_hanami/claude_conversion.txt with this prompt
+
+ASSISTANT:
+Appended this section to the export, covering the system-specs turn above.
+
+USER:
+please copy over the request specs from the rails application and convert
+them into hanami syntax. They should run without error, but not pass
+
+ASSISTANT:
+Investigation
+-------------
+Read all 4 files under repecwp's spec/requests/: archives_spec.rb,
+health_monitor_spec.rb, rdf_files_menu_spec.rb, series_spec.rb. These are
+much simpler than the feature specs - plain `get <path>` + response
+assertions - but still rely on rspec-rails-only pieces that don't exist in a
+plain RSpec+Rack::Test setup: Rails' route helpers (archives_path,
+series_index_path), and the `response`/`have_http_status` pair, which
+rspec-rails injects for `type: :request` specs. Checked the app's existing
+spec/requests/root_spec.rb and spec/support/requests.rb for the actual
+Hanami-side convention already in place: plain literal path strings passed
+to Rack::Test's `get`, and `last_response` (from
+`config.include Rack::Test::Methods, type: :request` + `let(:app) { Hanami.app }`).
+
+Unlike the system specs turn, these got a more literal syntax conversion
+(route helper -> literal path, response/have_http_status ->
+last_response/eq) rather than being left as bare Rails calls, since the
+Rack::Test equivalents already exist and are simple drop-in replacements;
+the one piece still left unconverted is rdf_files_menu_spec.rb's bare
+`Archive.create!`/`Series.create!` in its `let!` blocks, since those really
+do need the not-yet-built repo layer wiring (RepecwpHanami::Repos::{Archive,Series}Repo)
+to become real, and that's out of scope for a request-spec-only pass.
+
+Work done
+---------
+1. Copied all 4 files into spec/requests/ (alongside the existing
+   root_spec.rb), each with:
+     - `require 'rails_helper'` dropped.
+     - Route helpers (archives_path, series_index_path) replaced with
+       literal paths ("/archives", "/series"), matching root_spec.rb's
+       existing style.
+     - `response`/`have_http_status(200)` replaced with
+       `last_response`/`expect(last_response.status).to eq(200)`.
+     - rdf_files_menu_spec.rb's `response.content_type`/`response.body`
+       likewise became `last_response.content_type`/`last_response.body`;
+       its `Archive.create!`/`Series.create!` `let!` blocks were left as-is
+       (still bare AR-style calls, intentionally not yet ported).
+     - Each file's outer `RSpec.describe` tagged `pending: "<what's
+       missing>"` (no /health.json, /archives, /series, /priarch.rdf, or
+       /priseri.rdf route/action exists yet in config/routes.rb, which is
+       still just the generated placeholder comment), using the same
+       metadata-based-pending approach (and the same rationale) as the
+       system specs turn, so the rdf_files_menu_spec.rb `let!` hook failures
+       are caught the same safe way.
+
+2. Verified: `bundle exec rspec spec/requests` -> 10 examples (9 new +
+   the pre-existing root_spec.rb), 0 failures, 9 pending. Full suite
+   (`bundle exec rspec`): 79 examples, 0 failures, 51 pending, exit code 0.
+
+USER:
+Please update repecwp_hanami/claude_conversion.txt with this prompt
+
+ASSISTANT:
+Appended this section to the export, covering the request-specs turn above.
+
+USER:
+please copy over the views from the rails application and convert them
+into hanami syntax.
+
+ASSISTANT:
+Investigation
+-------------
+Listed all 27 files under repecwp's app/views/ (archives/papers/series x
+{_form, index, show, new, edit}.html.erb plus index/show.json.jbuilder and
+index/show.rdf.erb where present, the shared layout, pul-assets/_menu, and
+an apparently-unused shared/navigation partial) and the matching
+controllers (archives_controller.rb, papers_controller.rb,
+series_controller.rb) to know exactly which instance variables each view
+needed. Re-read skill section 7 ("views barely change, same plural
+directory, one presenter class with `expose` per action") and section 6
+(jbuilder: keep templates as-is for later Tilt registration, don't rewrite).
+
+Unlike the specs turns, this had no stated pass/fail requirement, so the
+goal was a faithful, working-as-far-as-it-can-go port rather than a
+deliberately-pending one. Checked what Hanami actually provides here before
+converting anything Rails-specific:
+  - hanami-view ships a `render(partial_name, **locals)` Scope method
+    (same `_form` naming convention as Rails partials) and a `raw(...)`
+    helper to mark a string HTML-safe (rom-core/hanami-view source,
+    lib/hanami/view/scope.rb and helpers/escape_helper.rb) - needed for
+    series_link below.
+  - This app's own generated app/view.rb, app/views/context.rb,
+    app/views/helpers.rb, app/templates/layouts/app.html.erb already
+    establish `favicon_tag`/`stylesheet_tag "app"`/`javascript_tag "app"`
+    and an empty, includable Helpers module - the direct Hanami analogue of
+    Rails' ApplicationHelper auto-inclusion.
+  - Confirmed via `bundle exec hanami generate view <name>` (then
+    overwriting its stub template with real content) that view classes land
+    at RepecwpHanami::Views::<Resource>::<Action>, same plural-directory
+    convention as the already-ported relations/repos/structs.
+  - Re-confirmed (from the earlier struct-spec investigation) that
+    Hanami/ROM structs only carry their query's combined attributes, so a
+    "blank new record" for the new/edit forms isn't buildable - resolved by
+    exposing `archive`/`paper`/`series` as `nil` for #new and having the
+    form partials use `archive&.attribute` throughout.
+
+Work done
+---------
+1. Templates (app/templates/<resource>/*): copied every .html.erb/.rdf.erb/
+   .json.jbuilder file, converting:
+     - `simple_form_for`/`f.input`/`f.text_field`/etc. (simple_form isn't in
+       this app's Gemfile) -> plain <form>/<input>/<label> tags. New-vs-edit
+       is decided by `archive&.id` (etc.): present -> POST to "/archives/:id"
+       with a hidden `_method=patch` field; absent -> POST to "/archives".
+     - Rails route helpers (archives_path, paper_path, etc.) -> literal
+       paths, same convention as the request/system specs turns.
+     - rails-ujs delete links (`method: :delete, data: {confirm:}`) -> a
+       tiny inline <form> with the same hidden _method field plus a plain
+       `onsubmit="return confirm(...)"` (no rails-ujs equivalent installed).
+     - `@archive`/`@paper`/`@series` (etc.) -> bare `archive`/`paper`/
+       `series` (Hanami exposures, not instance variables).
+     - `notice`/`@current_user` -> `flash[:notice]`/`current_user`, which
+       intentionally aren't defined on Context yet (no auth/session layer
+       ported) - documented per-file rather than faked.
+     - jbuilder files kept as jbuilder (per skill section 6), only
+       `@archives`/`archive_url(...)` etc. swapped for the exposure name/a
+       literal path; series/index.json.jbuilder's and show.json.jbuilder's
+       `:title`/:sectionid/:sectionpath` fields (which don't match the real
+       schema - :name/:sectionurlid, no :sectionpath at all) were already
+       stale, never-updated Rails scaffold output, so ported as-is rather
+       than silently fixed.
+     - pul-assets/_menu.html.erb -> pul_assets/_menu.html.erb (Ruby/Hanami
+       naming convention, hyphen to underscore); shared/navigation.html.erb
+       ported too even though - like in Rails - nothing renders it.
+     - The layout merged the Rails app/views/layouts/application.html.erb
+       content (lux-design-system/Vue CDN tags as plain literal <link>/
+       <script>, since those aren't part of this app's own hanami-assets
+       bundle) into the existing generated app/templates/layouts/app.html.erb
+       (keeping its favicon_tag/stylesheet_tag/javascript_tag calls, which
+       already worked). `csrf_meta_tags` was dropped - no CSRF config
+       exists yet.
+
+2. View (presenter) classes (app/views/<resource>/*.rb), one per action,
+   generated via `hanami generate view` then filled in with `expose`:
+     - Index/Show/Edit mostly bare `expose :name` pass-throughs - the view
+       documents what shape of data (e.g. "already combined with :series")
+       the not-yet-built action needs to supply, rather than the view
+       querying a repo itself. Kept to this even where it would've been
+       easy to just call a repo inline (series#index/#show needing their
+       `papers` association combined), to stay consistent with every other
+       layer's "this layer is done, the next one is pending" boundary -
+       initially wrote it the repo-querying way for series and papers'
+       series_options dropdown, then walked it back to bare exposures (and,
+       for series_options, a transform of an upstream `all_series:`
+       exposure) for that consistency.
+     - #new views expose a `nil` placeholder (see investigation above).
+     - Ported app/helpers/application_helper.rb's format_authors/
+       format_handle/series_link into app/views/helpers.rb's Helpers module
+       (dropped format_file_url, already a Paper struct method, and
+       script_name, an asset-pipeline-prefix helper with no Hanami
+       equivalent to port), then `include Helpers` into app/views/context.rb
+       so templates can call them the same way the Rails ones did - this
+       is the direct structural analogue of Rails' automatic
+       ApplicationHelper inclusion. Both methods read an already-combined
+       `series` association rather than re-querying Series themselves,
+       unlike the Rails originals.
+
+3. Verified far beyond "does it parse": ERB-compiled every new template
+   (no syntax errors), Ruby-syntax-checked every jbuilder file and view
+   class, confirmed the app still boots and autoloads all the new classes,
+   then actually rendered several end-to-end against hand-built data and a
+   stubbed Context (current_user/flash stubbed, since those genuinely
+   aren't wired up) to catch real logical bugs, not just syntax ones:
+   archives#index through the full layout + pul_assets menu partial,
+   papers#show (format_authors/series_link), series#show (combined papers,
+   admin-only links), and the archives#new/papers#new forms (including the
+   series_id <select>). All rendered correctly. Full spec suite unaffected:
+   `bundle exec rspec` -> 79 examples, 0 failures, 51 pending (unchanged).
+
+USER:
+Please update repecwp_hanami/claude_conversion.txt with this prompt
+
+ASSISTANT:
+Appended this section to the export, covering the views-porting turn above.
+
+USER:
+Please copy the css from the rails application
+
+ASSISTANT:
+Investigation
+-------------
+Read all 5 files under repecwp's app/assets/stylesheets/: application.scss
+(Sprockets manifest directives plus #app/main flex rules), scaffolds.scss
+(the real bulk of the styling - body/links/tables/error/notice), papers.scss
+(.form-inline input sizing), and archives.scss/series.scss (both just the
+scaffold-generated placeholder comment, no real rules). Checked the Hanami
+app's asset pipeline (config/assets.js, package.json, node_modules) and
+confirmed it's esbuild-only - no `sass` package installed, so esbuild's
+native CSS bundler (which supports plain `@import`, not Sass preprocessing)
+is what these files actually need to target, not a literal .scss copy.
+
+Work done
+---------
+1. app/assets/css/scaffolds.css and papers.css: ported with Sass `&`-nesting
+   flattened into plain compound selectors (e.g. `a { &:hover {...} }` ->
+   `a:hover {...}`, `div { &.field, &.actions {...} }` ->
+   `div.field, div.actions {...}`) - values and rule order otherwise
+   unchanged.
+
+2. app/assets/css/archives.css and series.css: ported as-is (just the
+   placeholder comment - there was no real content to convert).
+
+3. app/assets/css/app.css: replaced Hanami's generated placeholder `body`
+   rule (not Rails content) with application.scss's own real rules
+   (#app/main flex layout) plus `@import` of the four files above. Sprockets'
+   `*= require_self`/`*= require_tree .` manifest directives have no
+   Hanami/esbuild equivalent; CSS's `@import` must precede any other rule
+   (per spec), so the imports ended up first even though Sprockets' own
+   manifest put its own rules first - noted in a comment as harmless, since
+   none of these files' rules actually conflict. `*= require
+   jquery-tablesorter/theme.black-ice` wasn't ported: that's the vendored
+   jquery-tablesorter-rails gem's own asset, not a file in this app, and the
+   tablesorter JS behavior it styles isn't ported yet either (see
+   spec/system/tablesorter_spec.rb).
+
+4. Verified: `bundle exec hanami assets compile` bundled all four `@import`s
+   into one output (grew from ~100B to 1.2KB), inspected the minified CSS to
+   confirm every rule made it through (esbuild's own minification merged a
+   couple of identical-selector shorthand properties - not a content loss).
+   Full spec suite unaffected: `bundle exec rspec` -> 79 examples, 0
+   failures, 51 pending (unchanged).
+
+USER:
+Please update repecwp_hanami/claude_conversion.txt with this prompt
+
+ASSISTANT:
+Appended this section to the export, covering the CSS-porting turn above.

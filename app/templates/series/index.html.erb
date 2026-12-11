@@ -1,0 +1,44 @@
+<%# Ported from the Rails app's app/views/series/index.html.erb.
+    `@series` became the `series_list` exposure (not `series` - that name is
+    used by the show/new/edit views for a single record, and "series" reads
+    the same singular or plural in English, so this avoids the ambiguity).
+    `series.papers.size` relies on that exposure combining its `papers`
+    association (see RepecwpHanami::Views::Series::Index's comment). The
+    per-row "View RDF" link used
+    `"#{script_name}/#{series.pri_handle}/#{series.pri_handle}.rdf"` in
+    Rails (`script_name` being the asset-pipeline path prefix, always "" in
+    practice) - ported as a literal path with that same "" prefix assumed. %>
+<div id="notice"><%= flash[:notice] %></div>
+  <h1>Series Listings</h1>
+
+  <% if current_user&.admin? %>
+    <a href="/series/new" class="button pul-icon-add pull-right">Add New Series</a>
+  <% end %>
+
+  <table class="tablesorter">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Provider Institution</th>
+        <th>Handle</th>
+        <th>Papers</th>
+        <th colspan="4" class="filter-false"></th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% series_list.each do |series| %>
+        <tr>
+          <td><%= series.name %></td>
+          <td><%= series.provider_institution %></td>
+          <td><%= series.handle %></td>
+          <td><%= series.papers.size %></td>
+          <td><a href="/<%= series.pri_handle %>/<%= series.pri_handle %>.rdf">View RDF</a></td>
+          <td><a href="/series/<%= series.id %>">View Papers</a></td>
+          <% if current_user&.admin? %>
+            <td><a href="/series/<%= series.id %>/edit">Edit Series</a></td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>

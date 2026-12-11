@@ -1,5 +1,27 @@
-body {
-  background-color: #fff;
-  color: #000;
-  font-family: sans-serif;
+/* Ported from the Rails app's app/assets/stylesheets/application.scss.
+   Sprockets' manifest directives (`*= require_self`, `*= require_tree .`)
+   have no Hanami/esbuild equivalent - esbuild's CSS bundler handles plain
+   `@import`s instead, which (per the CSS spec) must come before any other
+   rule, so they're listed first here even though Sprockets' manifest put
+   its own rules (now below) ahead of the required tree. That reordering
+   doesn't change anything visually: none of these files' rules conflict.
+
+   `*= require jquery-tablesorter/theme.black-ice` isn't ported - that's the
+   vendored jquery-tablesorter-rails gem's own asset, not a file in this
+   app, and no equivalent package is installed here (the tablesorter JS
+   behavior it styles isn't ported yet either - see
+   spec/system/tablesorter_spec.rb). */
+@import "./archives.css";
+@import "./papers.css";
+@import "./scaffolds.css";
+@import "./series.css";
+
+#app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex-grow: 1;
 }

@@ -1,0 +1,12 @@
+<%# Ported from the Rails app's app/views/archives/index.rdf.erb, unchanged
+    apart from the `archives` exposure name (was `@archives`). This is the
+    template the `/priarch.rdf` route (GET /archives, format: rdf) renders -
+    see spec/requests/rdf_files_menu_spec.rb for the expected output. %>
+<% archives.each do |archive| %>
+Template-type: ReDIF-Archive 1.0
+Handle: <%= archive.handle %>
+Name: <%= archive.name %>
+Maintainer-Email: <%= archive.maintainer_email %>
+Description: <%= archive.description.strip %>
+URL: <%= archive.url %>
+<% end %>

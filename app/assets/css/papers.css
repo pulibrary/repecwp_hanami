@@ -1,0 +1,10 @@
+/* Ported from the Rails app's app/assets/stylesheets/papers.scss, flattened
+   from Sass nesting to plain CSS (see scaffolds.css's comment). */
+.form-inline input {
+  width: 24.5%;
+  margin-right: 3px;
+}
+
+.form-inline input:last-child {
+  margin-right: 0;
+}

@@ -1,0 +1,17 @@
+<%# Ported from the Rails app's app/views/papers/edit.html.erb. The Delete
+    link relied on rails-ujs (method: :delete, data: {confirm:}); ported as
+    a tiny inline <form>, same as the Destroy link in papers/index.html.erb. %>
+<h1>Editing Paper</h1>
+
+<% if current_user&.admin? %>
+  <p>
+    <form action="/papers/<%= paper.id %>" method="post" onsubmit="return confirm('Are you sure?')" class="button warning">
+      <input type="hidden" name="_method" value="delete">
+      <input type="submit" value="Delete Paper">
+    </form>
+  </p>
+  <%= render "papers/form", paper: paper, series_options: series_options %>
+<% end %>
+
+<a href="/papers" class="button pul-icon-back">Back</a> |
+<a href="/papers/<%= paper.id %>" class="button">Show</a>

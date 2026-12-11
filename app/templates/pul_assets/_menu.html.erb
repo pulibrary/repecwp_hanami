@@ -1,0 +1,17 @@
+<%# Ported from the Rails app's app/views/pul-assets/_menu.html.erb.
+    `priarch_path(format: 'rdf', ...)`/`priseri_path(...)` (Rails route
+    helpers) became literal paths, since there are no named routes yet.
+    `current_user` is kept as-is: it's expected to come from the view
+    Context once auth is ported (not wired up yet - see the authentication
+    layer in the migration order). %>
+<lux-menu-bar type="main-menu" :menu-items="[
+  {name: 'RDF Files', children: [
+    {name: 'Archive Description', href: '/priarch.rdf'},
+    {name: 'Series Listings', href: '/priseri.rdf'},
+  ]},
+  <% if current_user %>
+    {name: 'Logout <%= current_user.uid %>', href: '/logout'},
+  <% else %>
+    {name: 'Login', href: '/auth/entra_id', method: 'post'},
+  <% end %>
+]"/>

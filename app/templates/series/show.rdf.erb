@@ -1,0 +1,35 @@
+<%# Ported from the Rails app's app/views/series/show.rdf.erb. `@series`
+    became the `series` exposure (expected combined with `papers`, same as
+    show.html.erb). `format_handle(paper)` isn't used here, unlike
+    papers/show.html.erb - papers reached via `series.papers` don't have
+    their own `series` association combined back (Series.combine(:papers)
+    only loads one direction), so the handle is built inline from the
+    `series` already in scope instead. Rails' `.blank?` checks became
+    `.to_s.empty?`. %>
+<% series.papers.each do |paper| %>
+Template-Type: ReDIF-Paper 1.0
+<% format_authors(paper).each do |author| %>
+Author-Name: <%= author[:name] %>
+Author-X-Name-First: <%= author[:fname] %>
+Author-X-Name-Last: <%= author[:lname] %>
+Author-Workplace-Name: <%= author[:workplace] %>
+<% end %>
+Title: <%= paper.title %>
+<% unless paper.abstract.to_s.empty? %>
+Abstract: <%= paper.abstract %>
+<% end %>
+Creation-Date: <%= paper.creationdate %>
+File-URL: <%= paper.url %>
+<% unless paper.filefunction.to_s.empty? %>
+File-Function: <%= paper.filefunction %>
+<% end %>
+Number: <%= paper.wpid %>
+<% unless paper.jel.to_s.empty? %>
+Classification-JEL: <%= paper.jel %>
+<% end %>
+<% unless paper.keywords.to_s.empty? %>
+Keywords: <%= paper.keywords %>
+<% end %>
+Handle: <%= series.handle %>:<%= paper.papernumber %>
+
+<% end %>

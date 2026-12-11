@@ -1,0 +1,40 @@
+<%# Ported from the Rails app's app/views/archives/_form.html.erb.
+    `simple_form_for(@archive)` (a gem not in this app's Gemfile) became a
+    plain HTML <form>, POSTing to "/archives" for a new archive or PATCHing
+    (via the standard method-override hidden field) to "/archives/:id" for
+    an existing one - same `archive[field]` param nesting either way, so a
+    future create/update action can read it the same way Rails' strong
+    params did. `f.input`/`f.button :submit` became plain <label>/<input>
+    tags; there's no error_notification yet since there's no
+    operation/validation layer to produce one. %>
+<% if archive&.id %>
+  <form action="/archives/<%= archive.id %>" method="post">
+    <input type="hidden" name="_method" value="patch">
+<% else %>
+  <form action="/archives" method="post">
+<% end %>
+  <div class="form-group">
+    <label for="archive_handle">Handle</label>
+    <input type="text" name="archive[handle]" id="archive_handle" placeholder="Handle" value="<%= archive&.handle %>">
+  </div>
+  <div class="form-group">
+    <label for="archive_name">Name</label>
+    <input type="text" name="archive[name]" id="archive_name" placeholder="Name" value="<%= archive&.name %>">
+  </div>
+  <div class="form-group">
+    <label for="archive_maintainer_email">Maintainer Email</label>
+    <input type="text" name="archive[maintainer_email]" id="archive_maintainer_email" placeholder="Maintainer Email" value="<%= archive&.maintainer_email %>">
+  </div>
+  <div class="form-group">
+    <label for="archive_description">Description</label>
+    <input type="text" name="archive[description]" id="archive_description" placeholder="Description" value="<%= archive&.description %>">
+  </div>
+  <div class="form-group">
+    <label for="archive_url">URL</label>
+    <input type="text" name="archive[url]" id="archive_url" placeholder="URL" value="<%= archive&.url %>">
+  </div>
+
+  <div class="form-actions">
+    <input type="submit" value="<%= archive&.id ? 'Update Archive' : 'Create Archive' %>">
+  </div>
+</form>
