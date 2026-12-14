@@ -44,6 +44,17 @@ RSpec.describe RepecwpHanami::Repos::PaperRepo, :db do
     end
   end
 
+  describe "#all_with_series" do
+    it "returns every paper with its series combined" do
+      series = series_repo.create(name: "Working Papers", base_url: "https://example.org/wp/")
+      repo.create(title: "First", series_id: series.id)
+      repo.create(title: "Second")
+
+      papers = repo.all_with_series.sort_by(&:title)
+      expect(papers.map(&:series).map { |s| s&.id }).to eq([series.id, nil])
+    end
+  end
+
   describe "#destroy" do
     it "removes the paper" do
       paper = repo.create(title: "A Paper")

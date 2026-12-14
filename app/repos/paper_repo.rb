@@ -13,6 +13,14 @@ module RepecwpHanami
       # @return [Array<RepecwpHanami::Structs::Paper>]
       def all = papers.to_a
 
+      # Same as {#all}, but with each paper's {RepecwpHanami::Structs::Series}
+      # combined - for callers (like `lib/tasks/repec.rake`'s `url_check`)
+      # that need `#format_file_url` on every paper, which only works once
+      # `#series` is loaded (see this class' `#get`).
+      #
+      # @return [Array<RepecwpHanami::Structs::Paper>]
+      def all_with_series = papers_with_series.to_a
+
       # @param id [Integer] the paper's id
       # @return [RepecwpHanami::Structs::Paper] the paper, with its {RepecwpHanami::Structs::Series} combined
       # @raise [ROM::TupleCountMismatchError] if no paper has this id

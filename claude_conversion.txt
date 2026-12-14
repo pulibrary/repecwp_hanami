@@ -1297,3 +1297,50 @@ ASSISTANT:
 Appended this exchange itself to the log, same as every other "please
 update the log" request - keeping the file's running record current
 with no change to the app itself.
+
+USER:
+Please create the repec url_check
+
+ASSISTANT:
+Ported lib/tasks/repec.rake's `repec:url_check` task. The underlying
+struct method it wraps (`Paper#check_url`) already existed from an
+earlier session, but nothing invoked it - this was the gap the audit
+flagged. Dropped one thing from the original: `series_list = Series.all`
+was assigned but never read anywhere in the Rails task body - dead code,
+not ported.
+
+1. `format_file_url` (which the task logs on every line) needs a
+   paper's `series` combined, but `PaperRepo#all` doesn't combine it
+   (only `#get` does, for a single paper) - iterating 1,449 papers via
+   individual `#get` calls would mean 1,449 extra queries for no
+   reason. Added `PaperRepo#all_with_series`, reusing the repo's
+   existing private `papers_with_series` combine helper (already there
+   for `#get`), rather than changing what `#all` itself returns -
+   nothing else calls `#all` expecting a combined series.
+
+2. Wrote lib/tasks/repec.rake: `task url_check: :environment` (Hanami's
+   own `:environment` task, `require "hanami/prepare"`, is the direct
+   equivalent of Rails' `:environment` task dependency - see
+   lib/hanami/rake_tasks.rb) iterating `all_with_series`, calling
+   `paper.check_url`/`paper.format_file_url` exactly as the original
+   did, same CSV-ish output line format.
+
+3. Verified end-to-end via a disposable spec (deleted after): created
+   two in-memory papers (one with a series+url, one with neither),
+   stubbed `Faraday.get` and `sleep` so nothing hit the real network or
+   slowed the run down, loaded the task via `Rake::Application#
+   rake_require` (plain `load`-ing the Rakefile wasn't enough - the
+   rakelib directory needs an actual Rake::Application to resolve
+   `Rake.add_rakelib`'s registration), and confirmed the output lines
+   matched what the real paper data would produce, "No URL" included
+   for the paper with none.
+
+4. Added real, permanent spec coverage for the one piece of this that
+   wasn't just an ops script invocation: `PaperRepo#all_with_series`
+   itself, in spec/repos/paper_repo_spec.rb. Left the rake task itself
+   without a spec file, same as the Rails original (zero test coverage
+   for `repec:url_check` on either side) - it's a manual ops script,
+   not request/response behavior.
+
+5. Verified: `bundle exec rspec` -> 100 examples (99 + 1 new), 0
+   failures, 0 pending.
