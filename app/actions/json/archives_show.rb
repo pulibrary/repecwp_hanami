@@ -11,8 +11,12 @@ module RepecwpHanami
       # template has no self-link override, so `url` here is the archive's
       # real column.
       class ArchivesShow < RepecwpHanami::Action
+        params do
+          required(:id).value(:integer)
+        end
+
         def handle(request, response)
-          archive = RepecwpHanami::Repos::ArchiveRepo.new.get(request.params[:id].to_i)
+          archive = RepecwpHanami::Repos::ArchiveRepo.new.get(request.params[:id])
 
           body = archive.to_h.slice(:id, :handle, :name, :maintainer_email, :description, :url)
           body[:created_at] = archive.created_at&.iso8601

@@ -20,8 +20,12 @@ module RepecwpHanami
         ].freeze
         private_constant :FIELDS
 
+        params do
+          required(:id).value(:integer)
+        end
+
         def handle(request, response)
-          paper = RepecwpHanami::Repos::PaperRepo.new.get(request.params[:id].to_i)
+          paper = RepecwpHanami::Repos::PaperRepo.new.get(request.params[:id])
 
           body = paper.to_h.slice(*FIELDS)
           body[:created_at] = paper.created_at&.iso8601

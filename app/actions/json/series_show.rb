@@ -11,8 +11,12 @@ module RepecwpHanami
       # `name`/`handle`/`sectionurlid` rather than the Rails template's
       # broken `title`/`sectionid`/`sectionpath`.
       class SeriesShow < RepecwpHanami::Action
+        params do
+          required(:id).value(:integer)
+        end
+
         def handle(request, response)
-          series = RepecwpHanami::Repos::SeriesRepo.new.get(request.params[:id].to_i)
+          series = RepecwpHanami::Repos::SeriesRepo.new.get(request.params[:id])
 
           body = series.to_h.slice(:id, :name, :handle, :sectionurlid)
           body[:created_at] = series.created_at&.iso8601

@@ -8,26 +8,52 @@ module RepecwpHanami
       # comment re: the `suppress`/`series_id` coercions and the param
       # whitelist.
       class Update < RepecwpHanami::Action
-        # Same whitelist as Create - see its comment.
-        PERMITTED_PARAMS = %i[
-          title
-          author1first author1mid author1last author1workplace
-          author2first author2mid author2last author2workplace
-          author3first author3mid author3last author3workplace
-          author4first author4mid author4last author4workplace
-          author5first author5mid author5last author5workplace
-          abstract creationdate sectionurlid papernumber filefunction jel keywords
-          suppress wpid series_id url
-        ].freeze
-        private_constant :PERMITTED_PARAMS
+        # Same whitelist/validation as Create - see its comment.
+        params do
+          required(:id).value(:integer)
+          required(:paper).hash do
+            optional(:title).value(:string)
+            optional(:author1first).value(:string)
+            optional(:author1mid).value(:string)
+            optional(:author1last).value(:string)
+            optional(:author1workplace).value(:string)
+            optional(:author2first).value(:string)
+            optional(:author2mid).value(:string)
+            optional(:author2last).value(:string)
+            optional(:author2workplace).value(:string)
+            optional(:author3first).value(:string)
+            optional(:author3mid).value(:string)
+            optional(:author3last).value(:string)
+            optional(:author3workplace).value(:string)
+            optional(:author4first).value(:string)
+            optional(:author4mid).value(:string)
+            optional(:author4last).value(:string)
+            optional(:author4workplace).value(:string)
+            optional(:author5first).value(:string)
+            optional(:author5mid).value(:string)
+            optional(:author5last).value(:string)
+            optional(:author5workplace).value(:string)
+            optional(:abstract).value(:string)
+            optional(:creationdate).value(:string)
+            optional(:sectionurlid).value(:string)
+            optional(:papernumber).value(:string)
+            optional(:filefunction).value(:string)
+            optional(:jel).value(:string)
+            optional(:keywords).value(:string)
+            optional(:suppress).value(:bool)
+            optional(:wpid).value(:integer)
+            optional(:series_id).value(:integer)
+            optional(:url).value(:string)
+          end
+        end
 
         before :require_login!
 
         def handle(request, response)
-          id = request.params[:id].to_i
-          attributes = request.params[:paper].slice(*PERMITTED_PARAMS)
-          attributes[:suppress] = attributes[:suppress] == "true"
-          attributes[:series_id] = attributes[:series_id]&.to_i
+          id = request.params[:id]
+          attributes = request.params[:paper]
+          # See Create's comment on this coercion.
+          attributes[:suppress] = attributes[:suppress] == true
 
           RepecwpHanami::Repos::PaperRepo.new.update(id, attributes)
           response.flash[:notice] = "Paper was successfully updated."

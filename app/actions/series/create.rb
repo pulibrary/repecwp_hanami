@@ -13,19 +13,30 @@ module RepecwpHanami
         # legacy RDF alias/identity, and `base_url` feeds every one of this
         # series' papers' download URL (see
         # RepecwpHanami::Structs::Paper#format_file_url), so neither should
-        # be settable straight from a form submission. Without this
-        # whitelist, a plain repo `create` would happily write both, along
-        # with `id`/`created_at`/`updated_at`.
-        PERMITTED_PARAMS = %i[
-          name provider_name provider_homepage provider_institution maintainer_name
-          maintainer_email series_type handle sectionurlid
-        ].freeze
-        private_constant :PERMITTED_PARAMS
+        # be settable straight from a form submission. Hanami's params
+        # validation DSL (see
+        # https://hanamirb.org/learn/hanami/v3.0/actions/parameters) doubles
+        # as the whitelist: only keys declared below ever appear in
+        # `request.params[:series]`, so a plain repo `create` can't be
+        # handed `pri_handle`/`base_url`/`id`/`created_at`/`updated_at`.
+        params do
+          required(:series).hash do
+            optional(:name).value(:string)
+            optional(:provider_name).value(:string)
+            optional(:provider_homepage).value(:string)
+            optional(:provider_institution).value(:string)
+            optional(:maintainer_name).value(:string)
+            optional(:maintainer_email).value(:string)
+            optional(:series_type).value(:string)
+            optional(:handle).value(:string)
+            optional(:sectionurlid).value(:string)
+          end
+        end
 
         before :require_login!
 
         def handle(request, response)
-          attributes = request.params[:series].slice(*PERMITTED_PARAMS)
+          attributes = request.params[:series]
           series = RepecwpHanami::Repos::SeriesRepo.new.create(attributes)
           response.flash[:notice] = "Series was successfully created."
           response.redirect_to("/series/#{series.id}")

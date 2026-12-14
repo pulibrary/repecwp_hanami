@@ -9,17 +9,27 @@ module RepecwpHanami
       # this always succeeds, same as the original.
       class Create < RepecwpHanami::Action
         # Ported from `ArchivesController#archive_params`'s
-        # `params.require(:archive).permit(...)` - without this, a client
-        # could set `id`/`created_at`/`updated_at` directly, or anything
-        # else that happens to be a real column, since a plain repo `create`
-        # has no whitelist of its own.
-        PERMITTED_PARAMS = %i[handle name maintainer_email description url].freeze
-        private_constant :PERMITTED_PARAMS
+        # `params.require(:archive).permit(...)` - Hanami's params
+        # validation DSL (see
+        # https://hanamirb.org/learn/hanami/v3.0/actions/parameters) doubles
+        # as the whitelist here: only keys declared below ever appear in
+        # `request.params[:archive]`, so a client can't set
+        # `id`/`created_at`/`updated_at` directly, or anything else that
+        # happens to be a real column.
+        params do
+          required(:archive).hash do
+            optional(:handle).value(:string)
+            optional(:name).value(:string)
+            optional(:maintainer_email).value(:string)
+            optional(:description).value(:string)
+            optional(:url).value(:string)
+          end
+        end
 
         before :require_login!
 
         def handle(request, response)
-          attributes = request.params[:archive].slice(*PERMITTED_PARAMS)
+          attributes = request.params[:archive]
           archive = RepecwpHanami::Repos::ArchiveRepo.new.create(attributes)
           response.flash[:notice] = "Archive was successfully created."
           response.redirect_to("/archives/#{archive.id}")

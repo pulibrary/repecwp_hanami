@@ -28,8 +28,12 @@ module RepecwpHanami
         end
         private_constant :Renderer
 
+        params do
+          required(:id).value(:integer)
+        end
+
         def handle(request, response)
-          series = RepecwpHanami::Repos::SeriesRepo.new.get(request.params[:id].to_i)
+          series = RepecwpHanami::Repos::SeriesRepo.new.get(request.params[:id])
           response.content_type = "text/plain; charset=utf-8"
           response.body = Renderer.new(series).render
         end

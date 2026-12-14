@@ -12,8 +12,12 @@ module RepecwpHanami
         TEMPLATE_PATH = Hanami.app.root.join("app", "templates", "papers", "show.rdf.erb").freeze
         private_constant :TEMPLATE_PATH
 
+        params do
+          required(:id).value(:integer)
+        end
+
         def handle(request, response)
-          paper = RepecwpHanami::Repos::PaperRepo.new.get(request.params[:id].to_i)
+          paper = RepecwpHanami::Repos::PaperRepo.new.get(request.params[:id])
           response.content_type = "text/plain; charset=utf-8"
           response.body = ERB.new(TEMPLATE_PATH.read, trim_mode: "-").result_with_hash(paper: paper)
         end

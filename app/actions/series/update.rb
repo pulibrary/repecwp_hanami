@@ -6,19 +6,28 @@ module RepecwpHanami
       # Ported from series#update (`@series.update(series_params)`, then
       # `redirect_to @series, notice: '...'` on success).
       class Update < RepecwpHanami::Action
-        # Same whitelist as Create - see its comment on why `pri_handle`/
-        # `base_url` are deliberately excluded.
-        PERMITTED_PARAMS = %i[
-          name provider_name provider_homepage provider_institution maintainer_name
-          maintainer_email series_type handle sectionurlid
-        ].freeze
-        private_constant :PERMITTED_PARAMS
+        # Same whitelist/validation as Create - see its comment on why
+        # `pri_handle`/`base_url` are deliberately excluded.
+        params do
+          required(:id).value(:integer)
+          required(:series).hash do
+            optional(:name).value(:string)
+            optional(:provider_name).value(:string)
+            optional(:provider_homepage).value(:string)
+            optional(:provider_institution).value(:string)
+            optional(:maintainer_name).value(:string)
+            optional(:maintainer_email).value(:string)
+            optional(:series_type).value(:string)
+            optional(:handle).value(:string)
+            optional(:sectionurlid).value(:string)
+          end
+        end
 
         before :require_login!
 
         def handle(request, response)
-          id = request.params[:id].to_i
-          attributes = request.params[:series].slice(*PERMITTED_PARAMS)
+          id = request.params[:id]
+          attributes = request.params[:series]
           RepecwpHanami::Repos::SeriesRepo.new.update(id, attributes)
           response.flash[:notice] = "Series was successfully updated."
           response.redirect_to("/series/#{id}")
