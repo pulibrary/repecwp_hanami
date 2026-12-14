@@ -90,6 +90,20 @@ RSpec.describe "Papers", type: :feature do
 
       expect(page).to have_link("Edit")
     end
+
+    it "is also reachable in ReDIF format at paper.rdf, even with no in-app link pointing at it" do
+      # Unlike series (app/templates/series/index.html.erb's "View RDF"
+      # link), no view in this app ever links to a single paper's own .rdf
+      # - this visits the route directly, same as a bookmarked/external URL
+      # would, rather than clicking through from anywhere.
+      visit "#{paper_path(paper)}.rdf"
+
+      # app/templates/papers/show.rdf.erb renders only the bare title (a
+      # faithful port of the Rails source, confirmed in
+      # spec/requests/record_rdf_spec.rb) - unlike series.rdf, it has no
+      # ReDIF header lines of its own.
+      expect(page).to have_content("A Working Paper")
+    end
   end
 
   describe "creating a paper" do

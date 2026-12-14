@@ -12,8 +12,11 @@
 # describe the actual, browser-visible behavior: index/show are public,
 # new/create/edit/update require *any* signed-in user (not specifically an
 # admin -- `@current_user&.admin?` only toggles whether links/forms render),
-# the show page also lists every paper attached to the series, and there's
-# no destroy link anywhere in these views.
+# and the show page also lists every paper attached to the series. There's
+# no destroy link anywhere in these views (same as the Rails original) - the
+# "destroying a series" examples below drive that route directly via
+# `page.driver.submit` instead of a click, standing in for the form a UI
+# would submit if one existed.
 RSpec.describe "Series", type: :feature do
   let(:series) do
     RepecwpHanami::Repos::SeriesRepo.new.create(
@@ -149,6 +152,27 @@ RSpec.describe "Series", type: :feature do
 
       expect(page).to have_content("Series was successfully updated")
       expect(page).to have_content("Title Renamed Series")
+    end
+  end
+
+  describe "destroying a series" do
+    it "redirects a guest to the homepage instead of destroying anything" do
+      series
+      page.driver.submit :delete, series_path(series), {}
+
+      expect(page).to have_current_path(root_path)
+      expect(RepecwpHanami::Repos::SeriesRepo.new.all.map(&:id)).to include(series.id)
+    end
+
+    it "lets any signed-in user destroy a series" do
+      series
+      sign_in FactoryBot.create(:valid_princeton_patron)
+
+      page.driver.submit :delete, series_path(series), {}
+
+      expect(page).to have_current_path(series_index_path)
+      expect(page).to have_content("Series was successfully destroyed")
+      expect(RepecwpHanami::Repos::SeriesRepo.new.all.map(&:id)).not_to include(series.id)
     end
   end
 end

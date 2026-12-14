@@ -12,8 +12,11 @@
 # spec checking `assigns(:archive)`, with several examples `skip`ped. These
 # describe the actual, browser-visible behavior: index/show are public,
 # new/create/edit/update require *any* signed-in user (not specifically an
-# admin -- `@current_user&.admin?` only toggles whether links/forms render),
-# and there's no destroy link anywhere in these views.
+# admin -- `@current_user&.admin?` only toggles whether links/forms render).
+# There's no destroy link anywhere in these views (same as the Rails
+# original) - the "destroying an archive" examples below drive that route
+# directly via `page.driver.submit` instead of a click, standing in for the
+# form a UI would submit if one existed.
 RSpec.describe "Archives", type: :feature do
   let(:archive) do
     RepecwpHanami::Repos::ArchiveRepo.new.create(
@@ -121,6 +124,33 @@ RSpec.describe "Archives", type: :feature do
 
       expect(page).to have_content("Archive was successfully updated")
       expect(page).to have_content("Name Renamed Archive")
+    end
+  end
+
+  describe "destroying an archive" do
+    it "redirects a guest to the homepage instead of destroying anything" do
+      archive
+      page.driver.submit :delete, archive_path(archive), {}
+
+      expect(page).to have_current_path(root_path)
+      expect(RepecwpHanami::Repos::ArchiveRepo.new.all.map(&:id)).to include(archive.id)
+    end
+
+    # No view links here (see this file's header comment), so this drives
+    # the route/action directly the same way a real DELETE form submission
+    # would - `page.driver.submit` is rack_test-specific (this describe
+    # block, unlike spec/system/rdf_files_menu_spec.rb, intentionally
+    # doesn't run under `js: true`), standing in for the browser-submitted
+    # form a UI would use if one existed.
+    it "lets any signed-in user destroy an archive" do
+      archive
+      sign_in FactoryBot.create(:valid_princeton_patron)
+
+      page.driver.submit :delete, archive_path(archive), {}
+
+      expect(page).to have_current_path(archives_path)
+      expect(page).to have_content("Archive was successfully destroyed")
+      expect(RepecwpHanami::Repos::ArchiveRepo.new.all.map(&:id)).not_to include(archive.id)
     end
   end
 end
