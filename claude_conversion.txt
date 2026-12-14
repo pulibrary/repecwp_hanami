@@ -1084,3 +1084,136 @@ ASSISTANT:
 Appended this exchange itself to the log, same as the last "please
 update the log" request - keeping the file's running record current
 with no change to the app itself.
+
+USER:
+What did we miss in our conversion
+
+ASSISTANT:
+Ran a full gap analysis against the Rails source (repecwp): models,
+controllers, routes, views, rake tasks, db schema, specs, config/gems.
+Found six real gaps, led by two: (1) `config/db/seeds.rb` was still the
+unmodified `hanami new` stub - no CSV seed files had been copied over
+and nothing loaded the real dataset, so a fresh clone of the Hanami app
+had no way to stand up with real content; (2) create/update actions for
+archives/series/papers pass `request.params[...]` straight to their
+repo with no attribute whitelist, unlike Rails' `permit(...)` (which
+notably excludes `pri_handle`/`base_url` from `series_params` on
+purpose). Also flagged: the JSON (jbuilder) format on index/show is
+untouched - and is tested, not dead, per
+spec/routing/rdf_files_menu_routing_spec.rb; `repec:url_check` (a rake
+task) was never ported even though the struct method it wraps
+(`Paper#check_url`) already exists; the health check is a static stub
+vs. Rails' real health-monitor gem; and Hanami's CSP now *enforces*
+where Rails ran it `report_only`, a behavior change beyond what was
+asked for. Confirmed NOT gaps: OmniAuth CSRF key alignment, DB
+schema/migrations/FKs/indexes (full parity), the full CRUD route/
+action/auth matrix, and the EntraId callback action actually fixing a
+latent Rails bug (session/flash writes after `redirect_to` that never
+took effect in Rails).
+
+USER:
+Please migrate the seeds
+
+ASSISTANT:
+Ported db/seeds.rb and its three CSVs (archives_seeds.csv,
+series_seeds.csv, paper_seeds_w_blanks.csv - the real production
+dataset: 1 archive, 12 series, 1,449 papers). Investigation along the
+way: `Paper.import(csv_string)` (the Rails method `PaperRepo#import`
+already mirrors) turned out to be dead code in Rails itself - called
+nowhere, and shaped for a different CSV format (a `series_id` column
+directly) than the seeds file (`sectionurlid`, resolved to a series via
+a name lookup) - so it wasn't reused here, and `paper_seeds.csv` (the
+version `Paper.import` would want) wasn't copied, only the
+`_w_blanks` one `db/seeds.rb` itself actually reads.
+
+1. Copied the 3 CSVs verbatim into a new config/db/seeds/ directory.
+
+2. Wrote config/db/seeds.rb: Archive/Series rows created directly from
+   their CSV (column names already match 1:1); Paper rows need their
+   series resolved by matching the paper row's own `sectionurlid`
+   column against each series' `sectionurlid` (a `sectionurlid =>
+   series_id` lookup table, same as Rails' `Series.all.to_h { |s|
+   [s.sectionurlid, s.id] }`) - a paper whose sectionurlid matches no
+   series (true of the real dataset's "RPPE" rows, confirmed as a
+   pre-existing data quirk, not a conversion bug - "RPPE" appears on 12
+   paper rows but no series' sectionurlid) gets `series_id: nil`,
+   exactly like the Rails original's `.to_s` coercion of a nil lookup.
+   The URL backfill (`paper.url = paper.format_file_url`) happens
+   inline right after each paper's `create` instead of as a second pass
+   over every paper afterward - `create` already returns the paper with
+   its series combined (what `format_file_url` needs), and a paper's
+   URL only ever depends on its own series/papernumber, never any other
+   paper's, so this is behaviorally identical while skipping ~1,449
+   needless re-fetches.
+
+3. Confirmed via a disposable spec that ROM's changeset coercion
+   already handles every type conversion this needed with zero manual
+   casting: CSV values are always strings, but `wpid: "5"` -> `Integer
+   5`, `suppress: "0"/"1"` -> `false`/`true`, `series_id: "1"` ->
+   `Integer 1` on the way into a `papers.changeset(:create, ...).commit`
+   call, matching what ActiveSupport's automatic attribute casting did
+   in Rails. Deleted the spec once confirmed.
+
+4. Added one guard the Rails original didn't have: skip the whole block
+   if `archive_repo.all.any?`, since this file's own header comment
+   ("The code should be idempotent so it can be executed at any time")
+   - already there before this session touched it - means `hanami db
+   prepare` would otherwise duplicate every row on a second run.
+
+5. Verified end-to-end against a scratch database (a throwaway sqlite
+   file, migrated fresh, seeded, then deleted - never touching the
+   real dev/test databases): row counts came out 1/12/1449, with
+   exactly 12 papers landing on a null series_id and null url (the
+   "RPPE" rows) - an exact match against the app's own already-seeded
+   dev database's row counts, confirming the port reproduces the
+   original dataset faithfully. Also confirmed `hanami db seed` against
+   the real dev database (already seeded from before this session) hit
+   the new idempotency guard and made no changes.
+
+6. One accidental side effect caught and reverted: running `hanami db
+   migrate` against the scratch database re-dumped config/db/structure.sql
+   from that run (Hanami's migrate command always dumps structure after
+   migrating) with cosmetic-only differences (index naming, table
+   order) - `git checkout` restored the committed version since this
+   was incidental to testing, not an intended change.
+
+7. Verified: `bundle exec rspec` -> 92 examples, 0 failures, 0 pending,
+   unchanged.
+
+USER:
+Yes, please fix the mass-assignment whitelist gap
+
+ASSISTANT:
+Every archives/series/papers create/update action passed
+`request.params[:archive/:series/:paper]` straight to its repo with no
+filtering - confirmed exploitable with two throwaway specs before
+fixing anything: a client-supplied `id: 999` landed as the new
+archive's actual primary key, and a client-supplied `pri_handle`/
+`base_url` on a series create landed verbatim, even though Rails'
+`series_params` deliberately excludes both (`pri_handle` feeds the
+legacy RDF alias, `base_url` feeds every one of that series' papers'
+download URL). Both throwaway specs were deleted once they'd made their
+point.
+
+1. Read Rails' `archive_params`/`series_params`/`paper_params` in
+   app/controllers/{archives,series,papers}_controller.rb to get the
+   exact permitted-attribute lists verbatim.
+
+2. Added a `PERMITTED_PARAMS` constant to each of the 6 create/update
+   actions (app/actions/{archives,series,papers}/{create,update}.rb),
+   matching Rails' lists exactly, and sliced `request.params[...]`
+   through it before handing attributes to the repo. Papers' existing
+   `suppress`/`series_id` string-to-typed coercion now runs on the
+   sliced hash rather than a raw dup of the full params. Create and
+   Update duplicate the same list rather than sharing a constant -
+   matching this app's existing convention of duplicating the
+   suppress/series_id coercion across Papers' own Create/Update rather
+   than introducing a shared module for two 2-file call sites.
+
+3. Added spec/requests/mass_assignment_spec.rb (4 examples, real
+   coverage, not a throwaway) - confirms a POST can no longer choose an
+   archive's or paper's `id`, and that neither a POST nor a PATCH can
+   set/overwrite a series' `pri_handle`/`base_url`.
+
+4. Verified: `bundle exec rspec` -> 96 examples (92 + 4 new), 0
+   failures, 0 pending.
