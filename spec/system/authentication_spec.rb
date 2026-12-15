@@ -7,7 +7,7 @@
 # (spec/support/authentication.rb), which exists specifically because this
 # flow can't be driven through a real Microsoft login page in a test
 # environment with no real Azure credentials (see config/app.rb /
-# app/views/helpers.rb's comments on why).
+# app/views/context.rb's comments on why).
 #
 # OmniAuth's own `OmniAuth.config.test_mode` (not this app's test-only
 # backdoor) is what makes it possible to exercise the *real* actions here

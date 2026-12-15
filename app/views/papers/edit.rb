@@ -17,6 +17,33 @@ module RepecwpHanami
         expose :series_options do |all_series|
           all_series.to_a.map { |s| [s.sectionurlid, s.id] }
         end
+
+        # @return [String] the form's `action` attribute
+        expose :form_action do |paper|
+          paper&.id ? "/papers/#{paper.id}" : "/papers"
+        end
+
+        # @return [String] submit-button label
+        expose :submit_label do |paper|
+          "#{paper&.id ? "Update" : "Create"} Paper"
+        end
+
+        # Pulls the dynamic `paper&.public_send(:"author#{n}...")`
+        # method-name lookup out of the template.
+        #
+        # @return [Array<Hash>] one entry per author slot 1..5, each with
+        #   :n, :first, :mid, :last, :workplace
+        expose :author_rows do |paper|
+          (1..5).map do |n|
+            {
+              n: n,
+              first: paper&.public_send(:"author#{n}first"),
+              mid: paper&.public_send(:"author#{n}mid"),
+              last: paper&.public_send(:"author#{n}last"),
+              workplace: paper&.public_send(:"author#{n}workplace")
+            }
+          end
+        end
       end
     end
   end

@@ -11,6 +11,16 @@ module RepecwpHanami
         expose :series do
           nil
         end
+
+        # @return [String] the form's `action` attribute
+        expose :form_action do |series|
+          series&.id ? "/series/#{series.id}" : "/series"
+        end
+
+        # @return [String] submit-button label
+        expose :submit_label do |series|
+          "#{series&.id ? "Update" : "Create"} Series"
+        end
       end
     end
   end

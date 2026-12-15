@@ -6,7 +6,7 @@
 // - OmniAuth::AuthenticityTokenProtection, satisfied via the
 //   `authenticity_token` param, read from
 //   `<meta name="omniauth-csrf-token">` (rendered by
-//   RepecwpHanami::Views::Helpers#omniauth_authenticity_token - see that
+//   RepecwpHanami::Views::Context#omniauth_authenticity_token - see that
 //   method's comment on why it can't just reuse Hanami's own token below).
 // - Hanami::Action::CSRFProtection, satisfied via the `_csrf_token` param
 //   (or whatever `<meta name="csrf-param">` names), read from

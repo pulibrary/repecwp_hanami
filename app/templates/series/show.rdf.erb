@@ -1,9 +1,8 @@
 <%# The `series` exposure is expected combined with `papers`, same as
-    show.html.erb. `format_handle(paper)` isn't used here, unlike
-    papers/show.html.erb - papers reached via `series.papers` don't have
-    their own `series` association combined back (Series.combine(:papers)
-    only loads one direction), so the handle is built inline from the
-    `series` already in scope instead. %>
+    show.html.erb. Papers reached via `series.papers` don't have their own
+    `series` association combined back (Series.combine(:papers) only loads
+    one direction), so the handle below is built inline from the `series`
+    already in scope instead of from a per-paper association. %>
 <% series.papers.each do |paper| %>
 Template-Type: ReDIF-Paper 1.0
 <% format_authors(paper).each do |author| %>

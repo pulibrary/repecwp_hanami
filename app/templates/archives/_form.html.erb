@@ -4,11 +4,12 @@
     error_notification yet since there's no operation/validation layer to
     produce one. Label text (e.g. "Maintainer email", "Url") must match
     exactly, since spec/system/archives_spec.rb's `fill_in` calls expect
-    it. The new-vs-edit action/method-override/submit-label decisions live
-    in RepecwpHanami::Views::Helpers (shared with series/papers' own
-    _form partials), not here. %>
-<form action="<%= form_action_path(archive, "/archives") %>" method="post">
-  <%= method_override_field(archive) %>
+    it. `form_action`/`submit_label` are exposed by the view
+    (RepecwpHanami::Views::Archives::New/Edit). %>
+<form action="<%= form_action %>" method="post">
+  <% if archive&.id %>
+    <input type="hidden" name="_method" value="patch">
+  <% end %>
   <div class="form-group">
     <label for="archive_handle">Handle</label>
     <input type="text" name="archive[handle]" id="archive_handle" placeholder="Handle" value="<%= archive&.handle %>">
@@ -31,6 +32,6 @@
   </div>
 
   <div class="form-actions">
-    <input type="submit" value="<%= form_submit_label(archive, "Archive") %>">
+    <input type="submit" value="<%= submit_label %>">
   </div>
 </form>

@@ -1,18 +1,20 @@
-<%# `format_authors`/`series_link` come from the shared Helpers module (see
-    app/views/helpers.rb), passed `paper.series` (the combined
+<%# `authors` (the paper's view) is precomputed from `paper`'s author1..5
+    fields. The "Go to series" link uses `paper.series` (the combined
     association) rather than just `paper.series_id`, to avoid a re-query. %>
 <div id="notice"><%= flash[:notice] %></div>
 
 <% if admin? %>
   <a href="/papers/<%= paper.id %>/edit" class="button pul-icon-edit">Edit</a>
-  <%= series_link(paper.series) %>
+  <% if paper.series %>
+    <a class="button" href="/series/<%= paper.series.id %>">Go to <%= paper.series.sectionurlid %></a>
+  <% end %>
 <% end %>
 <dl>
   <dt>Title</dt>
   <dd><%= paper.title %></dd>
 
   <dt>Author(s)</dt>
-  <% format_authors(paper).each do |author| %>
+  <% authors.each do |author| %>
   <dd> <%= author[:name] %> <%= author[:fname] %> <%= author[:lname] %> (<%= author[:workplace] %>) </dd>
   <% end %>
 

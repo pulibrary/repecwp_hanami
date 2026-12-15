@@ -1,13 +1,11 @@
 # auto_register: false
 # frozen_string_literal: true
 
+require "rack/protection/authenticity_token"
+
 module RepecwpHanami
   module Views
     class Context < Hanami::View::Context
-      # Makes format_authors/format_handle/series_link callable from every
-      # template.
-      include Helpers
-
       # `request`/`response` come from `RepecwpHanami::Action#view_context_options`
       # - `request` is supplied by the framework itself for every
       # app-integrated action; `response` is added there explicitly so
@@ -64,11 +62,36 @@ module RepecwpHanami
         response&.flash || {}
       end
 
-      # Used by {Helpers#omniauth_authenticity_token}'s default argument.
+      # Used by {#omniauth_authenticity_token} below.
       #
       # @return [Hanami::Action::Request::Session, nil]
       def session
         request&.session
+      end
+
+      # Rendered once per page (see app/templates/layouts/app.html.erb). The
+      # "Login" link (`data-method: post`,
+      # app/templates/pul_assets/_menu.html.erb) is resubmitted as a real
+      # POST by the click handler in app/assets/js/csrf.js, which attaches
+      # this token - OmniAuth's request phase
+      # (`OmniAuth::AuthenticityTokenProtection`) rejects every submission
+      # without it.
+      #
+      # Deliberately *not* Hanami's own CSRF token: it's a plain hex
+      # string, while `Rack::Protection::AuthenticityToken` (what
+      # OmniAuth's check is built on) expects masked base64 bytes in the
+      # session - a format mismatch, not just a different key, that makes
+      # every submitted token fail validation. This calls the same
+      # `Rack::Protection::AuthenticityToken.token` that check itself uses,
+      # so it manages its own correctly-formatted session value instead.
+      #
+      # `path: nil` (the default) builds one global, page-wide token good
+      # for any path/verb on this session, rather than a token baked into
+      # one link's href.
+      #
+      # @return [String]
+      def omniauth_authenticity_token(path = nil, verb: :post)
+        Rack::Protection::AuthenticityToken.token(session, path: path, method: verb)
       end
     end
   end

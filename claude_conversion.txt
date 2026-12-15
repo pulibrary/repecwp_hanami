@@ -1993,3 +1993,91 @@ Verified: a repo-wide `grep -rn "Ported from" app/ config/ lib/ spec/`
 and `grep -rln "Rails"` over the same paths both return nothing.
 `bundle exec rspec` -> 127 examples, 0 failures, 0 pending (unchanged -
 this was a pure comment-only change, no behavior touched anywhere).
+
+USER:
+Can you get rid of the helpers and move the logic into the views.  Make
+sure the html is rendered in the templates and the views just controll
+the template.  Please do not pur raw html in code
+
+ASSISTANT:
+Deleted `app/views/helpers.rb` (the shared `Helpers` module mixed into
+every view `Context`) entirely, and moved each of its methods to wherever
+it's actually used, following two rules: non-HTML logic moves into the
+per-action View class (`app/views/{resource}/{action}.rb`) as a plain
+`expose`; any method that built an HTML (or HTML-attribute-embedded
+JS-literal) string via `raw(%(...))` gets inlined as real markup directly
+in the ERB template instead, with the view only exposing the plain data
+(a string, a boolean, a record) the template needs to decide what to
+render.
+
+1. `format_authors(paper)` - moved to `Views::Papers::Show` as an
+   `expose :authors do |paper| ... end` (papers/show.html.erb now loops
+   over `authors`, not `format_authors(paper)`). The RDF variant
+   (`Rdf::SeriesShow`'s `Renderer` struct, which isn't a real Hanami::View
+   so it can't use an exposure) got its own copy of the same method
+   defined directly on that Struct instead of `include`-ing the shared
+   module.
+2. `format_handle(paper)` - turned out to be genuinely dead code (not
+   called from any template, confirmed by grep), so it was simply deleted
+   rather than moved anywhere.
+3. `series_link(series)` (built an `<a class="button">` tag with `raw`) -
+   inlined directly into papers/show.html.erb as a real `<% if paper.series %><a ...><% end %>` block.
+4. `link_if_present(url)` (built an `<a>` tag with `raw`) - inlined into
+   series/show.html.erb as `<% unless series.provider_homepage.to_s.empty? %><a ...><% end %>`.
+5. `auth_menu_item` (built a JS-object-literal string with `raw`, to keep
+   Ruby branching out of the template) - inlined directly into
+   pul_assets/_menu.html.erb as a real `<% if current_user %>...<% else %>...<% end %>`
+   block; since the branch text itself is now literal template text (not
+   passed through `<%=`), it's never HTML-escaped, so no `raw`/`.html_safe`
+   workaround is needed.
+6. `method_override_field(record)` (built a hidden `_method=patch` input
+   with `raw`) - inlined into all three `_form.html.erb` partials
+   (archives/series/papers) as `<% if record&.id %><input type="hidden" name="_method" value="patch"><% end %>`.
+7. `series_option_tags(series_options, selected_id)` (built `<option>`
+   tags with `raw`) - inlined into papers/_form.html.erb as a real
+   `<% series_options.each do |sectionurlid, id| %><option ...><% end %>`
+   loop.
+8. `form_action_path(record, collection_path)` and
+   `form_submit_label(record, noun)` (plain strings, no HTML) - moved to
+   each of the 6 affected views (Archives/Series/Papers' New and Edit) as
+   `expose :form_action`/`expose :submit_label`, each resource repeating
+   the same two-line computation rather than reintroducing a shared
+   module - a deliberate choice, since the whole point of this change was
+   removing the one shared grab-bag.
+9. `checked_attribute(value)` (returned "checked"/nil, no HTML) - inlined
+   directly as `<%= "checked" if paper&.suppress %>` in papers/_form.html.erb,
+   too trivial to warrant its own exposure.
+10. `author_field_rows(paper)` (plain data, no HTML) - moved to
+    `Views::Papers::New`/`Edit` as `expose :author_rows`.
+11. `omniauth_authenticity_token` (returns a token string, no HTML) -
+    moved directly onto `RepecwpHanami::Views::Context` as an ordinary
+    method (it's already where `session`/`current_user`/`flash` live), so
+    the layout's `<%= omniauth_authenticity_token %>` call is unaffected.
+
+One real gap found and fixed along the way: the three `_form.html.erb`
+partials are rendered via `render "archives/form", archive: archive`-style
+calls from each resource's `new.html.erb`/`edit.html.erb` - a Hanami
+partial render only receives the locals explicitly passed to it, not
+every exposure the parent view computed. Moving `form_action`/
+`submit_label`/`author_rows` out of the removed Helpers module and into
+view exposures meant they also had to be explicitly threaded through
+those 6 `render` calls, or the partial would raise `NameError: undefined
+local variable or method 'form_action'` - caught by the first `bundle
+exec rspec` run after this change (7 failures, all in create/edit system
+specs), fixed by adding the missing locals to each `render` call, then
+re-verified.
+
+Recompiled JS assets (comments-only change propagated from the earlier
+request, no functional difference).
+
+Verified: `grep -rn "raw(" app/` returns nothing (confirming no Ruby code
+anywhere builds an HTML string by hand anymore) and `bundle exec rspec`
+-> 127 examples, 0 failures, 0 pending.
+
+USER:
+Please update repecwp_hanami/claude_conversion.txt with this prompt
+
+ASSISTANT:
+Appended this request itself to the changelog (no code changes
+accompany it - purely a documentation update to keep the running log
+current).

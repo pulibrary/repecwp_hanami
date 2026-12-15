@@ -1,21 +1,20 @@
 <%# Uses the same new-vs-edit/method-override pattern as
-    archives/_form.html.erb (the decision itself lives in
-    RepecwpHanami::Views::Helpers, shared across all three resources'
-    partials). There's no error_explanation block since there's no
-    validation/operation layer yet to produce errors. `series_options` (an
-    Array of [sectionurlid, id] pairs) is used instead of querying a repo
-    directly from the template - and the per-row "is this the selected
-    one" comparison, like the 1..5 author-field loop below, lives in
-    Helpers too, not here. %>
-<form action="<%= form_action_path(paper, "/papers") %>" method="post" class="form-horizontal">
-  <%= method_override_field(paper) %>
+    archives/_form.html.erb (`form_action`/`submit_label`/`author_rows` are
+    exposed by the view - RepecwpHanami::Views::Papers::New/Edit). There's
+    no error_explanation block since there's no validation/operation layer
+    yet to produce errors. `series_options` (an Array of [sectionurlid, id]
+    pairs) is used instead of querying a repo directly from the template. %>
+<form action="<%= form_action %>" method="post" class="form-horizontal">
+  <% if paper&.id %>
+    <input type="hidden" name="_method" value="patch">
+  <% end %>
   <div class="form-group">
     <label for="paper_title" class="form-label">Title</label>
     <input type="text" name="paper[title]" id="paper_title" placeholder="Title" value="<%= paper&.title %>">
   </div>
   <div class="form-group">
     <span class="form-label">Author(s)</span>
-    <% author_field_rows(paper).each do |f| %>
+    <% author_rows.each do |f| %>
       <div class="form-inline">
         <label for="paper_author<%= f[:n] %>first" class="visually-hidden">Author<%= f[:n] %>first</label>
         <input type="text" name="paper[author<%= f[:n] %>first]" id="paper_author<%= f[:n] %>first" placeholder="First Name" value="<%= f[:first] %>">
@@ -65,15 +64,17 @@
   </div>
   <div class="form-group">
     <label for="paper_suppress" class="form-label">Suppress</label><br>
-    <input type="checkbox" name="paper[suppress]" id="paper_suppress" value="true" <%= checked_attribute(paper&.suppress) %>>
+    <input type="checkbox" name="paper[suppress]" id="paper_suppress" value="true" <%= "checked" if paper&.suppress %>>
   </div>
   <div class="form-group">
     <label for="paper_series_id" class="form-label">Series</label><br>
     <select name="paper[series_id]" id="paper_series_id">
-      <%= series_option_tags(series_options, paper&.series_id) %>
+      <% series_options.each do |sectionurlid, id| %>
+        <option value="<%= id %>" <%= "selected" if id == paper&.series_id %>><%= sectionurlid %></option>
+      <% end %>
     </select>
   </div>
   <div class="form-actions">
-    <input type="submit" value="<%= form_submit_label(paper, "Paper") %>">
+    <input type="submit" value="<%= submit_label %>">
   </div>
 </form>

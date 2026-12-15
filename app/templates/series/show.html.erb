@@ -10,7 +10,11 @@
   <dd><%= series.provider_institution %></dd>
 
   <dt>Provider Homepage</dt>
-  <dd><%= link_if_present(series.provider_homepage) %></dd>
+  <dd>
+    <% unless series.provider_homepage.to_s.empty? %>
+      <a href="<%= series.provider_homepage %>"><%= series.provider_homepage %></a>
+    <% end %>
+  </dd>
 
   <dt>Section ID</dt>
   <dd><%= series.handle %></dd>
