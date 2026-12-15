@@ -1566,3 +1566,245 @@ Work done:
    unchanged from before this change (same count, same passing set),
    confirming the new schema-based params produce byte-identical behavior
    to the manual whitelist/coercion they replaced.
+
+================================================================================
+
+USER: Can you please move the jbuilder templates into json template
+directory and use them to generate the json instead of a to_json in the
+action for series, papers, and archives index and show
+
+ASSISTANT:
+
+Replaced the hand-built `struct.to_h.slice(...).to_json` approach in all 6
+JSON actions with the real Rails jbuilder templates, rendered through a
+bare `Jbuilder` instance - matching this app's rails-to-hanami skill
+reference (§6: "don't rewrite .json.jbuilder templates").
+
+Work done:
+
+1. Added `jbuilder` to the Gemfile. It declares `activesupport`/`actionview`
+   as gem dependencies (both already present in this machine's shared gem
+   cache, from the sibling rails_bookshelf app, so `bundle install --local`
+   resolved with no network access needed), but at runtime this app only
+   ever `require "jbuilder"` (the bare `lib/jbuilder.rb`), which pulls in
+   `active_support` but not `actionview`/`action_dispatch` - those are only
+   needed by jbuilder's own `JbuilderTemplate`/Tilt-registered engine,
+   which exists to support `json.partial!`, a feature none of these six
+   templates use. Confirmed this split by reading jbuilder's own source
+   before deciding not to pull in the heavier `Tilt.register`-based
+   integration the skill reference shows.
+
+2. Added `app/actions/json/renders_jbuilder.rb` - a small shared
+   `RendersJbuilder` module with one method, `render_jbuilder(template,
+   locals)`: reads a template file from the new `app/templates/json/`
+   directory, constructs a `Jbuilder.new` block, and `eval`s the template's
+   source against that block's own binding after setting each of `locals`
+   on it via `binding.local_variable_set` - the same thing Tilt/ActionView
+   would do (bind a `json` local, expose the view's other locals, eval the
+   template), just without needing the actionview-dependent `JbuilderTemplate`
+   class to do it.
+
+3. Moved all 6 Rails jbuilder templates into `app/templates/json/`
+   (`archives_index`, `archives_show`, `series_index`, `series_show`,
+   `papers_index`, `papers_show`, each `.json.jbuilder`), mostly unchanged
+   apart from dropping Rails' `@ivar` naming (now plain locals, same
+   convention already used for the `.rdf.erb` templates) and replacing
+   `*_url(record, format: :json)` route-helper calls with plain relative-
+   path strings (no named-route-helper layer here, same as every other
+   link in this port). Two deliberate, pre-existing decisions carried
+   forward unchanged: series' templates still use the real `name`/`handle`/
+   `sectionurlid` columns rather than Rails' broken `title`/`sectionid`/
+   `sectionpath` (which would raise `NoMethodError` the moment Rails itself
+   ever rendered them - confirmed again by checking `db/schema.rb` and
+   `app/models/series.rb` in the Rails source: no such columns or methods
+   exist), and archives' index template still shadows the real `url`
+   column with a self-link, exactly as Rails' own scaffold-generated
+   template does.
+
+   One genuine bug surfacing from this change: papers/index.json.jbuilder
+   in Rails has a `json.url paper_url(paper, format: :json)` self-link line
+   that the earlier (pre-jbuilder) hand-written port of this endpoint had
+   silently dropped - restored it here, and tightened
+   spec/requests/json_formats_spec.rb's "GET /papers.json" example to
+   assert on it so it can't silently regress again.
+
+4. `archives_show`/`series_show`/`papers_show` templates call
+   `record.created_at&.iso8601`/`updated_at&.iso8601` explicitly rather
+   than leaving `created_at`/`updated_at` to `extract!`'s default
+   serialization - confirmed interactively that bare `Jbuilder#target!`
+   (`@attributes.to_json`) serializes a raw `Time` via `Time#to_s`
+   (`"2026-12-14 19:16:08 +0000"`) rather than ISO 8601, since this app
+   deliberately doesn't load ActiveSupport's `Time#as_json`/`#to_json` core
+   extensions (see point 1) - matches what the hand-written actions these
+   templates replaced already did, and what Rails itself actually serves
+   (Rails' own full ActiveSupport::JSON encoding produces ISO 8601 for
+   `render json:` automatically).
+
+5. Verified: `bundle exec rspec` -> 127 examples, 0 failures, 0 pending -
+   same count as before this change, plus the tightened papers.json
+   self-link assertion now passing on the restored field.
+
+================================================================================
+
+USER: Please go through the codebase and use inclusive language. For
+example whitelist should be allowedlist. See
+https://github.com/pulibrary/pul-it-handbook/blob/main/norms/inclusive_language.md
+
+ASSISTANT:
+
+Fetched the referenced PUL IT handbook page to get the exact mapping
+rather than guess - it lists "Whitelist -> Allowlist" (not "allowedlist",
+the example term in the request), along with several other pairs
+(blacklist -> denylist, master/slave -> primary/replica, master branch ->
+main, and others) that don't appear anywhere in this codebase.
+
+Searched app/, spec/, lib/, and config/ in repecwp_hanami for every term on
+the handbook's list. The only one actually present was "whitelist" (9
+occurrences, all in code comments and one RSpec `describe` string - never
+in an identifier, so no renames were needed, just prose). Left
+repecwp (the Rails source) untouched, since it's this migration's
+read-only source of truth, not something this project edits - and left
+`config/puma.rb`'s "master process forks workers" comment alone too, since
+it's Puma's own generated boilerplate text (OS-level process terminology,
+not the master/slave pairing the handbook's rule actually targets) rather
+than anything authored in this port.
+
+Work done - replaced "whitelist" with "allowlist" in:
+
+1. app/actions/archives/create.rb, update.rb
+2. app/actions/series/create.rb, update.rb
+3. app/actions/papers/create.rb, update.rb
+   (all six: "doubles as the whitelist"/"Same whitelist/validation as
+   Create" -> "allowlist" equivalents)
+4. spec/requests/mass_assignment_spec.rb - the file's header comment and
+   its `RSpec.describe "mass-assignment whitelist", ...` string, now
+   "mass-assignment allowlist" (changes the example's displayed
+   description only, not its behavior).
+
+Left this file's (claude_conversion.txt) own prior log entries unedited -
+they're a dated record of what was actually said and done in earlier
+requests, not live documentation, so rewriting past entries after the fact
+would misrepresent the history they exist to preserve. This entry is the
+record of today's cleanup instead.
+
+Verified: `bundle exec rspec` -> 127 examples, 0 failures, 0 pending -
+unchanged, since every change here was comment/description text only, no
+behavior touched.
+
+================================================================================
+
+USER: We are getting Hanami::Action::InvalidCSRFTokenError when trying to
+update or create anything. Please fix this.
+
+[follow-up mid-task]: can you just use the hanami csrf_meta_tags helper in
+the header of the application
+
+ASSISTANT:
+
+Root cause: `Hanami::Action::CSRFProtection` turns on automatically once
+sessions are enabled (`config.actions.sessions`, in config/app.rb - already
+needed for the OmniAuth-backed login), and it's `true` by default whenever
+sessions are on - so every one of this app's actions already required a
+`_csrf_token` param on any non-idempotent request (POST/PATCH/DELETE,
+including a method-overridden one). None of archives/series/papers'
+`_form.html.erb` partials, or the two Destroy forms, had ever emitted one -
+a real, pre-existing gap, not a regression from any earlier request this
+session. It went uncaught by the whole test suite because
+`CSRFProtection`'s own `self.included` hook deliberately skips installing
+its before-hooks at all when `Hanami.env?(:test)` - true for every
+`bundle exec rspec` run - so this bug was invisible to every spec in
+spec/system and spec/requests regardless of what they exercised.
+
+First pass (since reverted): added a hand-written `csrf_field` helper
+(`<input type="hidden" name="_csrf_token" value="<%= csrf_token %>">`,
+Context#csrf_token already existed but nothing read it) and called it
+individually from each of the five forms. Verified this actually fixed the
+bug via a real, non-test-env round trip: booted the app with
+`HANAMI_ENV=development` (the only way to get `CSRFProtection`'s
+before-hooks genuinely installed), drove a real OmniAuth `test_mode` login
+and then a real archive-create/paper-destroy through `Rack::Test`, all
+wrapped in a `Sequel` transaction forced to roll back
+(`connection.transaction(rollback: :always)`) so nothing touched the real
+dev database - confirmed POSTing with the field present now succeeds
+(302), and without it still correctly fails (500), proving the fix targets
+the actual gap rather than accidentally disabling the check.
+
+Mid-task, asked to use Hanami's own `csrf_meta_tags` helper in the layout
+instead. This is the more idiomatic fix (mirrors Rails' own
+`csrf_meta_tags` + rails-ujs pattern this app already half-adopted for
+OmniAuth's *different* token - see
+RepecwpHanami::Views::Helpers#omniauth_authenticity_token), but it alone
+doesn't fix anything: `csrf_meta_tags` is explicitly "for use via
+unobtrusive JavaScript (UJS) libraries" - nothing reads the meta tag and
+attaches it to a plain `<form>` automatically, the way Rails' own
+`form_for` does by embedding the field directly. Reverted the five
+`csrf_field` calls and the helper itself, and instead:
+
+1. `app/templates/layouts/app.html.erb` - added `<%= csrf_meta_tags&.html_safe %>`
+   to `<head>`. Renamed the existing OmniAuth-specific meta tag from
+   `name="csrf-token"` to `name="omniauth-csrf-token"` to avoid colliding
+   with the identically-named tag `csrf_meta_tags` itself renders (two
+   different, differently-formatted tokens for two different checks - see
+   that method's comment).
+
+   Hit and fixed two real gotchas here, both confirmed by directly dumping
+   the rendered `<head>`, not assumed:
+   - `csrf_meta_tags` concatenates its two `<meta>` tags with plain `+`,
+     which `Hanami::View::HTML::SafeString` (a bare `String` subclass)
+     doesn't override - so the concatenation silently returns an
+     *unmarked* `String`, and `<%=` auto-escapes it into literal
+     `&lt;meta ...&gt;` text instead of real tags. Fixed with a trailing
+     `.html_safe`.
+   - `csrf_meta_tags` returns bare `nil` (not a blank string) when no
+     token is available - which is exactly the `:test` env, where (per the
+     root-cause paragraph above) the session key it reads is never
+     populated at all. `.html_safe` on `nil` raises `NoMethodError`,
+     breaking every spec that renders the layout. Fixed with `&.` instead
+     of `.`.
+
+2. `app/assets/js/app.js` - added a document-level `submit` listener (this
+   app's stand-in for rails-ujs, same justification as the existing
+   `data-method` click listener above it): reads the `csrf-param`/
+   `csrf-token` meta tags and injects a hidden field with that name/value
+   into any submitted form that doesn't already have one. Also updated the
+   `data-method` listener's own meta-tag selector to the renamed
+   `omniauth-csrf-token`.
+
+3. `app/templates/papers/index.html.erb` - the Destroy link's hidden form
+   was submitted via the older `element.submit()`, which never dispatches
+   a `submit` event at all (confirmed interactively) - so the new listener
+   would silently never fire for it. Changed to `element.requestSubmit()`,
+   which does dispatch the event, same as a real user-initiated submit.
+   The other Destroy form (papers/edit.html.erb) already used a real
+   submit button, so it needed no change.
+
+4. Recompiled JS (`bundle exec hanami assets compile`).
+
+Re-verified the final (meta-tags + JS) approach the same rigorous way as
+the first pass - a real, non-test-env round trip - but this time through
+an actual headless-Firefox browser (Capybara + Selenium, the same driver
+spec/support/system.rb registers for `js: true` specs), not just
+`Rack::Test`, since the fix now depends on real JavaScript execution that
+`Rack::Test` can't exercise at all. Pointed at a disposable temp SQLite
+database (`DATABASE_URL` override) rather than the shared dev one, since a
+real browser's requests run through Capybara's own embedded Puma server on
+a separate thread, where the earlier transaction-rollback trick can't
+reliably reach every connection. Confirmed, through a real login + real
+clicks: creating an archive, a series, and a paper; destroying a paper via
+its JS-driven Destroy link. All succeeded with no CSRF error, and the
+`<head>`'s meta tags carried real, non-empty content throughout - genuine
+end-to-end proof, not an assumption about the JS's correctness. Deleted
+the temp database and reverted the incidental `config/db/structure.sql`
+re-dump (same `hanami db migrate` side effect noted in an earlier
+request's seed-migration work) afterward.
+
+This bug (and its fix) is invisible to the committed test suite by
+construction, since Hanami's own CSRFProtection excludes `:test` entirely
+- `bundle exec rspec` passing 127/0 both before and after this change
+doesn't, and can't, speak to whether CSRF protection itself still works;
+only the manual non-test-env verification above does.
+
+Verified: `bundle exec rspec` -> 127 examples, 0 failures, 0 pending
+(unchanged - see note above on why that number alone doesn't confirm this
+fix). Separately confirmed via real browser automation against a
+disposable database, as described.

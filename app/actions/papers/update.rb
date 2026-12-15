@@ -6,9 +6,9 @@ module RepecwpHanami
       # Ported from papers#update (`@paper.update(paper_params)`, then
       # `redirect_to @paper, notice: '...'` on success). See Create's
       # comment re: the `suppress`/`series_id` coercions and the param
-      # whitelist.
+      # allowlist.
       class Update < RepecwpHanami::Action
-        # Same whitelist/validation as Create - see its comment.
+        # Same allowlist/validation as Create - see its comment.
         params do
           required(:id).value(:integer)
           required(:paper).hash do

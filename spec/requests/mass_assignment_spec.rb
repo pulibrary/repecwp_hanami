@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Covers the attribute whitelist on archives/series/papers' create/update
+# Covers the attribute allowlist on archives/series/papers' create/update
 # actions - ported from Rails' `archive_params`/`series_params`/
 # `paper_params` (`params.require(...).permit(...)`), which the initial port
 # dropped: every create/update action used to pass `request.params[...]`
@@ -9,7 +9,7 @@
 # request, and `series_params` specifically excludes `pri_handle`/
 # `base_url` (see Series::Create's comment on why) - neither had any test
 # coverage before this file.
-RSpec.describe "mass-assignment whitelist", type: :request, db: true do
+RSpec.describe "mass-assignment allowlist", type: :request, db: true do
   before do
     user = RepecwpHanami::Repos::UserRepo.new.create(provider: "entra_id", uid: "admin", role: "admin")
     get "/__test__/sign_in?provider=#{user.provider}&uid=#{user.uid}"

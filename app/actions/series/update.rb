@@ -6,7 +6,7 @@ module RepecwpHanami
       # Ported from series#update (`@series.update(series_params)`, then
       # `redirect_to @series, notice: '...'` on success).
       class Update < RepecwpHanami::Action
-        # Same whitelist/validation as Create - see its comment on why
+        # Same allowlist/validation as Create - see its comment on why
         # `pri_handle`/`base_url` are deliberately excluded.
         params do
           required(:id).value(:integer)

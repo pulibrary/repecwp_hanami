@@ -72,14 +72,16 @@ RSpec.describe "JSON formats", type: :request, db: true do
   end
 
   describe "GET /papers.json" do
-    it "lists every paper" do
-      RepecwpHanami::Repos::PaperRepo.new.create(title: "A Working Paper", papernumber: "1")
+    it "lists every paper, with a self-link" do
+      paper = RepecwpHanami::Repos::PaperRepo.new.create(title: "A Working Paper", papernumber: "1")
 
       get "/papers.json"
 
       expect(last_response.status).to eq(200)
       body = JSON.parse(last_response.body)
-      expect(body).to contain_exactly(hash_including("title" => "A Working Paper", "papernumber" => "1"))
+      expect(body).to contain_exactly(
+        hash_including("title" => "A Working Paper", "papernumber" => "1", "url" => "/papers/#{paper.id}.json")
+      )
     end
   end
 

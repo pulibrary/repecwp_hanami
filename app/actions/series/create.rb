@@ -16,7 +16,7 @@ module RepecwpHanami
         # be settable straight from a form submission. Hanami's params
         # validation DSL (see
         # https://hanamirb.org/learn/hanami/v3.0/actions/parameters) doubles
-        # as the whitelist: only keys declared below ever appear in
+        # as the allowlist: only keys declared below ever appear in
         # `request.params[:series]`, so a plain repo `create` can't be
         # handed `pri_handle`/`base_url`/`id`/`created_at`/`updated_at`.
         params do

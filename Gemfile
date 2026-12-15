@@ -21,6 +21,7 @@ gem "sqlite3"
 
 gem "csv"
 gem "faraday"
+gem "jbuilder"
 
 gem "omniauth", "~> 2.3"
 gem "omniauth-entra-id", "~> 3.1"

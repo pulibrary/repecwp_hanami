@@ -21,7 +21,7 @@ module RepecwpHanami
         # particular field (contrast with Series::Create's `pri_handle`/
         # `base_url` exclusion). Hanami's params validation DSL (see
         # https://hanamirb.org/learn/hanami/v3.0/actions/parameters) doubles
-        # as that whitelist, and also replaces the hand-written
+        # as that allowlist, and also replaces the hand-written
         # `suppress`/`series_id` coercions this action used to need: `:bool`/
         # `:integer` are coerced from the form's raw strings automatically.
         params do

@@ -6,7 +6,7 @@ module RepecwpHanami
       # Ported from archives#update (`@archive.update(archive_params)`, then
       # `redirect_to @archive, notice: '...'` on success).
       class Update < RepecwpHanami::Action
-        # Same whitelist/validation as Create - see its comment.
+        # Same allowlist/validation as Create - see its comment.
         params do
           required(:id).value(:integer)
           required(:archive).hash do

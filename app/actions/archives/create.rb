@@ -12,7 +12,7 @@ module RepecwpHanami
         # `params.require(:archive).permit(...)` - Hanami's params
         # validation DSL (see
         # https://hanamirb.org/learn/hanami/v3.0/actions/parameters) doubles
-        # as the whitelist here: only keys declared below ever appear in
+        # as the allowlist here: only keys declared below ever appear in
         # `request.params[:archive]`, so a client can't set
         # `id`/`created_at`/`updated_at` directly, or anything else that
         # happens to be a real column.

@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
-require "json"
-
 module RepecwpHanami
   module Actions
     module JSON
-      # Ported from `series#show` responding to `format.json {}`
-      # (app/views/series/show.json.jbuilder in Rails) - GET
-      # /series/:id.json. See JSON::SeriesIndex's comment on why this uses
-      # `name`/`handle`/`sectionurlid` rather than the Rails template's
-      # broken `title`/`sectionid`/`sectionpath`.
+      # Ported from `series#show` responding to `format.json {}` - GET
+      # /series/:id.json. Renders the real jbuilder template - see
+      # app/templates/json/series_show.json.jbuilder, and its own comment
+      # on why it uses `name`/`handle`/`sectionurlid` rather than the Rails
+      # template's broken `title`/`sectionid`/`sectionpath`.
       class SeriesShow < RepecwpHanami::Action
+        include RendersJbuilder
+
         params do
           required(:id).value(:integer)
         end
@@ -18,12 +18,8 @@ module RepecwpHanami
         def handle(request, response)
           series = RepecwpHanami::Repos::SeriesRepo.new.get(request.params[:id])
 
-          body = series.to_h.slice(:id, :name, :handle, :sectionurlid)
-          body[:created_at] = series.created_at&.iso8601
-          body[:updated_at] = series.updated_at&.iso8601
-
           response.format = :json
-          response.body = body.to_json
+          response.body = render_jbuilder("series_show.json.jbuilder", series: series)
         end
       end
     end
