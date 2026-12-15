@@ -3,27 +3,22 @@
 module RepecwpHanami
   module Actions
     module Papers
-      # Ported from papers#create (`Paper.new(paper_params)`, then
-      # `redirect_to @paper, notice: '...'` on success). There's no
-      # validation layer yet (the Rails `Paper` model had none either).
+      # There's no validation layer yet.
       #
       # Two fields need hand-coercion the form can't express in plain
-      # strings (no Rails-style automatic param type casting here - see the
-      # rails-to-hanami skill's testing note): `suppress` is an HTML
-      # checkbox (present with value `"true"` when checked, absent entirely
-      # when unchecked - there's no hidden fallback field), and `series_id`
-      # is a `<select>`'s string value.
+      # strings (see the rails-to-hanami skill's testing note): `suppress`
+      # is an HTML checkbox (present with value `"true"` when checked,
+      # absent entirely when unchecked - there's no hidden fallback field),
+      # and `series_id` is a `<select>`'s string value.
       class Create < RepecwpHanami::Action
-        # Ported from `PapersController#paper_params`'s
-        # `params.require(:paper).permit(...)` - every writable Paper column
-        # except `id`/`created_at`/`updated_at` is already on Rails' own
-        # list, so this mainly blocks those three rather than excluding any
-        # particular field (contrast with Series::Create's `pri_handle`/
-        # `base_url` exclusion). Hanami's params validation DSL (see
-        # https://hanamirb.org/learn/hanami/v3.0/actions/parameters) doubles
-        # as that allowlist, and also replaces the hand-written
-        # `suppress`/`series_id` coercions this action used to need: `:bool`/
-        # `:integer` are coerced from the form's raw strings automatically.
+        # Every writable Paper column except `id`/`created_at`/`updated_at`
+        # is permitted, so this mainly blocks those three rather than
+        # excluding any particular field (contrast with Series::Create's
+        # `pri_handle`/`base_url` exclusion). Hanami's params validation DSL
+        # (see https://hanamirb.org/learn/hanami/v3.0/actions/parameters)
+        # doubles as that allowlist: `:bool`/`:integer` are coerced from the
+        # form's raw strings automatically, so no hand-written
+        # `suppress`/`series_id` coercion is needed here.
         params do
           required(:paper).hash do
             optional(:title).value(:string)
@@ -68,8 +63,7 @@ module RepecwpHanami
           # `suppress` is an HTML checkbox - absent entirely from the
           # request when unchecked, rather than coerced to `false` by the
           # schema above (an absent `optional` key just doesn't appear in
-          # the hash at all). Force it to a real boolean either way, same
-          # as the hand-written coercion this replaced.
+          # the hash at all). Force it to a real boolean either way.
           attributes[:suppress] = attributes[:suppress] == true
 
           paper = RepecwpHanami::Repos::PaperRepo.new.create(attributes)

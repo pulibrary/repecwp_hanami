@@ -1,11 +1,5 @@
 # frozen_string_literal: true
 
-# Copied from the Rails app's spec/features/tablesorter_spec.rb, converted to
-# Hanami/RSpec syntax (dropped `require 'rails_helper'`, which Hanami has no
-# equivalent of - spec_helper.rb is auto-required via .rspec instead). The
-# bare `Series`/`Archive`/`Paper` model calls became
-# `RepecwpHanami::Repos::*Repo#create`.
-#
 # End-to-end coverage for the jquery-tablesorter behavior wired up in
 # app/assets/js/app.js (`jQuery("table").tablesorter(...)`, widgets:
 # stickyHeaders, filter, zebra - now the `tablesorter` npm package, bundled

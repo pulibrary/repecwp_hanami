@@ -1,4 +1,3 @@
-# Ported from Rails migration CreateArchives (db/migrate/20160127172245_create_archives.rb).
 ROM::SQL.migration do
   change do
     create_table :archives do

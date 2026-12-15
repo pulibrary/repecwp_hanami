@@ -1,14 +1,7 @@
 # frozen_string_literal: true
 
-# Copied from the Rails app's spec/requests/archives_spec.rb, converted to
-# Hanami/RSpec syntax: dropped `require 'rails_helper'`; the Rails route
-# helper `archives_path` became the literal path (matching the convention
-# already used in spec/requests/root_spec.rb, since Hanami has no generated
-# route helpers of that name here); `response`/`have_http_status`
-# (rspec-rails-only) became `last_response`/a plain status check.
-#
-# This was always just the Rails scaffold-generated placeholder spec, never
-# "real" coverage - see spec/system/archives_spec.rb for the actual archives
+# This was always just a scaffold-generated placeholder spec, never "real"
+# coverage - see spec/system/archives_spec.rb for the actual archives
 # behavior.
 RSpec.describe "Archives", type: :request do
   describe "GET /archives" do

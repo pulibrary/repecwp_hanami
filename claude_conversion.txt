@@ -1936,3 +1936,60 @@ Verified: `bundle exec rspec` -> 127 examples, 0 failures, 0 pending
 (unchanged) - including `authentication_spec.rb`'s real login, rejected-
 login, OmniAuth-failure-redirect, and real-logout specs, all exercising
 the new Warden-backed flow end-to-end.
+
+USER:
+Please remove the proted from Rails comments.
+
+ASSISTANT:
+Removed every "Ported from the Rails app's X" / "Ported from `Y`" /
+"Copied from the Rails app's Z" style comment across the entire codebase
+(~130 files: every Ruby class, ERB/jbuilder template, CSS file, JS file,
+migration, rake task, and spec file that had one), now that the port is
+mature enough that this archaeology is no longer useful day to day.
+
+Policy applied file by file: a comment that was *purely* about Rails
+provenance/history, with no independent present-day value, was deleted
+outright. A comment that *mixed* Rails-porting framing with a real,
+still-relevant technical point (a non-obvious behavioral fact, an
+intentional bug-fix/divergence from the original that a future editor
+could otherwise accidentally "fix back", a testing constraint, a
+cross-file pointer) had only the Rails-history framing stripped, keeping
+the substance as a standalone sentence. YARD `@param`/`@return`/`@raise`
+tags were left untouched throughout.
+
+Handled directly: the core auth/CSRF files from recent work
+(app/action.rb, app/views/context.rb, app/views/helpers.rb,
+config/app.rb, config/routes.rb, the layout, the menu partial, papers
+index, csrf.js, app.js, the OmniAuth callback/logout/test-sign-in
+actions), all 9 DB migrations plus config/db/seeds.rb, all 5 CSS files,
+lib/tasks/repec.rake, spec/factories/users.rb,
+spec/support/authentication.rb, spec/support/route_helpers.rb,
+spec/support/system.rb, app/actions/json/renders_jbuilder.rb, and
+config/assets.js.
+
+Delegated to parallel agents (same policy, worked before/after examples
+given to each) for the remaining bulk: the models layer (repos/
+relations/structs/health check), archives/series/papers' actions+views+
+templates (three separate batches), the json/rdf actions and jbuilder
+templates, and finally the spec/requests + spec/system test files. Each
+agent verified its own edits with `ruby -c` and a trailing
+`grep -n "Ported from\|Rails"` to confirm it left nothing behind.
+
+Real content that was deliberately preserved (not just "no changes
+needed" - these were genuine saves from accidental deletion): the
+series_index.json.jbuilder/papers_index.json.jbuilder field-list
+bug-history notes (why `name`/`handle`/`sectionurlid` are correct and
+`title`/`sectionid`/`sectionpath` are not, and why the papers self-link
+line exists), the seeds.rb idempotency-guard and inlined-URL-backfill
+rationale, the accessibility spec's per-example-db-cleaning fixture note,
+and several params-DSL-as-allowlist explanations in the create/update
+actions.
+
+Recompiled JS assets (`bundle exec hanami assets compile`) since app.js/
+csrf.js comments changed (cosmetic only - esbuild strips comments either
+way).
+
+Verified: a repo-wide `grep -rn "Ported from" app/ config/ lib/ spec/`
+and `grep -rln "Rails"` over the same paths both return nothing.
+`bundle exec rspec` -> 127 examples, 0 failures, 0 pending (unchanged -
+this was a pure comment-only change, no behavior touched anywhere).

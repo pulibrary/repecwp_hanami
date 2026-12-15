@@ -1,16 +1,9 @@
 # frozen_string_literal: true
 
-# Copied from the Rails app's spec/features/accessibility_spec.rb, converted
-# to Hanami/RSpec syntax (dropped `require 'rails_helper'`, which Hanami has
-# no equivalent of - spec_helper.rb is auto-required via .rspec instead).
-#
-# The Rails original hardcoded `/series/2`, relying on `db/seeds.rb` (or
-# leftover data from an earlier spec) having put a series at that id - there
-# was no CI workflow running this suite to have ever caught that. With
-# per-example db cleaning (see spec/support/db/cleaning.rb), the Hanami test
+# With per-example db cleaning (see spec/support/db/cleaning.rb), the test
 # DB is empty at the start of every example, so this needs its own series -
 # added as `let!(:series)` below and visited via `series_path(series)`
-# instead of the hardcoded id.
+# rather than a hardcoded id.
 require "axe-rspec"
 
 RSpec.describe "accessibility", type: :feature, js: true do

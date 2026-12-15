@@ -1,14 +1,12 @@
 # frozen_string_literal: true
 
 # Covers the attribute allowlist on archives/series/papers' create/update
-# actions - ported from Rails' `archive_params`/`series_params`/
-# `paper_params` (`params.require(...).permit(...)`), which the initial port
-# dropped: every create/update action used to pass `request.params[...]`
-# straight to its repo, so any real DB column not already protected by the
-# repo itself (`id`, `created_at`, `updated_at`) was settable from the
-# request, and `series_params` specifically excludes `pri_handle`/
-# `base_url` (see Series::Create's comment on why) - neither had any test
-# coverage before this file.
+# actions. Without it, every create/update action would pass
+# `request.params[...]` straight to its repo, so any real DB column not
+# already protected by the repo itself (`id`, `created_at`, `updated_at`)
+# would be settable from the request, and series' allowlist specifically
+# excludes `pri_handle`/`base_url` (see Series::Create's comment on why) -
+# neither had any test coverage before this file.
 RSpec.describe "mass-assignment allowlist", type: :request, db: true do
   before do
     user = RepecwpHanami::Repos::UserRepo.new.create(provider: "entra_id", uid: "admin", role: "admin")

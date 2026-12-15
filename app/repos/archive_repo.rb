@@ -3,11 +3,7 @@
 module RepecwpHanami
   module Repos
     # Persistence and querying for {RepecwpHanami::Structs::Archive}.
-    #
-    # Ported from the Rails `Archive` model, which declared no behavior of its own.
     class ArchiveRepo < RepecwpHanami::DB::Repo
-      # Ported from `Archive.all` (archives#index).
-      #
       # @return [Array<RepecwpHanami::Structs::Archive>]
       def all = archives.to_a
 

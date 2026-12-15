@@ -1,13 +1,9 @@
-/* Ported from the Rails app's app/assets/stylesheets/application.scss.
-   Sprockets' manifest directives (`*= require_self`, `*= require_tree .`)
-   have no Hanami/esbuild equivalent - esbuild's CSS bundler handles plain
-   `@import`s instead, which (per the CSS spec) must come before any other
-   rule, so they're listed first here even though Sprockets' manifest put
-   its own rules (now below) ahead of the required tree. That reordering
-   doesn't change anything visually: none of these files' rules conflict.
+/* esbuild's CSS bundler handles plain `@import`s, which (per the CSS spec)
+   must come before any other rule, so they're listed first here even
+   though the rest of this file's rules come after. That ordering doesn't
+   change anything visually: none of these files' rules conflict.
 
-   `*= require jquery-tablesorter/theme.black-ice` became the `tablesorter`
-   npm package's equivalent theme file (theme.blackice.min.css) - it's not
+   The imported `tablesorter` theme file (theme.blackice.min.css) isn't
    just cosmetic: tablesorter's filter widget marks a filtered-out row with
    a `filtered` class but doesn't hide it itself, it relies on this theme's
    `.filtered { display: none }` rule to actually do so (see

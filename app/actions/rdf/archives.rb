@@ -5,12 +5,11 @@ require "erb"
 module RepecwpHanami
   module Actions
     module Rdf
-      # Ported from the Rails app's `get 'priarch', to: 'archives#index', format: true`
-      # alias (GET /archives.rdf, i.e. archives#index responding to
-      # `format.rdf { render rdf: @archives }`). Renders
-      # app/templates/archives/index.rdf.erb directly with plain ERB rather
-      # than through Hanami::View, since the expected response has no HTML
-      # layout around it - see spec/requests/rdf_files_menu_spec.rb.
+      # Handles GET /archives.rdf, reached at both that URL and the legacy
+      # `GET /priarch.rdf` alias. Renders app/templates/archives/index.rdf.erb
+      # directly with plain ERB rather than through Hanami::View, since the
+      # expected response has no HTML layout around it - see
+      # spec/requests/rdf_files_menu_spec.rb.
       class Archives < RepecwpHanami::Action
         TEMPLATE_PATH = Hanami.app.root.join("app", "templates", "archives", "index.rdf.erb").freeze
         private_constant :TEMPLATE_PATH

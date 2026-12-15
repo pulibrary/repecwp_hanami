@@ -3,7 +3,6 @@
 module RepecwpHanami
   module Actions
     module OmniauthCallbacks
-      # Ported from the Rails app's `OmniauthCallbacksController#entra_id`.
       # By the time this action runs, the `OmniAuth::Builder` middleware
       # (config/app.rb) has already completed the OAuth2 exchange with
       # Entra ID and stashed the result in `request.env["omniauth.auth"]`.

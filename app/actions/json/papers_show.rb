@@ -3,10 +3,9 @@
 module RepecwpHanami
   module Actions
     module JSON
-      # Ported from `papers#show` responding to `format.json {}` - GET
-      # /papers/:id.json. Renders the real jbuilder template - see
-      # app/templates/json/papers_show.json.jbuilder, and its own comment
-      # on the field list.
+      # Handles GET /papers/:id.json. Renders the real jbuilder template -
+      # see app/templates/json/papers_show.json.jbuilder, and its own
+      # comment on the field list.
       class PapersShow < RepecwpHanami::Action
         include RendersJbuilder
 

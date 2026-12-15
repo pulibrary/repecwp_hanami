@@ -3,14 +3,9 @@
 module RepecwpHanami
   module Actions
     module Archives
-      # Ported from archives#create (`Archive.new(archive_params)`, then
-      # `redirect_to @archive, notice: '...'` on success). There's no
-      # validation layer yet (the Rails `Archive` model had none either), so
-      # this always succeeds, same as the original.
+      # There's no validation layer yet, so this always succeeds.
       class Create < RepecwpHanami::Action
-        # Ported from `ArchivesController#archive_params`'s
-        # `params.require(:archive).permit(...)` - Hanami's params
-        # validation DSL (see
+        # Hanami's params validation DSL (see
         # https://hanamirb.org/learn/hanami/v3.0/actions/parameters) doubles
         # as the allowlist here: only keys declared below ever appear in
         # `request.params[:archive]`, so a client can't set

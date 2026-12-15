@@ -1,8 +1,6 @@
-/* Ported from the Rails app's app/assets/stylesheets/scaffolds.scss,
-   flattened from Sass nesting to plain CSS - esbuild's CSS bundler doesn't
+/* Flattened from Sass nesting to plain CSS - esbuild's CSS bundler doesn't
    do Sass preprocessing (no sass package is installed here), so `&`-nested
-   selectors became explicit compound selectors. Values are otherwise
-   unchanged. */
+   selectors became explicit compound selectors. */
 body {
   background-color: #fff;
   color: #333;

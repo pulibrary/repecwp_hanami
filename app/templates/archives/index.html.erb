@@ -1,9 +1,6 @@
-<%# Ported from the Rails app's app/views/archives/index.html.erb.
-    `notice` and `@current_user` come from the Context, not yet wired up
-    (no auth/flash layer ported). `@archives` became the `archives`
-    exposure. Rails' `link_to`/`new_archive_path`/`archives_path`/
-    `edit_archive_path` route helpers became plain <a> tags with literal
-    paths, since there are no named routes yet. %>
+<%# `notice` and admin status come from the Context; there's no auth/flash
+    layer yet. There are no named routes yet, so links are plain <a> tags
+    with literal paths. %>
 <div id="notice"><%= flash[:notice] %></div>
 
 <h1>Listing Archives</h1>

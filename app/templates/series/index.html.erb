@@ -1,13 +1,11 @@
-<%# Ported from the Rails app's app/views/series/index.html.erb.
-    `@series` became the `series_list` exposure (not `series` - that name is
-    used by the show/new/edit views for a single record, and "series" reads
-    the same singular or plural in English, so this avoids the ambiguity).
+<%# Exposed as `series_list` (not `series` - that name is used by the
+    show/new/edit views for a single record, and "series" reads the same
+    singular or plural in English, so this avoids the ambiguity).
     `series.papers.size` relies on that exposure combining its `papers`
     association (see RepecwpHanami::Views::Series::Index's comment). The
-    per-row "View RDF" link used Rails' legacy per-series alias
-    (`"#{script_name}/#{series.pri_handle}/#{series.pri_handle}.rdf"`) -
-    pointed at `/series/:id.rdf` instead (see config/routes.rb's comment on
-    why), which renders the exact same app/templates/series/show.rdf.erb. %>
+    per-row "View RDF" link points at `/series/:id.rdf` (see
+    config/routes.rb's comment on why), which renders the exact same
+    app/templates/series/show.rdf.erb. %>
 <div id="notice"><%= flash[:notice] %></div>
   <h1>Series Listings</h1>
 

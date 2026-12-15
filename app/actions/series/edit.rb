@@ -3,13 +3,11 @@
 module RepecwpHanami
   module Actions
     module Series
-      # Ported from series#edit (relies on the same `set_series`
-      # before_action as #show). Requires login; the request itself isn't
-      # admin-gated, only the form markup is (see
-      # app/templates/series/edit.html.erb's `current_user&.admin?`) -
-      # matches spec/system/series_spec.rb's "renders a blank edit page
-      # for a signed-in non-admin" example. Loads no data itself -
-      # RepecwpHanami::Views::Series::Edit does that.
+      # Requires login; the request itself isn't admin-gated, only the form
+      # markup is (see app/templates/series/edit.html.erb's
+      # `current_user&.admin?`) - matches spec/system/series_spec.rb's
+      # "renders a blank edit page for a signed-in non-admin" example. Loads
+      # no data itself - RepecwpHanami::Views::Series::Edit does that.
       class Edit < RepecwpHanami::Action
         before :require_login!
       end

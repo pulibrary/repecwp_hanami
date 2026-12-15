@@ -3,13 +3,12 @@
 module RepecwpHanami
   module Actions
     module JSON
-      # Ported from `series#index` responding to `format.json {}`, GET
-      # /series.json, reached at both that URL and the legacy
+      # Handles GET /series.json, reached at both that URL and the legacy
       # `GET /priseri.json` alias (see Rdf::Series's comment on the
       # matching `.rdf` alias). Renders the real jbuilder template - see
       # app/templates/json/series_index.json.jbuilder, and its own comment
-      # on why it uses `name`/`handle`/`sectionurlid` rather than the Rails
-      # template's broken `title`/`sectionid`/`sectionpath`.
+      # on why it uses `name`/`handle`/`sectionurlid` rather than the
+      # broken `title`/`sectionid`/`sectionpath` names.
       class SeriesIndex < RepecwpHanami::Action
         include RendersJbuilder
 

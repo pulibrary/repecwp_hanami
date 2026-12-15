@@ -1,4 +1,3 @@
-# Ported from Rails migration CreateSeries (db/migrate/20160127140018_create_series.rb).
 ROM::SQL.migration do
   change do
     create_table :series do

@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-# Covers `series#show`/`papers#show` responding to `format.rdf { render rdf:
-# ... }` in the Rails app (GET /series/:id.rdf, GET /papers/:id.rdf) - see
-# config/routes.rb's comment on why these are explicit routes here, and why
-# they replace Rails' own legacy `pri_handle`-based alias for the series
-# index's per-row "View RDF" link (app/templates/series/index.html.erb).
-# Neither of these had any test coverage in the Rails app either.
+# Covers rendering RDF for a series/paper record (GET /series/:id.rdf, GET
+# /papers/:id.rdf) - see config/routes.rb's comment on why these are
+# explicit routes here, and why they replace the legacy `pri_handle`-based
+# alias for the series index's per-row "View RDF" link
+# (app/templates/series/index.html.erb). Neither of these had any test
+# coverage before this file.
 RSpec.describe "record RDF formats", type: :request, db: true do
   describe "GET /series/:id.rdf" do
     let!(:series) do

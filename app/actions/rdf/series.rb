@@ -5,11 +5,9 @@ require "erb"
 module RepecwpHanami
   module Actions
     module Rdf
-      # Ported from the Rails app's `get 'priseri', to: 'series#index', format: true`
-      # alias (GET /series.rdf, i.e. series#index responding to
-      # `format.rdf { render rdf: @series }`). See Rdf::Archives's comment
-      # for why this renders plain ERB rather than going through
-      # Hanami::View.
+      # Handles GET /series.rdf, reached at both that URL and the legacy
+      # `GET /priseri.rdf` alias. See Rdf::Archives's comment for why this
+      # renders plain ERB rather than going through Hanami::View.
       class Series < RepecwpHanami::Action
         TEMPLATE_PATH = Hanami.app.root.join("app", "templates", "series", "index.rdf.erb").freeze
         private_constant :TEMPLATE_PATH

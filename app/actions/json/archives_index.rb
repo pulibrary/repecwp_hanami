@@ -3,13 +3,12 @@
 module RepecwpHanami
   module Actions
     module JSON
-      # Ported from `archives#index` responding to `format.json {}`, GET
-      # /archives.json, reached at both that URL and the legacy
+      # Handles GET /archives.json, reached at both that URL and the legacy
       # `GET /priarch.json` alias (see Rdf::Archives's comment on the
       # matching `.rdf` alias). Renders the real jbuilder template - see
       # app/templates/json/archives_index.json.jbuilder, and its own
-      # comment on the self-link/column-shadowing quirk it faithfully
-      # reproduces from Rails.
+      # comment on the self-link/column-shadowing quirk it intentionally
+      # preserves.
       class ArchivesIndex < RepecwpHanami::Action
         include RendersJbuilder
 

@@ -3,11 +3,9 @@
 module RepecwpHanami
   module Actions
     module Archives
-      # Ported from archives#destroy (`@archive.destroy`, then
-      # `redirect_to archives_url, notice: '...'`). No view in this app ever
-      # links to it (see spec/system/archives_spec.rb's comment: "there's no
-      # destroy link anywhere in these views") - ported for route/API parity
-      # with the Rails `resources :archives` only.
+      # No view in this app ever links to it (see spec/system/archives_spec.rb's
+      # comment: "there's no destroy link anywhere in these views") - it
+      # exists for route/API parity only.
       class Destroy < RepecwpHanami::Action
         params do
           required(:id).value(:integer)

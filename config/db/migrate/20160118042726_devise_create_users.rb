@@ -1,4 +1,3 @@
-# Ported from Rails migration DeviseCreateUsers (db/migrate/20160118042726_devise_create_users.rb).
 # The Devise columns created here are dropped by 20260928175225_entra_id_users.rb.
 ROM::SQL.migration do
   change do

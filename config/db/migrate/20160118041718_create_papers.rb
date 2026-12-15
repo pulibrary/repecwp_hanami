@@ -1,4 +1,3 @@
-# Ported from Rails migration CreatePapers (db/migrate/20160118041718_create_papers.rb).
 ROM::SQL.migration do
   change do
     create_table :papers do

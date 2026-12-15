@@ -1,22 +1,16 @@
 # frozen_string_literal: true
 
-# Copied from the Rails app's spec/features/archives_spec.rb, converted to
-# Hanami/RSpec syntax (dropped `require 'rails_helper'`, which Hanami has no
-# equivalent of - spec_helper.rb is auto-required via .rspec instead).
 # `archives_path`/`archive_path`/`new_archive_path`/`edit_archive_path`/
-# `root_path` come from spec/support/route_helpers.rb (Rails-style route
-# helper stand-ins); `sign_in` from spec/support/authentication.rb; the bare
-# `Archive` model became `RepecwpHanami::Repos::ArchiveRepo`.
+# `root_path` come from spec/support/route_helpers.rb (see that file's own
+# comment); `sign_in` from spec/support/authentication.rb.
 #
-# The previous archives coverage was just a scaffold-generated controller
-# spec checking `assigns(:archive)`, with several examples `skip`ped. These
-# describe the actual, browser-visible behavior: index/show are public,
-# new/create/edit/update require *any* signed-in user (not specifically an
-# admin -- `@current_user&.admin?` only toggles whether links/forms render).
-# There's no destroy link anywhere in these views (same as the Rails
-# original) - the "destroying an archive" examples below drive that route
-# directly via `page.driver.submit` instead of a click, standing in for the
-# form a UI would submit if one existed.
+# These describe the actual, browser-visible behavior: index/show are
+# public, new/create/edit/update require *any* signed-in user (not
+# specifically an admin -- `@current_user&.admin?` only toggles whether
+# links/forms render). There's no destroy link anywhere in these views - the
+# "destroying an archive" examples below drive that route directly via
+# `page.driver.submit` instead of a click, standing in for the form a UI
+# would submit if one existed.
 RSpec.describe "Archives", type: :feature do
   let(:archive) do
     RepecwpHanami::Repos::ArchiveRepo.new.create(

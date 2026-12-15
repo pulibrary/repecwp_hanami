@@ -1,17 +1,13 @@
 # frozen_string_literal: true
 
-# Copied from the Rails app's spec/features/papers_spec.rb, converted to
-# Hanami/RSpec syntax (dropped `require 'rails_helper'`, which Hanami has no
-# equivalent of - spec_helper.rb is auto-required via .rspec instead). The
-# `*_path` route helpers come from spec/support/route_helpers.rb, `sign_in`
-# from spec/support/authentication.rb; the bare `Series`/`Paper` models
-# became `RepecwpHanami::Repos::{Series,Paper}Repo`.
+# The `*_path` route helpers come from spec/support/route_helpers.rb,
+# `sign_in` from spec/support/authentication.rb.
 #
-# repecwp had no feature-spec coverage at all for papers -- only
-# spec/views/papers/show.html.erb_spec.rb, a Rails view spec that stubs
-# `assign(:paper, ...)` and never exercises routing, auth, or the
-# index/new/edit/destroy flows. These describe the real, browser-visible
-# behavior, which differs from archives/series in two notable ways:
+# There was previously no feature-spec coverage at all for papers -- the
+# closest was a view spec that stubbed the paper and never exercised
+# routing, auth, or the index/new/edit/destroy flows. These describe the
+# real, browser-visible behavior, which differs from archives/series in two
+# notable ways:
 #
 # - **index requires sign-in** here (`skip_before_action :authenticate_user!,
 #   only: [:show]` -- note `:index` is *not* in that list, unlike the
@@ -98,10 +94,9 @@ RSpec.describe "Papers", type: :feature do
       # would, rather than clicking through from anywhere.
       visit "#{paper_path(paper)}.rdf"
 
-      # app/templates/papers/show.rdf.erb renders only the bare title (a
-      # faithful port of the Rails source, confirmed in
-      # spec/requests/record_rdf_spec.rb) - unlike series.rdf, it has no
-      # ReDIF header lines of its own.
+      # app/templates/papers/show.rdf.erb renders only the bare title
+      # (confirmed in spec/requests/record_rdf_spec.rb) - unlike series.rdf,
+      # it has no ReDIF header lines of its own.
       expect(page).to have_content("A Working Paper")
     end
   end

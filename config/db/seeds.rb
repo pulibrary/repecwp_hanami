@@ -4,22 +4,19 @@
 #
 # To load the seeds, run `hanami db seed`. Seeds are also loaded as part of `hanami db prepare`.
 
-# Ported from the Rails app's db/seeds.rb: loads the real RePEc dataset
-# (archives/series/papers) from the CSV files it shipped with - copied
-# unchanged into config/db/seeds/ - then backfills each paper's download
-# `url` from its series' `base_url`
-# (see RepecwpHanami::Structs::Paper#format_file_url).
+# Loads the real RePEc dataset (archives/series/papers) from the CSV files
+# in config/db/seeds/, then backfills each paper's download `url` from its
+# series' `base_url` (see RepecwpHanami::Structs::Paper#format_file_url).
 #
-# Two deliberate differences from the Rails original:
+# Two notable design choices here:
 #
 # - Guarded by `archive_repo.all.any?` and skipped entirely if seeds were
-#   already loaded. The Rails version wasn't idempotent (re-running it would
-#   duplicate every row), but this file's own header comment above asks for
-#   that, since `hanami db prepare` loads seeds every time it runs.
+#   already loaded, since this file's own header comment above asks for
+#   idempotency and `hanami db prepare` loads seeds every time it runs -
+#   without the guard, every row would duplicate on a second run.
 #
 # - The URL backfill happens inline, right after each paper is created,
-#   instead of as a second pass over every paper afterward
-#   (`Paper.find_each do |paper| ... end` in the Rails original). `create`
+#   instead of as a second pass over every paper afterward. `create`
 #   already returns the paper with its series combined (what
 #   `format_file_url` needs), and a paper's URL only ever depends on its own
 #   series and papernumber, never on any other paper, so folding the two
@@ -45,11 +42,9 @@ else
   end
 
   # Papers are keyed to a series by matching sectionurlids, not by a
-  # series_id column in the CSV - same lookup the Rails seeds.rb built via
-  # `Series.all.to_h { |s| [s.sectionurlid, s.id] }`. A paper whose
-  # sectionurlid matches no series (true of the real dataset's "RPPE" rows -
-  # a pre-existing data quirk, not a conversion bug) gets series_id: nil,
-  # same as the original.
+  # series_id column in the CSV. A paper whose sectionurlid matches no
+  # series (true of the real dataset's "RPPE" rows - a pre-existing data
+  # quirk, not a conversion bug) gets series_id: nil.
   series_ids_by_sectionurlid = series_repo.all.to_h { |s| [s.sectionurlid, s.id] }
 
   CSV.foreach(File.join(seeds_dir, "paper_seeds_w_blanks.csv"), headers: true, skip_blanks: true) do |row|

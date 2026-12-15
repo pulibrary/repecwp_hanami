@@ -1,8 +1,6 @@
-<%# Ported from the Rails app's app/views/papers/show.html.erb. `@paper`
-    became the `paper` exposure; `format_authors`/`series_link` still come
-    from the shared Helpers module (see app/views/helpers.rb), now passed
-    `paper.series` (the combined association) instead of the raw
-    `paper.series_id` the Rails helper re-queried with. %>
+<%# `format_authors`/`series_link` come from the shared Helpers module (see
+    app/views/helpers.rb), passed `paper.series` (the combined
+    association) rather than just `paper.series_id`, to avoid a re-query. %>
 <div id="notice"><%= flash[:notice] %></div>
 
 <% if admin? %>

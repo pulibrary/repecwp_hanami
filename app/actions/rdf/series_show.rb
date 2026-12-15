@@ -5,10 +5,9 @@ require "erb"
 module RepecwpHanami
   module Actions
     module Rdf
-      # Ported from `series#show` responding to `format.rdf { render rdf: @series }`
-      # (GET /series/:id.rdf) - lists every paper in the series in ReDIF
-      # format (see app/templates/series/show.rdf.erb). This is also what
-      # the series index's per-row "View RDF" link
+      # Handles GET /series/:id.rdf - lists every paper in the series in
+      # ReDIF format (see app/templates/series/show.rdf.erb). This is also
+      # what the series index's per-row "View RDF" link
       # (app/templates/series/index.html.erb) points at.
       #
       # See Rdf::Archives's comment for why this renders plain ERB rather

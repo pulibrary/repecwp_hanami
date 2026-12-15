@@ -3,12 +3,11 @@
 module RepecwpHanami
   module Actions
     module TestSignIn
-      # Test-only backdoor, standing in for the Rails app's
-      # `sign_in(user)` spec helper (`spec/support/authentication.rb`),
-      # which stubbed `ApplicationController#session` directly - not
-      # possible here, since Capybara's rack_test driver sends real
-      # requests through the actual Rack session middleware rather than
-      # instantiating actions itself.
+      # Test-only backdoor, standing in for a real login in specs (see
+      # `spec/support/authentication.rb`'s `sign_in(user)` helper) - a real
+      # request through the actual Rack session middleware, since
+      # Capybara's rack_test driver can't stub session state directly the
+      # way a controller/action test could.
       #
       # Calls `warden_session(request).set_user` the same way the real
       # OmniAuth callback (`OmniauthCallbacks::EntraId`) does, so

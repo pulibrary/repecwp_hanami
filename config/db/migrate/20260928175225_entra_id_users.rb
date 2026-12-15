@@ -1,4 +1,3 @@
-# Ported from Rails migration EntraIdUsers (db/migrate/20260928175225_entra_id_users.rb).
 # Drops the remaining Devise columns and marks existing users as entra_id.
 ROM::SQL.migration do
   DEVISE_COLUMNS = %i[

@@ -1,19 +1,13 @@
 # frozen_string_literal: true
 
-# Copied from the Rails app's spec/features/series_spec.rb, converted to
-# Hanami/RSpec syntax (dropped `require 'rails_helper'`, which Hanami has no
-# equivalent of - spec_helper.rb is auto-required via .rspec instead). The
-# `*_path` route helpers come from spec/support/route_helpers.rb, `sign_in`
-# from spec/support/authentication.rb; the bare `Series`/`Paper` models
-# became `RepecwpHanami::Repos::{Series,Paper}Repo`.
+# The `*_path` route helpers come from spec/support/route_helpers.rb,
+# `sign_in` from spec/support/authentication.rb.
 #
-# The previous series coverage was just a scaffold-generated controller spec
-# checking `assigns(:series)`, with several examples `skip`ped. These
-# describe the actual, browser-visible behavior: index/show are public,
-# new/create/edit/update require *any* signed-in user (not specifically an
-# admin -- `@current_user&.admin?` only toggles whether links/forms render),
-# and the show page also lists every paper attached to the series. There's
-# no destroy link anywhere in these views (same as the Rails original) - the
+# These describe the actual, browser-visible behavior: index/show are
+# public, new/create/edit/update require *any* signed-in user (not
+# specifically an admin -- `@current_user&.admin?` only toggles whether
+# links/forms render), and the show page also lists every paper attached to
+# the series. There's no destroy link anywhere in these views - the
 # "destroying a series" examples below drive that route directly via
 # `page.driver.submit` instead of a click, standing in for the form a UI
 # would submit if one existed.

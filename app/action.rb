@@ -11,14 +11,11 @@ module RepecwpHanami
 
     private
 
-    # Ported from `ApplicationController#get_current_user!`
-    # (`User.from_omniauth(session[:omniauth])`). `request.session[:omniauth]`
-    # became `warden_session(request).user` once login/logout moved to
-    # Warden (see config/app.rb's `Warden::Manager` comment) - Warden's
-    # default (identity) serialization means `.user` here is still just the
-    # plain `provider`/`uid` hash `OmniauthCallbacks::EntraId` hands
-    # `.set_user`, not a hydrated struct, so this still needs its own
-    # `UserRepo#from_omniauth` call, same as before.
+    # Warden's default (identity) serialization (config/app.rb's
+    # `Warden::Manager` comment) means `warden_session(request).user` here
+    # is just the plain `provider`/`uid` hash `OmniauthCallbacks::EntraId`
+    # hands `.set_user`, not a hydrated struct, so this still needs its own
+    # `UserRepo#from_omniauth` call.
     #
     # Deliberately *not* memoized on `self`: action instances are resolved
     # once from the app container and reused (and eventually frozen) across
@@ -42,10 +39,8 @@ module RepecwpHanami
       request.env["warden"]
     end
 
-    # Ported from `ApplicationController#authenticate_user!` (`redirect_to
-    # '/' unless @current_user`). Included via `before :require_login!` on
-    # any action whose Rails controller did *not*
-    # `skip_before_action :authenticate_user!` for it.
+    # Included via `before :require_login!` on any action that requires a
+    # signed-in user.
     def require_login!(request, response)
       response.redirect_to("/") unless current_user(request)
     end

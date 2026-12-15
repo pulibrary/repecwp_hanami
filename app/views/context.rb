@@ -4,9 +4,8 @@
 module RepecwpHanami
   module Views
     class Context < Hanami::View::Context
-      # Mirrors Rails' automatic ApplicationHelper inclusion into every view -
-      # makes format_authors/format_handle/series_link (ported from
-      # app/helpers/application_helper.rb) callable from every template.
+      # Makes format_authors/format_handle/series_link callable from every
+      # template.
       include Helpers
 
       # `request`/`response` come from `RepecwpHanami::Action#view_context_options`
@@ -31,15 +30,13 @@ module RepecwpHanami
         super(request: request, **rest)
       end
 
-      # Ported from `ApplicationController#get_current_user!`
-      # (`User.from_omniauth(session[:omniauth])`), used by every template's
-      # `current_user&.admin?` checks. `dup_for_rendering` (used for each
-      # partial/nested render) shallow-copies this memoized value along with
-      # the rest of the context, so this only queries once per request even
-      # though partials each get their own Context instance.
+      # Used by every template's `current_user&.admin?` checks.
+      # `dup_for_rendering` (used for each partial/nested render)
+      # shallow-copies this memoized value along with the rest of the
+      # context, so this only queries once per request even though
+      # partials each get their own Context instance.
       #
-      # `request.session[:omniauth]` became `request.env["warden"].user`
-      # once login/logout moved to Warden - see
+      # Reads `request.env["warden"].user` - see
       # `RepecwpHanami::Action#current_user`'s comment (same lookup,
       # duplicated here since a view `Context` can't call that private
       # action method directly).

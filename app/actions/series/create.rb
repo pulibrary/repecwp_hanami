@@ -3,15 +3,11 @@
 module RepecwpHanami
   module Actions
     module Series
-      # Ported from series#create (`Series.new(series_params)`, then
-      # `redirect_to @series, notice: '...'` on success). There's no
-      # validation layer yet (the Rails `Series` model had none either).
+      # There's no validation layer yet.
       class Create < RepecwpHanami::Action
-        # Ported from `SeriesController#series_params`'s
-        # `params.require(:series).permit(...)` - notably *excludes*
-        # `pri_handle` and `base_url`, on purpose: `pri_handle` feeds the
-        # legacy RDF alias/identity, and `base_url` feeds every one of this
-        # series' papers' download URL (see
+        # Notably *excludes* `pri_handle` and `base_url`, on purpose:
+        # `pri_handle` feeds the legacy RDF alias/identity, and `base_url`
+        # feeds every one of this series' papers' download URL (see
         # RepecwpHanami::Structs::Paper#format_file_url), so neither should
         # be settable straight from a form submission. Hanami's params
         # validation DSL (see

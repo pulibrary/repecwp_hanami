@@ -3,12 +3,10 @@
 module RepecwpHanami
   module Repos
     # Persistence and querying for {RepecwpHanami::Structs::Series}.
-    #
-    # Ported from the Rails `Series` model, which only declared `has_many :papers`.
     class SeriesRepo < RepecwpHanami::DB::Repo
-      # Ported from `Series.all` (series#index). Combines each series' `papers`
-      # association, since both the index view (`series.papers.size`) and the
-      # `/priseri.rdf` alias need it available without a second query.
+      # Combines each series' `papers` association, since both the index view
+      # (`series.papers.size`) and the `/priseri.rdf` alias need it available
+      # without a second query.
       #
       # @return [Array<RepecwpHanami::Structs::Series>]
       def all = series.combine(:papers).to_a

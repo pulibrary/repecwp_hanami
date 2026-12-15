@@ -1,11 +1,7 @@
-// Ported from the Rails app's app/assets/javascripts/application.js. Sprockets'
-// `//= require jquery` / `//= require jquery-tablesorter` directives became real
-// npm packages bundled by esbuild (jquery, tablesorter - the `tablesorter` npm
-// package is the actively-maintained fork of the old jquery-tablesorter gem, and
-// its default export is the "combined" build that already includes the filter
-// and stickyHeaders widgets this app uses). The CDN `<script>` tags for Vue and
-// lux-design-system in the old layout became real npm packages too (see
-// config/assets.js for why `vue` is aliased to its full ESM build).
+// jquery and tablesorter are bundled by esbuild - the `tablesorter` npm
+// package's default export is the "combined" build that already includes
+// the filter and stickyHeaders widgets this app uses. See config/assets.js
+// for why `vue` is aliased to its full ESM build.
 import "../css/app.css";
 
 import jQuery from "jquery";

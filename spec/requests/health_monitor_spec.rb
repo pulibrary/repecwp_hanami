@@ -1,16 +1,9 @@
 # frozen_string_literal: true
 
-# Copied from the Rails app's spec/requests/health_monitor_spec.rb, converted
-# to Hanami/RSpec syntax: dropped `require 'rails_helper'` (no equivalent -
-# spec_helper.rb is auto-required via .rspec instead), and swapped Rails'
-# `response`/`have_http_status` (rspec-rails-only) for `last_response` and a
-# plain status check, matching the Rack::Test setup already wired up for
-# `type: :request` specs in spec/support/requests.rb.
-#
-# The examples below are new, not from Rails - covering the real database
-# and file-absence checks app/actions/health/show.rb now performs (ported
-# from health-monitor-rails' own `database`/`file_absence` providers), which
-# the original "just checks for 200 and OK" spec never exercised either way.
+# The examples below cover the real database and file-absence checks
+# app/actions/health/show.rb performs (via health-monitor's own
+# `database`/`file_absence` providers), going beyond a bare "checks for 200
+# and OK" test.
 RSpec.describe "health monitor", type: :request do
   describe "GET /health.json" do
     it "returns 200" do

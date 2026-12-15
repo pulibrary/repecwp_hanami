@@ -1,16 +1,12 @@
-<%# Ported from the Rails app's app/views/papers/_form.html.erb.
-    `simple_form_for(@paper, ...)` became a plain <form>, same
-    new-vs-edit/method-override pattern as archives/_form.html.erb (the
-    decision itself lives in RepecwpHanami::Views::Helpers, shared across
-    all three resources' partials). The error_explanation block
-    (`@paper.errors...`) is dropped - there's no validation/operation layer
-    yet to produce errors. `f.label`/`f.text_field`/`f.text_area`/
-    `f.check_box`/`f.select` became plain <label>/<input type="...">/
-    <textarea>/<select> tags; `options_for_select(Series.all...)` became the
-    `series_options` exposure (an Array of [sectionurlid, id] pairs), since
-    templates shouldn't query a repo directly - and the per-row "is this the
-    selected one" comparison, like the 1..5 author-field loop below, lives
-    in Helpers too, not here. %>
+<%# Uses the same new-vs-edit/method-override pattern as
+    archives/_form.html.erb (the decision itself lives in
+    RepecwpHanami::Views::Helpers, shared across all three resources'
+    partials). There's no error_explanation block since there's no
+    validation/operation layer yet to produce errors. `series_options` (an
+    Array of [sectionurlid, id] pairs) is used instead of querying a repo
+    directly from the template - and the per-row "is this the selected
+    one" comparison, like the 1..5 author-field loop below, lives in
+    Helpers too, not here. %>
 <form action="<%= form_action_path(paper, "/papers") %>" method="post" class="form-horizontal">
   <%= method_override_field(paper) %>
   <div class="form-group">

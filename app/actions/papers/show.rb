@@ -3,7 +3,7 @@
 module RepecwpHanami
   module Actions
     module Papers
-      # Ported from papers#show (public). Loads no data itself -
+      # This action is public (no login required). Loads no data itself -
       # RepecwpHanami::Views::Papers::Show does that.
       class Show < RepecwpHanami::Action
       end

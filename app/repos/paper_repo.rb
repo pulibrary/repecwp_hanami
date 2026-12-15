@@ -5,11 +5,7 @@ require "csv"
 module RepecwpHanami
   module Repos
     # Persistence and querying for {RepecwpHanami::Structs::Paper}.
-    #
-    # Ported from the Rails `Paper` model (`belongs_to :series`, `self.import`).
     class PaperRepo < RepecwpHanami::DB::Repo
-      # Ported from `Paper.all` (papers#index).
-      #
       # @return [Array<RepecwpHanami::Structs::Paper>]
       def all = papers.to_a
 
@@ -50,8 +46,7 @@ module RepecwpHanami
 
       # Bulk-creates one paper per row of a CSV file.
       #
-      # Ported from `Paper.import`; `csv_path` is a path to a CSV file on disk
-      # (the Rails method's `csv_string` parameter name was misleading).
+      # `csv_path` is a path to a CSV file on disk.
       #
       # @param csv_path [String] path to a CSV file, with a header row whose
       #   columns match paper attribute names

@@ -1,13 +1,11 @@
 # frozen_string_literal: true
 
-# Covers archives/series/papers' index/show responding to `format.json {}`
-# in the Rails app (`app/views/{archives,series,papers}/{index,show}.json.jbuilder`),
-# plus the legacy `priarch.json`/`priseri.json` aliases
-# (spec/routing/rdf_files_menu_routing_spec.rb in the Rails app covers only
-# that these two routes resolve, never that rendering them actually works -
-# series' own jbuilder template never could: see
-# app/actions/json/series_index.rb's comment). None of these six endpoints
-# had any rendering coverage on either side before this file.
+# Covers archives/series/papers' index/show responding with JSON
+# (`app/templates/json/{archives,series,papers}_{index,show}.json.jbuilder`),
+# plus the legacy `priarch.json`/`priseri.json` aliases - series' own
+# jbuilder template never actually rendered correctly: see
+# app/actions/json/series_index.rb's comment. None of these six endpoints
+# had any rendering coverage before this file.
 RSpec.describe "JSON formats", type: :request, db: true do
   describe "GET /archives.json" do
     it "lists every archive, with a self-link instead of the archive's own url" do

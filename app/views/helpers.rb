@@ -5,18 +5,13 @@ require "rack/protection/authenticity_token"
 
 module RepecwpHanami
   module Views
-    # Ported from the Rails app's app/helpers/application_helper.rb (mixed
-    # into every view there via Rails' automatic helper inclusion). Included
-    # into Context below so templates can call these the same way the Rails
-    # ones did (`format_authors(paper)`, etc.) - `format_file_url` isn't
-    # ported here since it's already a method on
-    # {RepecwpHanami::Structs::Paper} itself, and `script_name` (a Rails
-    # asset-pipeline-prefix helper) has no Hanami equivalent to port.
+    # Included into Context below so every template can call these directly
+    # (`format_authors(paper)`, etc.).
     #
     # Both methods below read a paper's/archive's already-combined `series`
     # association (via PaperRepo#get's `.combine(:series)`) rather than
-    # re-querying Series themselves, unlike the Rails originals - views
-    # shouldn't reach into a repo directly.
+    # re-querying Series themselves - views shouldn't reach into a repo
+    # directly.
     module Helpers
       # @param paper [RepecwpHanami::Structs::Paper]
       # @return [Array<Hash>] one entry per non-blank author1..5, each with
@@ -57,12 +52,11 @@ module RepecwpHanami
         raw(%(<a class="button" href="/series/#{series.id}">Go to #{series.sectionurlid}</a>))
       end
 
-      # Ported from the Rails layout's `csrf_meta_tags`, rendered once per
-      # page (see app/templates/layouts/app.html.erb). The "Login" link
-      # (`data-method: post`, app/templates/pul_assets/_menu.html.erb) is
-      # resubmitted as a real POST by the click handler in
-      # app/assets/js/csrf.js, which attaches this token the same way
-      # rails-ujs attaches Rails' own - OmniAuth's request phase
+      # Rendered once per page (see app/templates/layouts/app.html.erb). The
+      # "Login" link (`data-method: post`,
+      # app/templates/pul_assets/_menu.html.erb) is resubmitted as a real
+      # POST by the click handler in app/assets/js/csrf.js, which attaches
+      # this token - OmniAuth's request phase
       # (`OmniAuth::AuthenticityTokenProtection`) rejects every submission
       # without it.
       #
@@ -75,8 +69,8 @@ module RepecwpHanami
       # so it manages its own correctly-formatted session value instead.
       #
       # `path: nil` (the default) builds one global, page-wide token good
-      # for any path/verb on this session - same shape as what Rails embeds
-      # once per page - rather than a token baked into one link's href.
+      # for any path/verb on this session, rather than a token baked into
+      # one link's href.
       #
       # @param session [Hanami::Action::Request::Session]
       # @return [String]
@@ -122,10 +116,9 @@ module RepecwpHanami
         "checked" if value
       end
 
-      # Ported from app/templates/papers/_form.html.erb's `(1..5).each` loop
-      # over `paper&.public_send(:"author#{n}...")` - the dynamic method
-      # name lookup is exactly the kind of decision a template shouldn't make
-      # itself.
+      # Pulls the dynamic `paper&.public_send(:"author#{n}...")` method-name
+      # lookup out of the template - exactly the kind of decision a
+      # template shouldn't make itself.
       #
       # @param paper [RepecwpHanami::Structs::Paper, nil]
       # @return [Array<Hash>] one entry per author slot 1..5, each with :n,
@@ -142,11 +135,8 @@ module RepecwpHanami
         end
       end
 
-      # Ported from app/templates/papers/_form.html.erb's
-      # `series_options.each do |sectionurlid, id| ... "selected" if
-      # paper&.series_id == id ... end` - builds the whole `<option>` list in
-      # one go rather than leaving the per-row "is this the selected one"
-      # comparison in the template.
+      # Builds the whole `<option>` list in one go rather than leaving the
+      # per-row "is this the selected one" comparison in the template.
       #
       # @param series_options [Array<Array(String, Integer)>] the
       #   `series_options` exposure - [sectionurlid, id] pairs
@@ -161,9 +151,8 @@ module RepecwpHanami
         raw(tags.join)
       end
 
-      # Ported from app/templates/series/show.html.erb's `unless
-      # series.provider_homepage.to_s.empty?` - wraps a URL field in a link,
-      # or renders nothing when the field is blank.
+      # Wraps a URL field in a link, or renders nothing when the field is
+      # blank.
       #
       # @param url [String, nil]
       # @return [Hanami::View::HTML::SafeString]
@@ -173,11 +162,9 @@ module RepecwpHanami
         raw(%(<a href="#{url}">#{url}</a>))
       end
 
-      # Ported from app/templates/pul_assets/_menu.html.erb's `if
-      # current_user ... else ... end` building one `lux-menu-bar` item -
-      # kept here instead of split across the template's embedded JS-object
-      # literal, which otherwise mixes Ruby branching into a string meant to
-      # be read as a JS array.
+      # Builds one `lux-menu-bar` item - kept here instead of the template's
+      # embedded JS-object literal, which would otherwise mix Ruby branching
+      # into a string meant to be read as a JS array.
       #
       # @return [Hanami::View::HTML::SafeString] one `{name: ..., href: ...,
       #   ...}` menu-item literal - `raw` keeps its single quotes from being

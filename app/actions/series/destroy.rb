@@ -3,11 +3,9 @@
 module RepecwpHanami
   module Actions
     module Series
-      # Ported from series#destroy (`@series.destroy`, then
-      # `redirect_to series_index_url, notice: '...'`). No view in this app
-      # ever links to it (see spec/system/series_spec.rb's comment: "there's
-      # no destroy link anywhere in these views") - ported for route/API
-      # parity with the Rails `resources :series` only.
+      # No view in this app ever links to it (see spec/system/series_spec.rb's
+      # comment: "there's no destroy link anywhere in these views") - this
+      # exists for route/API parity only.
       class Destroy < RepecwpHanami::Action
         params do
           required(:id).value(:integer)

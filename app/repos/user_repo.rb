@@ -3,8 +3,6 @@
 module RepecwpHanami
   module Repos
     # Persistence and querying for {RepecwpHanami::Structs::User}.
-    #
-    # Ported from the Rails `User` model (`admin?`, `to_s`, `self.from_omniauth`).
     class UserRepo < RepecwpHanami::DB::Repo
       # @param id [Integer] the user's id
       # @return [RepecwpHanami::Structs::User]
@@ -30,8 +28,7 @@ module RepecwpHanami
 
       # Looks up the user matching an OmniAuth provider/uid pair.
       #
-      # Ported from `User.from_omniauth`; non-raising like the original's
-      # `.first`, returning `nil` rather than erroring when nothing matches.
+      # Non-raising: returns `nil` rather than erroring when nothing matches.
       #
       # @param omniauth_hash [Hash] an OmniAuth auth hash (or any hash with
       #   string `"provider"`/`"uid"` keys)

@@ -2,12 +2,10 @@
 
 require "cgi"
 
-# Ported from the Rails app's spec/support/authentication.rb. Rails'
-# `sign_in` stubbed `ApplicationController#session` directly
-# (`allow_any_instance_of(...)`); that's not available here since every
-# driver (rack_test and Selenium alike) sends a real request through the
-# actual Rack session middleware instead of instantiating a controller.
-# Visiting the test-only /__test__/sign_in backdoor
+# Every driver (rack_test and Selenium alike) sends a real request through
+# the actual Rack session middleware rather than instantiating an action
+# directly, so this can't just stub session state in place. Visiting the
+# test-only /__test__/sign_in backdoor
 # (app/actions/test_sign_in/create.rb) achieves the same thing: it's a real
 # request, so Rack::Session::Cookie signs and sets the session cookie in the
 # browser/cookie jar, exactly as a real sign-in would, and every later

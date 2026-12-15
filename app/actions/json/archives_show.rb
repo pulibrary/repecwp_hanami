@@ -3,9 +3,8 @@
 module RepecwpHanami
   module Actions
     module JSON
-      # Ported from `archives#show` responding to `format.json {}` - GET
-      # /archives/:id.json. Renders the real jbuilder template - see
-      # app/templates/json/archives_show.json.jbuilder. Unlike
+      # Handles GET /archives/:id.json. Renders the real jbuilder template -
+      # see app/templates/json/archives_show.json.jbuilder. Unlike
       # JSON::ArchivesIndex, the show template has no self-link override,
       # so `url` here is the archive's real column.
       class ArchivesShow < RepecwpHanami::Action

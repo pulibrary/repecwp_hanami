@@ -1,10 +1,7 @@
 # frozen_string_literal: true
 
-# Ported from the Rails app's lib/tasks/repec.rake. The original assigned
-# `series_list = Series.all` but never used it - dropped here rather than
-# ported as dead code. `:environment` (`require "hanami/prepare"`, boots the
-# app) is Hanami's own equivalent of Rails' `:environment` task dependency -
-# see lib/hanami/rake_tasks.rb.
+# `:environment` (`require "hanami/prepare"`, boots the app) - see
+# lib/hanami/rake_tasks.rb.
 namespace :repec do
   desc "Check all paper URLs"
   task url_check: :environment do

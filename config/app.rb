@@ -7,11 +7,9 @@ require "omniauth-entra-id"
 
 module RepecwpHanami
   class App < Hanami::App
-    # Session storage for the OmniAuth-backed auth flow ported from Rails'
-    # `ApplicationController#get_current_user!` (`session[:omniauth]`). Rails
-    # got its secret from `secret_key_base`; here it's read from
-    # `SESSION_SECRET`, with a development/test fallback so `bin/dev` and
-    # `bundle exec rspec` work without any extra setup.
+    # Session storage for the Warden/OmniAuth-backed auth flow. The secret
+    # is read from `SESSION_SECRET`, with a development/test fallback so
+    # `bin/dev` and `bundle exec rspec` work without any extra setup.
     config.actions.sessions = :cookie, {
       secret: ENV.fetch("SESSION_SECRET", "a" * 64)
     }
@@ -39,9 +37,8 @@ module RepecwpHanami
     # used to do against `session[:omniauth]`).
     config.middleware.use Warden::Manager
 
-    # Ported from the Rails app's config/initializers/omniauth.rb. Mounted
-    # as plain Rack middleware (Hanami has no Devise/OmniAuth DSL of its
-    # own) - `config.middleware.use` runs this *after* the session
+    # Mounted as plain Rack middleware (Hanami has no Devise/OmniAuth DSL of
+    # its own) - `config.middleware.use` runs this *after* the session
     # middleware above (see Hanami::Slice's router-building code), so
     # `env['rack.session']` already exists by the time OmniAuth needs it.
     # This only registers the strategy; the actual request/callback
@@ -55,8 +52,7 @@ module RepecwpHanami
       }
     end
 
-    # Ported from the Rails app's config/initializers/content_security_policy.rb
-    # `form-action` directive. OmniAuth's request phase (`/auth/entra_id`,
+    # OmniAuth's request phase (`/auth/entra_id`,
     # POSTed - see the data-method handler in app/assets/js/csrf.js) 302s
     # straight to Microsoft's login page once real provider credentials are
     # set; Chrome (unlike Firefox) enforces `form-action` across a form
@@ -64,10 +60,8 @@ module RepecwpHanami
     # target, and would otherwise silently block that redirect.
     config.actions.content_security_policy[:form_action] += " https://login.microsoftonline.com"
 
-    # Ported from the Rails app's config/initializers/content_security_policy.rb
-    # (`policy.script_src :self, :unsafe_eval` and
-    # `policy.script_src_attr :unsafe_inline`). Vue mounts onto `#app`'s
-    # existing server-rendered HTML (see app/assets/js/app.js) by compiling
+    # Vue mounts onto `#app`'s existing server-rendered HTML (see
+    # app/assets/js/app.js) by compiling
     # that markup into a render function at runtime via `new Function(...)`,
     # which needs `unsafe-eval` - without it the browser blocks the call and
     # the whole Vue/lux-design-system UI (including the "RDF Files" menu)

@@ -1,6 +1,5 @@
-<%# Ported from the Rails app's app/views/series/_form.html.erb, same
-    conversion pattern as archives/_form.html.erb and papers/_form.html.erb -
-    the new-vs-edit action/method-override/submit-label decisions live in
+<%# Same pattern as archives/_form.html.erb and papers/_form.html.erb - the
+    new-vs-edit action/method-override/submit-label decisions live in
     RepecwpHanami::Views::Helpers, shared across all three resources'
     partials. %>
 <form action="<%= form_action_path(series, "/series") %>" method="post">

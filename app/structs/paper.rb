@@ -8,8 +8,6 @@ module RepecwpHanami
     #
     # Instances must come from {RepecwpHanami::Repos::PaperRepo}, whose queries
     # combine the paper's {RepecwpHanami::Structs::Series}; `#format_file_url` relies on that.
-    #
-    # Ported from the Rails `Paper < ActiveRecord::Base` model.
     class Paper < RepecwpHanami::DB::Struct
       # The full URL of this paper's file on its series' host.
       #
@@ -20,8 +18,7 @@ module RepecwpHanami
         "#{series.base_url}#{papernumber}"
       end
 
-      # Issues a GET request to this paper's `url`, if any, mirroring the
-      # original Rails model's health-check-style method.
+      # Issues a GET request to this paper's `url`, if any, as a health check.
       #
       # @return [Faraday::Response, nil] `nil` when the paper has no `url`
       def check_url

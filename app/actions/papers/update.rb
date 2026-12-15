@@ -3,10 +3,8 @@
 module RepecwpHanami
   module Actions
     module Papers
-      # Ported from papers#update (`@paper.update(paper_params)`, then
-      # `redirect_to @paper, notice: '...'` on success). See Create's
-      # comment re: the `suppress`/`series_id` coercions and the param
-      # allowlist.
+      # See Create's comment re: the `suppress`/`series_id` coercions and
+      # the param allowlist.
       class Update < RepecwpHanami::Action
         # Same allowlist/validation as Create - see its comment.
         params do

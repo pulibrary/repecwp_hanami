@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 # Was the generated scaffold placeholder (`root` undefined, so `GET /`
-# 404'd). The Rails app's `root 'series#index'` is now ported (see
-# config/routes.rb) - root renders the same thing as GET /series.
+# 404'd). Root is now routed (see config/routes.rb) to render the same
+# thing as GET /series.
 RSpec.describe "Root", type: :request do
   it "renders the series listing, same as GET /series" do
     get "/"

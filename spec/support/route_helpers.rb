@@ -1,9 +1,8 @@
 # frozen_string_literal: true
 
-# Stand-ins for the Rails route helpers (`archives_path`, `archive_path`,
-# etc) the ported spec/system specs call - Hanami generates no such
-# helpers, so these are just the literal paths config/routes.rb defines,
-# named the same way Rails would have.
+# Hanami generates no route helpers (`archives_path`, `archive_path`, etc)
+# the way spec/system specs call them - these are just the literal paths
+# config/routes.rb defines, under those same names.
 module RouteHelpers
   def root_path = "/"
 

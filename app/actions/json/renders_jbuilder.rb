@@ -6,10 +6,8 @@ module RepecwpHanami
   module Actions
     module JSON
       # Shared by every action below: evaluates one of the jbuilder
-      # templates in app/templates/json/ (ported, mostly unchanged, from
-      # the Rails app's own `*.json.jbuilder` views - see each template's
-      # own header comment for what, if anything, changed) against a plain
-      # `Jbuilder` instance.
+      # templates in app/templates/json/ against a plain `Jbuilder`
+      # instance.
       #
       # This is the same thing ActionView's jbuilder template handler does
       # - bind a `json` local to a Jbuilder instance, expose the view's

@@ -3,8 +3,6 @@
 module RepecwpHanami
   module Actions
     module Archives
-      # Ported from archives#update (`@archive.update(archive_params)`, then
-      # `redirect_to @archive, notice: '...'` on success).
       class Update < RepecwpHanami::Action
         # Same allowlist/validation as Create - see its comment.
         params do

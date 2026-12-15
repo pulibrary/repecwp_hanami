@@ -1,17 +1,12 @@
-<%# Ported from the Rails app's app/views/archives/_form.html.erb.
-    `simple_form_for(@archive)` (a gem not in this app's Gemfile) became a
-    plain HTML <form>, POSTing to "/archives" for a new archive or PATCHing
-    (via the standard method-override hidden field) to "/archives/:id" for
-    an existing one - same `archive[field]` param nesting either way, so a
-    future create/update action can read it the same way Rails' strong
-    params did. `f.input`/`f.button :submit` became plain <label>/<input>
-    tags; there's no error_notification yet since there's no
-    operation/validation layer to produce one. Label text matches simple_form's
-    default (`ActiveSupport::String#humanize`, e.g. "Maintainer email", "Url" -
-    not hand-typed title case) since spec/system/archives_spec.rb's `fill_in`
-    calls expect exactly that text. The new-vs-edit action/method-override/
-    submit-label decisions live in RepecwpHanami::Views::Helpers (shared with
-    series/papers' own _form partials), not here. %>
+<%# POSTs to "/archives" for a new archive, or PATCHes (via the standard
+    method-override hidden field) to "/archives/:id" for an existing one -
+    same `archive[field]` param nesting either way. There's no
+    error_notification yet since there's no operation/validation layer to
+    produce one. Label text (e.g. "Maintainer email", "Url") must match
+    exactly, since spec/system/archives_spec.rb's `fill_in` calls expect
+    it. The new-vs-edit action/method-override/submit-label decisions live
+    in RepecwpHanami::Views::Helpers (shared with series/papers' own
+    _form partials), not here. %>
 <form action="<%= form_action_path(archive, "/archives") %>" method="post">
   <%= method_override_field(archive) %>
   <div class="form-group">

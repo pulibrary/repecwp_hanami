@@ -1,11 +1,5 @@
 # frozen_string_literal: true
 
-# Copied from the Rails app's spec/requests/rdf_files_menu_spec.rb, converted
-# to Hanami/RSpec syntax: dropped `require 'rails_helper'`; swapped
-# `response`/`have_http_status` (rspec-rails-only) for `last_response` and a
-# plain status check; the bare `Archive`/`Series` AR constants became
-# `RepecwpHanami::Repos::{Archive,Series}Repo#create`.
-#
 # Covers the two links in the "RDF Files" menu
 # (app/views/pul-assets/_menu.html.erb): "Archive Description"
 # (/priarch.rdf) and "Series Listings" (/priseri.rdf).

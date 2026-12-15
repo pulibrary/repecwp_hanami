@@ -1,8 +1,7 @@
-// This app's stand-in for the bits of rails-ujs/jquery_ujs that dealt with
-// CSRF tokens - imported once from app.js. Handles two *different*,
-// differently-formatted tokens, because this port layers OmniAuth (which
-// has its own CSRF/authenticity-token check) on top of Hanami (which has
-// its own, separate CSRF protection):
+// Imported once from app.js. Handles two *different*, differently-formatted
+// tokens, because this app layers OmniAuth (which has its own CSRF/
+// authenticity-token check) on top of Hanami (which has its own, separate
+// CSRF protection):
 //
 // - OmniAuth::AuthenticityTokenProtection, satisfied via the
 //   `authenticity_token` param, read from
@@ -15,15 +14,14 @@
 //   `csrf_meta_tags` call - see app/templates/layouts/app.html.erb's
 //   comment on its own `.html_safe`/`&.` gotchas).
 
-// Ported from Sprockets' `//= require jquery_ujs`. The "Login" link
-// (app/templates/pul_assets/_menu.html.erb) is rendered by lux-menu-bar as
-// a plain `<a href="/auth/entra_id" data-method="post">` - OmniAuth's
-// request phase only accepts POST (CVE-2015-9284), so a bare click would
-// otherwise just GET the link and get rejected. This is the one bit of
-// jquery_ujs' behavior the app actually needs (no other `data-method` links
-// exist), so it's a small handler rather than a full ujs library. A
-// document-level listener, not one bound to the link at mount time, since
-// lux-menu-bar (Vue) renders/re-renders the menu after this script runs.
+// The "Login" link (app/templates/pul_assets/_menu.html.erb) is rendered by
+// lux-menu-bar as a plain `<a href="/auth/entra_id" data-method="post">` -
+// OmniAuth's request phase only accepts POST (CVE-2015-9284), so a bare
+// click would otherwise just GET the link and get rejected. This is the
+// only `data-method` link in the app, so a small handler is enough - no
+// need for a full UJS library. A document-level listener, not one bound to
+// the link at mount time, since lux-menu-bar (Vue) renders/re-renders the
+// menu after this script runs.
 document.addEventListener("click", (event) => {
   const link = event.target.closest("a[data-method]");
   if (!link) return;
@@ -47,4 +45,3 @@ document.addEventListener("click", (event) => {
   document.body.appendChild(form);
   form.submit();
 });
-

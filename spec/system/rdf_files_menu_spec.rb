@@ -1,11 +1,5 @@
 # frozen_string_literal: true
 
-# Copied from the Rails app's spec/features/rdf_files_menu_spec.rb, converted
-# to Hanami/RSpec syntax (dropped `require 'rails_helper'`, which Hanami has
-# no equivalent of - spec_helper.rb is auto-required via .rspec instead).
-# `Archive.create!`/`Series.create!` became
-# `RepecwpHanami::Repos::{Archive,Series}Repo#create`.
-#
 # End-to-end coverage for the "RDF Files" menu
 # (app/templates/pul_assets/_menu.html.erb): a real browser click through the
 # lux-menu-bar submenu into each RDF endpoint. The request spec

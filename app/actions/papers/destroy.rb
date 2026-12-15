@@ -3,9 +3,7 @@
 module RepecwpHanami
   module Actions
     module Papers
-      # Ported from papers#destroy (`@paper.destroy`, then
-      # `redirect_to papers_url, notice: '...'`). Linked from both
-      # papers/index.html.erb and papers/edit.html.erb.
+      # Linked from both papers/index.html.erb and papers/edit.html.erb.
       class Destroy < RepecwpHanami::Action
         params do
           required(:id).value(:integer)

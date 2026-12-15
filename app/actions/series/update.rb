@@ -3,8 +3,6 @@
 module RepecwpHanami
   module Actions
     module Series
-      # Ported from series#update (`@series.update(series_params)`, then
-      # `redirect_to @series, notice: '...'` on success).
       class Update < RepecwpHanami::Action
         # Same allowlist/validation as Create - see its comment on why
         # `pri_handle`/`base_url` are deliberately excluded.

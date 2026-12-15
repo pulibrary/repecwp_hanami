@@ -3,9 +3,8 @@
 module RepecwpHanami
   module Views
     module Papers
-      # Ported from papers#edit, via the same `set_paper` before_action as
-      # #show - see Archives::Show's comment on `id:`, and Papers::New's
-      # comment re: series_options/all_series.
+      # See Archives::Show's comment on `id:`, and Papers::New's comment
+      # re: series_options/all_series.
       class Edit < RepecwpHanami::View
         expose :paper do |id:|
           RepecwpHanami::Repos::PaperRepo.new.get(id.to_i)
