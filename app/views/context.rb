@@ -38,11 +38,17 @@ module RepecwpHanami
       # the rest of the context, so this only queries once per request even
       # though partials each get their own Context instance.
       #
+      # `request.session[:omniauth]` became `request.env["warden"].user`
+      # once login/logout moved to Warden - see
+      # `RepecwpHanami::Action#current_user`'s comment (same lookup,
+      # duplicated here since a view `Context` can't call that private
+      # action method directly).
+      #
       # @return [RepecwpHanami::Structs::User, nil]
       def current_user
         return @current_user if defined?(@current_user)
 
-        omniauth_hash = request&.session&.[](:omniauth)
+        omniauth_hash = request&.env&.[]("warden")&.user
         @current_user = omniauth_hash ? RepecwpHanami::Repos::UserRepo.new.from_omniauth(omniauth_hash) : nil
       end
 

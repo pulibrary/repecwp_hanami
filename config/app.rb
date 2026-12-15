@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "hanami"
+require "warden"
 require "omniauth"
 require "omniauth-entra-id"
 
@@ -14,6 +15,29 @@ module RepecwpHanami
     config.actions.sessions = :cookie, {
       secret: ENV.fetch("SESSION_SECRET", "a" * 64)
     }
+
+    # Warden (the session-management middleware Devise itself sits on,
+    # used here directly per the rails-to-hanami skill's §4) replaces the
+    # hand-rolled `response.session[:omniauth] = omniauth_hash` /
+    # `request.session[:omniauth]` reads this port started with. It's
+    # mounted *before* `OmniAuth::Builder` below, so `env['warden']` (a
+    # `Warden::Proxy`) is already present by the time
+    # `OmniauthCallbacks::EntraId` needs to call `.set_user` on it, and
+    # *after* the session middleware (see the comment on `OmniAuth::Builder`
+    # below), so Warden's own session writes/reads land in the same
+    # `env['rack.session']` Hanami's cookie session already set up.
+    #
+    # No `Warden::Strategies` subclass and no `serialize_into_session`/
+    # `serialize_from_session` configuration: unlike Devise, nothing here
+    # calls `warden.authenticate!` - the OmniAuth callback action already
+    # does its own `UserRepo#from_omniauth` lookup and hands `.set_user` the
+    # resulting `provider`/`uid` hash directly (Warden's default serializers
+    # are the identity function, so that plain Hash is exactly what a later
+    # request's `env['warden'].user` reads back - see
+    # `RepecwpHanami::Action#current_user`, which does the same
+    # `UserRepo#from_omniauth` lookup against it that `get_current_user!`
+    # used to do against `session[:omniauth]`).
+    config.middleware.use Warden::Manager
 
     # Ported from the Rails app's config/initializers/omniauth.rb. Mounted
     # as plain Rack middleware (Hanami has no Devise/OmniAuth DSL of its
@@ -33,7 +57,7 @@ module RepecwpHanami
 
     # Ported from the Rails app's config/initializers/content_security_policy.rb
     # `form-action` directive. OmniAuth's request phase (`/auth/entra_id`,
-    # POSTed - see the data-method handler in app/assets/js/app.js) 302s
+    # POSTed - see the data-method handler in app/assets/js/csrf.js) 302s
     # straight to Microsoft's login page once real provider credentials are
     # set; Chrome (unlike Firefox) enforces `form-action` across a form
     # submission's *entire* redirect chain, not just its own same-origin

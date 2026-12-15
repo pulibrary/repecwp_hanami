@@ -12,7 +12,13 @@ module RepecwpHanami
     private
 
     # Ported from `ApplicationController#get_current_user!`
-    # (`User.from_omniauth(session[:omniauth])`).
+    # (`User.from_omniauth(session[:omniauth])`). `request.session[:omniauth]`
+    # became `warden_session(request).user` once login/logout moved to
+    # Warden (see config/app.rb's `Warden::Manager` comment) - Warden's
+    # default (identity) serialization means `.user` here is still just the
+    # plain `provider`/`uid` hash `OmniauthCallbacks::EntraId` hands
+    # `.set_user`, not a hydrated struct, so this still needs its own
+    # `UserRepo#from_omniauth` call, same as before.
     #
     # Deliberately *not* memoized on `self`: action instances are resolved
     # once from the app container and reused (and eventually frozen) across
@@ -22,8 +28,18 @@ module RepecwpHanami
     #
     # @return [RepecwpHanami::Structs::User, nil]
     def current_user(request)
-      omniauth_hash = request.session[:omniauth]
+      omniauth_hash = warden_session(request)&.user
       omniauth_hash ? RepecwpHanami::Repos::UserRepo.new.from_omniauth(omniauth_hash) : nil
+    end
+
+    # The `Warden::Proxy` `Warden::Manager` (config/app.rb) injects into
+    # every request's Rack env - `nil` only if that middleware somehow isn't
+    # mounted (never true outside a spec that builds a bare Rack env by
+    # hand), same defensive shape as `current_user`'s own `&.`.
+    #
+    # @return [Warden::Proxy, nil]
+    def warden_session(request)
+      request.env["warden"]
     end
 
     # Ported from `ApplicationController#authenticate_user!` (`redirect_to

@@ -14,44 +14,14 @@ import { createApp } from "vue";
 import Lux from "lux-design-system";
 import "lux-design-system/dist/style.css";
 
+// All CSRF/authenticity-token handling (the OmniAuth "Login" link's
+// data-method POST, and injecting Hanami::Action::CSRFProtection's own
+// field into every plain HTML form) lives in its own module - see its
+// header comment for why there are two separate tokens in play.
+import "./csrf.js";
+
 window.jQuery = jQuery;
 window.$ = jQuery;
-
-// Ported from Sprockets' `//= require jquery_ujs`. The "Login" link
-// (app/templates/pul_assets/_menu.html.erb) is rendered by lux-menu-bar as
-// a plain `<a href="/auth/entra_id" data-method="post">` - OmniAuth's
-// request phase only accepts POST (CVE-2015-9284), so a bare click would
-// otherwise just GET the link and get rejected. This is the one bit of
-// jquery_ujs' behavior the app actually needs (no other `data-method` links
-// exist), so it's a small handler rather than a full ujs library. A
-// document-level listener, not one bound to the link at mount time, since
-// lux-menu-bar (Vue) renders/re-renders the menu after this script runs.
-document.addEventListener("click", (event) => {
-  const link = event.target.closest("a[data-method]");
-  if (!link) return;
-
-  event.preventDefault();
-
-  const form = document.createElement("form");
-  form.method = link.dataset.method;
-  form.action = link.href;
-  form.hidden = true;
-
-  // Satisfies OmniAuth::AuthenticityTokenProtection - see
-  // RepecwpHanami::Views::Helpers#omniauth_authenticity_token, which
-  // renders the matching <meta name="csrf-token"> this reads.
-  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
-  if (csrfToken) {
-    const tokenInput = document.createElement("input");
-    tokenInput.type = "hidden";
-    tokenInput.name = "authenticity_token";
-    tokenInput.value = csrfToken;
-    form.appendChild(tokenInput);
-  }
-
-  document.body.appendChild(form);
-  form.submit();
-});
 
 window.addEventListener("load", () => {
   createApp().use(Lux).mount("#app");

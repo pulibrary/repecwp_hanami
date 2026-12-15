@@ -6,11 +6,16 @@
      packages bundled into that same `app` entrypoint instead (see
      app/assets/js/app.js and config/assets.js) rather than separate
      `<script src="https://unpkg.com/...">` tags, so they're gone from here.
-     `csrf_meta_tags` became a single `<meta name="csrf-token">` built from
-     {RepecwpHanami::Views::Helpers#omniauth_authenticity_token} - not
-     Hanami's own CSRF protection (a different, incompatible token format),
-     but the one OmniAuth's request phase checks; see that method's comment
-     and the "Login" link's `data-method` handler in app/assets/js/app.js.
+     Rails' `csrf_meta_tags` became Hanami's own {#csrf_meta_tags} - the
+     same `<meta name="csrf-param">`/`<meta name="csrf-token">` pair, read
+     by the global `submit` listener in app/assets/js/csrf.js (this app's
+     stand-in for rails-ujs, which read the same tags automatically) to
+     inject a hidden `_csrf_token` field into every plain HTML form here,
+     the same way Rails' own forms always included one. A *second*,
+     differently-named meta tag carries a completely different,
+     differently-formatted token for OmniAuth's own request-phase check
+     (see {RepecwpHanami::Views::Helpers#omniauth_authenticity_token}'s
+     comment on why it can't reuse Hanami's own CSRF token).
      `render 'pul-assets/menu'` became `render "pul_assets/menu"` (Hanami
      partials don't take a leading-`_` Rails partial name - the file itself
      is still `_menu.html.erb` by convention, same as a Rails partial). -->
@@ -19,7 +24,25 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="<%= omniauth_authenticity_token %>">
+    <%
+      # The trailing `.html_safe` works around a real gotcha in Hanami's own
+      # helper: `csrf_meta_tags` builds its two `<meta>` tags as
+      # `Hanami::View::HTML::SafeString`s, then joins them with plain `+` -
+      # which `SafeString` (a `String` subclass) doesn't override, so it
+      # silently returns an ordinary, unmarked `String`. Without this,
+      # `<%=` auto-escapes the result into literal `&lt;meta ...&gt;` text
+      # instead of real tags (confirmed by dumping the rendered `<head>`
+      # with and without it).
+      #
+      # `&.` (not plain `.`) because `csrf_meta_tags` itself returns bare
+      # `nil` with no CSRF token available - which is exactly what happens
+      # in the RSpec/`:test` env, where `Hanami::Action::CSRFProtection`'s
+      # own before-hooks are deliberately never installed at all (see that
+      # class's `self.included`), so the session key it reads is simply
+      # never set there.
+    %>
+    <%= csrf_meta_tags&.html_safe %>
+    <meta name="omniauth-csrf-token" content="<%= omniauth_authenticity_token %>">
     <title>Repec</title>
     <%= favicon_tag %>
     <%= stylesheet_tag "app" %>

@@ -24,7 +24,7 @@ module RepecwpHanami
     # the exact same content.
     #
     # The OmniAuth *request* path (`/auth/entra_id` itself, POSTed - see
-    # app/assets/js/app.js) needs no route here: it's fully intercepted by
+    # app/assets/js/csrf.js) needs no route here: it's fully intercepted by
     # the `OmniAuth::Builder` middleware mounted in config/app.rb, which
     # redirects straight to the provider and never reaches the router. Only
     # the callback the provider redirects back to, and OmniAuth's own

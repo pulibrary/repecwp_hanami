@@ -10,17 +10,17 @@ module RepecwpHanami
       # requests through the actual Rack session middleware rather than
       # instantiating actions itself.
       #
-      # Writes `session[:omniauth]` the same way the real OmniAuth callback
-      # (`auth/entra_id/callback`, not ported - no real OmniAuth provider is
-      # configured) would, so `RepecwpHanami::Action#current_user` picks it
-      # up exactly as if a real login had happened. Only routed in the test
-      # env - see config/routes.rb.
+      # Calls `warden_session(request).set_user` the same way the real
+      # OmniAuth callback (`OmniauthCallbacks::EntraId`) does, so
+      # `RepecwpHanami::Action#current_user` picks it up exactly as if a
+      # real login had happened. Only routed in the test env - see
+      # config/routes.rb.
       class Create < RepecwpHanami::Action
         def handle(request, response)
-          response.session[:omniauth] = {
+          warden_session(request).set_user({
             "provider" => request.params[:provider],
             "uid" => request.params[:uid]
-          }
+          })
           response.body = "OK"
         end
       end

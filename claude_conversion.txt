@@ -1808,3 +1808,131 @@ Verified: `bundle exec rspec` -> 127 examples, 0 failures, 0 pending
 (unchanged - see note above on why that number alone doesn't confirm this
 fix). Separately confirmed via real browser automation against a
 disposable database, as described.
+
+USER:
+Pull out all custom code arounf csrf toke please
+
+ASSISTANT:
+Extracted all the custom CSRF-token JavaScript the previous request added
+to `app/assets/js/app.js` into its own dedicated module,
+`app/assets/js/csrf.js`, so it's separated from the app's general Vue/
+jQuery/tablesorter bootstrapping code.
+
+1. Created `app/assets/js/csrf.js`, containing both listeners that used to
+   live inline in `app.js`:
+   - The `click` listener that intercepts the OmniAuth "Login" link's
+     `data-method="post"` and resubmits it as a real POST with the
+     `omniauth-csrf-token` meta tag's value as `authenticity_token`.
+   - The `submit` listener that injects Hanami's own `_csrf_token` field
+     (read from the `csrf-param`/`csrf-token` meta tags `csrf_meta_tags`
+     renders) into any plain `<form>` that's missing one.
+   Both listeners' original explanatory comments were preserved as-is;
+   added a new file-level header comment explaining why there are two
+   separate, differently-formatted tokens in play (Hanami's own
+   CSRFProtection vs. OmniAuth's AuthenticityTokenProtection).
+
+2. `app/assets/js/app.js` now just does `import "./csrf.js";` alongside its
+   other top-level imports, with a short comment pointing at the new
+   file's header for the two-token explanation.
+
+3. Updated every other file's comment that specifically referenced
+   `app/assets/js/app.js` for CSRF-related behavior, to point at
+   `app/assets/js/csrf.js` instead: `app/templates/pul_assets/_menu.html.erb`
+   (the Login link's data-method handler), `app/templates/papers/index.html.erb`
+   (the Destroy link's `requestSubmit()` note), `app/views/helpers.rb`
+   (`omniauth_authenticity_token`'s comment), `config/routes.rb` (the
+   OmniAuth request-path routing note), `config/app.rb` (the CSP
+   `form_action` comment), and `app/templates/layouts/app.html.erb` (the
+   `csrf_meta_tags` explanation). Left the handful of *other* `app.js`
+   references alone (Vue mounting/CSP `unsafe-eval`, general asset-bundling
+   comments) since those describe non-CSRF behavior that's still actually
+   in `app.js`.
+
+4. Recompiled JS (`bundle exec hanami assets compile`).
+
+Since this is pure code motion with no intended behavior change, but the
+moved code is still JS that the `:test` env's disabled CSRFProtection
+can't exercise, re-ran the same real-browser verification as the original
+fix (not just the full RSpec suite) to confirm the extraction didn't
+silently break anything: `HANAMI_ENV=development`, a disposable temp
+SQLite database via `DATABASE_URL` override, migrated fresh, with a
+temporary system spec (deleted afterward) driving headless Firefox through
+a real OmniAuth test-mode login, creating an archive/series/paper, and
+destroying a paper via its JS-driven Destroy link. All succeeded (every
+POST/DELETE logged a real, non-empty `_csrf_token`, and the login flow's
+`authenticity_token` came through correctly too) with no
+`InvalidCSRFTokenError`. Deleted the temp database and spec, and reverted
+the incidental `config/db/structure.sql` re-dump afterward (same
+`hanami db migrate` side effect noted in earlier requests).
+
+Verified: `bundle exec rspec` -> 127 examples, 0 failures, 0 pending
+(unchanged). Separately confirmed via real browser automation against a
+disposable database, as described above.
+
+USER:
+Please use warden for the login middleware instead of just plain omniauth
+
+ASSISTANT:
+Replaced the hand-rolled `session[:omniauth]` reads/writes with real
+Warden-managed session state, per the rails-to-hanami skill's §4 (Warden +
+OmniAuth wired directly, no Devise, no `Warden::Strategies` subclass since
+nothing here calls `warden.authenticate!` - the OmniAuth callback already
+does its own `UserRepo#from_omniauth` lookup and just hands the result to
+Warden to hold).
+
+1. Added `gem "warden"` to the Gemfile (`bundle install` resolved
+   `warden (1.2.9)`, no transitive conflicts).
+
+2. `config/app.rb` - mounted `Warden::Manager` *before* `OmniAuth::Builder`
+   (so `env['warden']` exists by the time the callback action needs it) and
+   *after* Hanami's own session middleware (so Warden's reads/writes land
+   in the same `env['rack.session']`). No `serialize_into_session`/
+   `serialize_from_session` configuration: Warden's identity-function
+   defaults are exactly what's needed here, since what gets handed to
+   `.set_user` is already the plain `{"provider" => ..., "uid" => ...}`
+   Hash the old `session[:omniauth]` held, not a hydrated user object.
+
+3. `app/action.rb` - added a private `warden_session(request)` helper
+   (`request.env["warden"]`) and rewrote `current_user` to read
+   `warden_session(request)&.user` instead of `request.session[:omniauth]`
+   - still doing its own `UserRepo#from_omniauth` lookup against whatever
+   that returns, same as before, since Warden's `.user` here is just the
+   same plain Hash, not a cached struct.
+
+4. `app/actions/omniauth_callbacks/entra_id.rb` - the success branch now
+   calls `warden_session(request).set_user(omniauth_hash)` instead of
+   `response.session[:omniauth] = omniauth_hash`.
+
+5. `app/actions/logout/logout.rb` - `warden_session(request)&.logout`
+   replaces `request.session.clear`. This is actually a small behavior
+   improvement over the old code (noted in the method's own comment): it
+   only clears the signed-in user, not the entire session hash, so it no
+   longer incidentally wipes Hanami's own CSRF token alongside the login
+   state.
+
+6. `app/views/context.rb` - `current_user` (the Context's own copy, used
+   by templates) updated the same way, reading
+   `request&.env&.[]("warden")&.user` instead of
+   `request&.session&.[](:omniauth)`.
+
+7. `app/actions/test_sign_in/create.rb` (the test-only sign-in backdoor,
+   routed only under `Hanami.env?(:test)`) updated to call
+   `warden_session(request).set_user(...)` the same way the real callback
+   does, rather than writing `session[:omniauth]` directly - keeps it a
+   faithful stand-in for the real login path now that the real path goes
+   through Warden.
+
+No route, template, or spec changes were needed: `spec/support/
+authentication.rb`'s `sign_in` helper and every system spec that calls it
+drive the `/__test__/sign_in` backdoor exactly as before, and
+`spec/system/authentication_spec.rb`'s real-OmniAuth-flow login/logout
+specs exercise the new Warden-based `EntraId`/`Logout` actions directly
+with no changes of their own - both were already testing through the real
+HTTP/session layer rather than asserting on `session[:omniauth]`
+internals, so they kept passing with zero edits once the underlying
+mechanism changed.
+
+Verified: `bundle exec rspec` -> 127 examples, 0 failures, 0 pending
+(unchanged) - including `authentication_spec.rb`'s real login, rejected-
+login, OmniAuth-failure-redirect, and real-logout specs, all exercising
+the new Warden-backed flow end-to-end.

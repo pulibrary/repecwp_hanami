@@ -61,7 +61,7 @@ module RepecwpHanami
       # page (see app/templates/layouts/app.html.erb). The "Login" link
       # (`data-method: post`, app/templates/pul_assets/_menu.html.erb) is
       # resubmitted as a real POST by the click handler in
-      # app/assets/js/app.js, which attaches this token the same way
+      # app/assets/js/csrf.js, which attaches this token the same way
       # rails-ujs attaches Rails' own - OmniAuth's request phase
       # (`OmniAuth::AuthenticityTokenProtection`) rejects every submission
       # without it.

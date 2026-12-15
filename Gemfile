@@ -23,6 +23,7 @@ gem "csv"
 gem "faraday"
 gem "jbuilder"
 
+gem "warden"
 gem "omniauth", "~> 2.3"
 gem "omniauth-entra-id", "~> 3.1"
 gem "rack-protection"

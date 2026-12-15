@@ -6,7 +6,10 @@
     <form> (standard method-override) does the actual submitting, but the
     visible, clickable element stays a real `<a>` (not a button) that
     submits it via plain JS, since spec/system/papers_spec.rb's
-    `have_link("Destroy")` needs an actual link element to match. %>
+    `have_link("Destroy")` needs an actual link element to match.
+    `.requestSubmit()`, not the older `.submit()`, so the global CSRF-token
+    injector in app/assets/js/csrf.js (which listens for the `submit` event)
+    actually fires - plain `.submit()` bypasses that event entirely. %>
 <div id="notice"><%= flash[:notice] %></div>
 
 <h1>Listing Papers</h1>
@@ -42,7 +45,7 @@
         <td><a href="/papers/<%= paper.id %>">Show</a></td>
         <td><a href="/papers/<%= paper.id %>/edit">Edit</a></td>
         <td>
-          <a href="#" onclick="if (confirm('Are you sure?')) { document.getElementById('destroy-paper-<%= paper.id %>').submit(); } return false;">Destroy</a>
+          <a href="#" onclick="if (confirm('Are you sure?')) { document.getElementById('destroy-paper-<%= paper.id %>').requestSubmit(); } return false;">Destroy</a>
           <form id="destroy-paper-<%= paper.id %>" action="/papers/<%= paper.id %>" method="post" style="display:none">
             <input type="hidden" name="_method" value="delete">
           </form>
