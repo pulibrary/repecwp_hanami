@@ -41,7 +41,7 @@ RSpec.describe "authentication", type: :feature, js: true do
 
   describe "logging in" do
     it "signs in a user already provisioned in the users table, via the real Login link" do
-      FactoryBot.create(:princeton_admin, provider: "entra_id", uid: "alovelace")
+      Factory[:princeton_admin, provider: "entra_id", uid: "alovelace"]
       mock_entra_id_auth("alovelace")
 
       visit root_path
@@ -87,7 +87,7 @@ RSpec.describe "authentication", type: :feature, js: true do
 
   describe "logging out" do
     it "signs a user out via the real Logout link" do
-      user = FactoryBot.create(:princeton_admin)
+      user = Factory[:princeton_admin]
       sign_in user
       visit root_path
       expect(page).to have_link("Logout #{user.uid}")

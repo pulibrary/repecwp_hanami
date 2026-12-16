@@ -1,37 +1,45 @@
-<%# POSTs to "/archives" for a new archive, or PATCHes (via the standard
-    method-override hidden field) to "/archives/:id" for an existing one -
-    same `archive[field]` param nesting either way. There's no
-    error_notification yet since there's no operation/validation layer to
-    produce one. Label text (e.g. "Maintainer email", "Url") must match
-    exactly, since spec/system/archives_spec.rb's `fill_in` calls expect
-    it. `form_action`/`submit_label` are exposed by the view
-    (RepecwpHanami::Views::Archives::New/Edit). %>
-<form action="<%= form_action %>" method="post">
-  <% if archive&.id %>
-    <input type="hidden" name="_method" value="patch">
-  <% end %>
+<%# POSTs to "/archives" for a new archive, or PATCHes "/archives/:id" for
+    an existing one - `form_for` (Hanami's own helper, see
+    Hanami::Helpers::FormHelper#form_for) is what makes a non-GET/POST
+    `method:` work at all: no plain HTML `<form method="patch">` can
+    actually be submitted as PATCH by a browser, so `form_for` renders a
+    real `method="post"` tag with a hidden `_method` field carrying the
+    original value instead - the standard method-override bridge, which
+    Hanami wires up automatically via `Rack::MethodOverride`. It also adds
+    Hanami's own CSRF hidden field whenever a session is available. The
+    base name "archive" passed to `form_for` is already prepended to every
+    field name below, giving `archive[handle]` etc - naming a field
+    "archive.handle" here too would double it up into
+    `archive[archive][handle]`. Field values are pulled automatically from
+    the `archive` exposure (`nil` for New), e.g. `f.text_field "handle"`
+    reads `archive&.handle`. `form_action`/`submit_label`/`http_method` are
+    exposed by the view (RepecwpHanami::Views::Archives::New/Edit). Label
+    text (e.g. "Maintainer email", "Url") must match exactly, since
+    spec/system/archives_spec.rb's `fill_in` calls expect it - `f.label`
+    humanizes the field name by default, so no label needs an override. %>
+<%= form_for "archive", form_action, method: http_method do |f| %>
   <div class="form-group">
-    <label for="archive_handle">Handle</label>
-    <input type="text" name="archive[handle]" id="archive_handle" placeholder="Handle" value="<%= archive&.handle %>">
+    <%= f.label "handle" %>
+    <%= f.text_field "handle", placeholder: "Handle" %>
   </div>
   <div class="form-group">
-    <label for="archive_name">Name</label>
-    <input type="text" name="archive[name]" id="archive_name" placeholder="Name" value="<%= archive&.name %>">
+    <%= f.label "name" %>
+    <%= f.text_field "name", placeholder: "Name" %>
   </div>
   <div class="form-group">
-    <label for="archive_maintainer_email">Maintainer email</label>
-    <input type="text" name="archive[maintainer_email]" id="archive_maintainer_email" placeholder="Maintainer Email" value="<%= archive&.maintainer_email %>">
+    <%= f.label "maintainer_email" %>
+    <%= f.text_field "maintainer_email", placeholder: "Maintainer Email" %>
   </div>
   <div class="form-group">
-    <label for="archive_description">Description</label>
-    <input type="text" name="archive[description]" id="archive_description" placeholder="Description" value="<%= archive&.description %>">
+    <%= f.label "description" %>
+    <%= f.text_field "description", placeholder: "Description" %>
   </div>
   <div class="form-group">
-    <label for="archive_url">Url</label>
-    <input type="text" name="archive[url]" id="archive_url" placeholder="URL" value="<%= archive&.url %>">
+    <%= f.label "url" %>
+    <%= f.text_field "url", placeholder: "URL" %>
   </div>
 
   <div class="form-actions">
-    <input type="submit" value="<%= submit_label %>">
+    <%= f.submit submit_label %>
   </div>
-</form>
+<% end %>

@@ -25,7 +25,12 @@ module RepecwpHanami
 
         # @return [String] submit-button label
         expose :submit_label do |paper|
-          "#{paper&.id ? "Update" : "Create"} Paper"
+          "Update Paper"
+        end
+
+        # @return [String] the method-override hidden field's value
+        expose :http_method do |paper|
+          "patch"
         end
 
         # Pulls the dynamic `paper&.public_send(:"author#{n}...")`

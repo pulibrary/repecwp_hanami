@@ -9,7 +9,7 @@
       <input type="submit" value="Delete Paper">
     </form>
   </p>
-  <%= render "papers/form", paper: paper, series_options: series_options, form_action: form_action, submit_label: submit_label, author_rows: author_rows %>
+  <%= render "papers/form", paper: paper, series_options: series_options, form_action: form_action, submit_label: submit_label, author_rows: author_rows, http_method: http_method %>
 <% end %>
 
 <a href="/papers" class="button pul-icon-back">Back</a> |

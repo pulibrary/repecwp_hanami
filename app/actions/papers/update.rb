@@ -50,9 +50,6 @@ module RepecwpHanami
         def handle(request, response)
           id = request.params[:id]
           attributes = request.params[:paper]
-          # See Create's comment on this coercion.
-          attributes[:suppress] = attributes[:suppress] == true
-
           RepecwpHanami::Repos::PaperRepo.new.update(id, attributes)
           response.flash[:notice] = "Paper was successfully updated."
           response.redirect_to("/papers/#{id}")

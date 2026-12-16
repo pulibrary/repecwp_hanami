@@ -4,12 +4,6 @@ module RepecwpHanami
   module Actions
     module Papers
       # There's no validation layer yet.
-      #
-      # Two fields need hand-coercion the form can't express in plain
-      # strings (see the rails-to-hanami skill's testing note): `suppress`
-      # is an HTML checkbox (present with value `"true"` when checked,
-      # absent entirely when unchecked - there's no hidden fallback field),
-      # and `series_id` is a `<select>`'s string value.
       class Create < RepecwpHanami::Action
         # Every writable Paper column except `id`/`created_at`/`updated_at`
         # is permitted, so this mainly blocks those three rather than
@@ -17,7 +11,11 @@ module RepecwpHanami
         # `pri_handle`/`base_url` exclusion). Hanami's params validation DSL
         # (see https://hanamirb.org/learn/hanami/v3.0/actions/parameters)
         # doubles as that allowlist: `:bool`/`:integer` are coerced from the
-        # form's raw strings automatically, so no hand-written
+        # form's raw strings automatically - including `suppress`, which
+        # `form_for`'s `check_box` (app/templates/papers/_form.html.erb)
+        # always submits (a hidden "0" fallback alongside the real "1"
+        # checkbox, so the key is never simply absent the way a hand-built
+        # checkbox input would leave it) - so no hand-written
         # `suppress`/`series_id` coercion is needed here.
         params do
           required(:paper).hash do
@@ -60,12 +58,6 @@ module RepecwpHanami
 
         def handle(request, response)
           attributes = request.params[:paper]
-          # `suppress` is an HTML checkbox - absent entirely from the
-          # request when unchecked, rather than coerced to `false` by the
-          # schema above (an absent `optional` key just doesn't appear in
-          # the hash at all). Force it to a real boolean either way.
-          attributes[:suppress] = attributes[:suppress] == true
-
           paper = RepecwpHanami::Repos::PaperRepo.new.create(attributes)
           response.flash[:notice] = "Paper was successfully created."
           response.redirect_to("/papers/#{paper.id}")

@@ -42,7 +42,7 @@ RSpec.describe "Series", type: :feature do
     end
 
     it "shows the add-series link to a signed-in admin" do
-      sign_in FactoryBot.create(:princeton_admin)
+      sign_in Factory[:princeton_admin]
       visit series_index_path
 
       expect(page).to have_link("Add New Series")
@@ -89,7 +89,7 @@ RSpec.describe "Series", type: :feature do
     end
 
     it "shows admin-only edit/add-paper links to a signed-in admin" do
-      sign_in FactoryBot.create(:princeton_admin)
+      sign_in Factory[:princeton_admin]
       visit series_path(series)
 
       expect(page).to have_link("Edit Series")
@@ -105,7 +105,7 @@ RSpec.describe "Series", type: :feature do
     end
 
     it "lets any signed-in user create a series with every permitted field filled in, not just an admin" do
-      sign_in FactoryBot.create(:valid_princeton_patron)
+      sign_in Factory[:valid_princeton_patron]
       visit new_series_path
 
       # pri_handle and base_url aren't here: series_params doesn't permit either
@@ -131,14 +131,14 @@ RSpec.describe "Series", type: :feature do
 
   describe "editing a series" do
     it "renders a blank edit page for a signed-in non-admin -- the request isn't blocked, only the form" do
-      sign_in FactoryBot.create(:valid_princeton_patron)
+      sign_in Factory[:valid_princeton_patron]
       visit edit_series_path(series)
       expect(page).to have_content("Editing Series")
       expect(page).not_to have_field("Name")
     end
 
     it "lets an admin edit a series" do
-      sign_in FactoryBot.create(:princeton_admin)
+      sign_in Factory[:princeton_admin]
       visit edit_series_path(series)
       expect(page).to have_content("Editing Series")
       fill_in "Name", with: "Renamed Series"
@@ -160,7 +160,7 @@ RSpec.describe "Series", type: :feature do
 
     it "lets any signed-in user destroy a series" do
       series
-      sign_in FactoryBot.create(:valid_princeton_patron)
+      sign_in Factory[:valid_princeton_patron]
 
       page.driver.submit :delete, series_path(series), {}
 

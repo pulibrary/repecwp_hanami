@@ -1,7 +1,7 @@
 <h1>Editing Archive</h1>
 
 <% if admin? %>
-  <%= render "archives/form", archive: archive, form_action: form_action, submit_label: submit_label %>
+  <%= render "archives/form", archive: archive, form_action: form_action, submit_label: submit_label, http_method: http_method %>
 <% end %>
 
 <a href="/archives/<%= archive.id %>">Show</a> |

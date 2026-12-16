@@ -125,7 +125,7 @@ RSpec.describe "jquery-tablesorter", type: :feature, js: true do
 
     before do
       # papers#index is not public -- any signed-in user can reach it.
-      sign_in FactoryBot.create(:valid_princeton_patron)
+      sign_in Factory[:valid_princeton_patron]
       visit papers_path
     end
 

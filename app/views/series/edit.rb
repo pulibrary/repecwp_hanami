@@ -16,7 +16,12 @@ module RepecwpHanami
 
         # @return [String] submit-button label
         expose :submit_label do |series|
-          "#{series&.id ? "Update" : "Create"} Series"
+          "Update Series"
+        end
+
+        # @return [String] the method-override hidden field's value
+        expose :http_method do |series|
+          "patch"
         end
       end
     end

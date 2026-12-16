@@ -34,14 +34,14 @@ RSpec.describe "Archives", type: :feature do
     end
 
     it "shows the add-archive link to a signed-in admin" do
-      sign_in FactoryBot.create(:princeton_admin)
+      sign_in Factory[:princeton_admin]
       visit archives_path
 
       expect(page).to have_link("Add New Archive")
     end
 
     it "does not show the add-archive link to a signed-in non-admin" do
-      sign_in FactoryBot.create(:valid_princeton_patron)
+      sign_in Factory[:valid_princeton_patron]
       visit archives_path
 
       expect(page).not_to have_link("Add New Archive")
@@ -61,7 +61,7 @@ RSpec.describe "Archives", type: :feature do
     end
 
     it "shows the editlink to a signed-in admin" do
-      sign_in FactoryBot.create(:princeton_admin)
+      sign_in Factory[:princeton_admin]
       visit archive_path(archive)
 
       expect(page).to have_content("RePEc:pu")
@@ -81,7 +81,7 @@ RSpec.describe "Archives", type: :feature do
     end
 
     it "lets any signed-in user create an archive with every field filled in, not just an admin" do
-      sign_in FactoryBot.create(:valid_princeton_patron)
+      sign_in Factory[:valid_princeton_patron]
       visit new_archive_path
 
       fill_in "Handle", with: "RePEc:new"
@@ -102,7 +102,7 @@ RSpec.describe "Archives", type: :feature do
 
   describe "editing an archive" do
     it "renders a blank edit page for a signed-in non-admin -- the request isn't blocked, only the form" do
-      sign_in FactoryBot.create(:valid_princeton_patron)
+      sign_in Factory[:valid_princeton_patron]
       visit edit_archive_path(archive)
       expect(page).to have_content("Editing Archive")
       expect(page).not_to have_field("Name")
@@ -110,7 +110,7 @@ RSpec.describe "Archives", type: :feature do
     end
 
     it "lets an admin edit an archive" do
-      sign_in FactoryBot.create(:princeton_admin)
+      sign_in Factory[:princeton_admin]
       visit edit_archive_path(archive)
       expect(page).to have_content("Editing Archive")
       fill_in "Name", with: "Renamed Archive"
@@ -138,7 +138,7 @@ RSpec.describe "Archives", type: :feature do
     # form a UI would use if one existed.
     it "lets any signed-in user destroy an archive" do
       archive
-      sign_in FactoryBot.create(:valid_princeton_patron)
+      sign_in Factory[:valid_princeton_patron]
 
       page.driver.submit :delete, archive_path(archive), {}
 

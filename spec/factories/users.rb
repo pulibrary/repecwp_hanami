@@ -1,31 +1,25 @@
 # frozen_string_literal: true
 
-# FactoryBot has no built-in notion of a ROM/Sequel repo (it expects an
-# ActiveRecord-style `.new(attrs).save!`), so `initialize_with`/`to_create`
-# redirect persistence through RepecwpHanami::Repos::UserRepo instead -
-# this is FactoryBot's documented pattern for persisting through something
-# other than `YourModel.new`/`#save!`.
-FactoryBot.define do
-  factory :user, class: "RepecwpHanami::Structs::User" do
-    sequence(:uid) { |n| "username#{n}" }
-    provider { "entra_id" }
+# Same ROM::Factory system as archives/papers/series - no FactoryBot
+# needed here, since `config.rom` (spec/support/factories.rb) already
+# knows how to persist straight through the `users` relation.
+Factory.define(:user) do |f|
+  f.sequence(:uid) { |n| "username#{n}" }
+  f.provider { "entra_id" }
+  f.timestamps
+end
 
-    initialize_with { RepecwpHanami::Repos::UserRepo.new.create(attributes) }
-    to_create { |instance| instance }
+Factory.define(princeton_admin: :user) do |f|
+  f.role { "admin" }
+  f.uid { "admin" }
+end
 
-    factory :princeton_admin do
-      role { "admin" }
-      uid { "admin" }
-    end
+Factory.define(valid_princeton_patron: :user) do |f|
+  f.role { "reader" }
+  f.uid { "reader" }
+end
 
-    factory :valid_princeton_patron do
-      role { "reader" }
-      uid { "reader" }
-    end
-
-    factory :unauthorized_princeton_patron do
-      role { "foo" }
-      uid { "foo" }
-    end
-  end
+Factory.define(unauthorized_princeton_patron: :user) do |f|
+  f.role { "foo" }
+  f.uid { "foo" }
 end

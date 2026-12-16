@@ -1,7 +1,7 @@
 <h1>Editing Series</h1>
 
 <% if admin? %>
-  <%= render "series/form", series: series, form_action: form_action, submit_label: submit_label %>
+  <%= render "series/form", series: series, form_action: form_action, submit_label: submit_label, http_method: http_method %>
 <% end %>
 
 <a href="/series/<%= series.id %>">Show</a> |

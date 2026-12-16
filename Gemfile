@@ -56,8 +56,10 @@ group :test do
   gem "rack-test"
   gem "selenium-webdriver"
 
-  # Test data factories (ported from Rails' spec/factories/users.rb)
-  gem "factory_bot"
+  # Test data factories (spec/factories/*.rb), including users -
+  # everything goes through ROM::Factory now, so there's one factory
+  # system, not two.
+  gem "rom-factory"
 
   # WCAG accessibility auditing (spec/system/accessibility_spec.rb)
   gem "axe-core-api"

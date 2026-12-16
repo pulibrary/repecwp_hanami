@@ -35,7 +35,7 @@ RSpec.describe "accessibility", type: :feature, js: true do
 
   context "adding a new series" do
     before do
-      sign_in FactoryBot.create(:princeton_admin)
+      sign_in Factory[:princeton_admin]
       visit '/series/new'
     end
 
