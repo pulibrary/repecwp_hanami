@@ -1,10 +1,8 @@
 <%# Same pattern as archives/_form.html.erb and papers/_form.html.erb -
-    `form_action`/`submit_label` are exposed by the view
+    `form_action`/`submit_label`/`http_method` are exposed by the view
     (RepecwpHanami::Views::Series::New/Edit). %>
 <form action="<%= form_action %>" method="post">
-  <% if series&.id %>
-    <input type="hidden" name="_method" value="patch">
-  <% end %>
+  <input type="hidden" name="_method" value="<%= http_method %>">
   <div class="form-group">
     <label for="series_name">Name</label>
     <input type="text" name="series[name]" id="series_name" placeholder="Name" value="<%= series&.name %>">

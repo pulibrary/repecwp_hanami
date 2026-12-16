@@ -59,6 +59,11 @@ group :test do
   # Test data factories (ported from Rails' spec/factories/users.rb)
   gem "factory_bot"
 
+  # ROM-side factories (spec/factories/{archives,papers,series}.rb) - a
+  # separate gem from factory_bot above since FactoryBot has no built-in
+  # notion of a ROM/Sequel repo.
+  gem "rom-factory"
+
   # WCAG accessibility auditing (spec/system/accessibility_spec.rb)
   gem "axe-core-api"
   gem "axe-core-rspec"

@@ -21,6 +21,11 @@ module RepecwpHanami
         expose :submit_label do |archive|
           "#{archive&.id ? "Update" : "Create"} Archive"
         end
+
+        # @return [String] the method-override hidden field's value
+        expose :http_method do |archive|
+          archive&.id ? "patch" : "post"
+        end
       end
     end
   end

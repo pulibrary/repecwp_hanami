@@ -28,6 +28,11 @@ module RepecwpHanami
           "#{paper&.id ? "Update" : "Create"} Paper"
         end
 
+        # @return [String] the method-override hidden field's value
+        expose :http_method do |paper|
+          paper&.id ? "patch" : "post"
+        end
+
         # Pulls the dynamic `paper&.public_send(:"author#{n}...")`
         # method-name lookup out of the template.
         #

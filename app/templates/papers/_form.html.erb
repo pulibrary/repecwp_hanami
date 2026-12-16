@@ -1,13 +1,12 @@
 <%# Uses the same new-vs-edit/method-override pattern as
-    archives/_form.html.erb (`form_action`/`submit_label`/`author_rows` are
-    exposed by the view - RepecwpHanami::Views::Papers::New/Edit). There's
-    no error_explanation block since there's no validation/operation layer
-    yet to produce errors. `series_options` (an Array of [sectionurlid, id]
-    pairs) is used instead of querying a repo directly from the template. %>
+    archives/_form.html.erb (`form_action`/`submit_label`/`author_rows`/
+    `http_method` are exposed by the view -
+    RepecwpHanami::Views::Papers::New/Edit). There's no error_explanation
+    block since there's no validation/operation layer yet to produce
+    errors. `series_options` (an Array of [sectionurlid, id] pairs) is
+    used instead of querying a repo directly from the template. %>
 <form action="<%= form_action %>" method="post" class="form-horizontal">
-  <% if paper&.id %>
-    <input type="hidden" name="_method" value="patch">
-  <% end %>
+  <input type="hidden" name="_method" value="<%= http_method %>">
   <div class="form-group">
     <label for="paper_title" class="form-label">Title</label>
     <input type="text" name="paper[title]" id="paper_title" placeholder="Title" value="<%= paper&.title %>">

@@ -21,6 +21,11 @@ module RepecwpHanami
         expose :submit_label do |series|
           "#{series&.id ? "Update" : "Create"} Series"
         end
+
+        # @return [String] the method-override hidden field's value
+        expose :http_method do |series|
+          series&.id ? "patch" : "post"
+        end
       end
     end
   end
