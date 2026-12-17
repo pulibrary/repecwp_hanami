@@ -1,7 +1,7 @@
 version: 2.1
 
 orbs:
-  ruby: circleci/ruby@1.0
+  ruby: circleci/ruby@4.0.1
   coveralls: coveralls/coveralls@2.2.5
 jobs:
   build:
@@ -13,7 +13,7 @@ jobs:
     steps:
       - checkout
       - ruby/install-deps:
-          key: repec-bundle
+          key: repec-hanami-bundle
     resource_class: large
 
   test:
@@ -26,6 +26,7 @@ jobs:
           APP_DB: repec
           APP_DB_USERNAME: user
           APP_DB_PASSWORD:
+          DATABASE_URL: "postgres://user@localhost:5432/repec_test"
       - image: postgres:15
         environment:
           POSTGRES_USER: user
@@ -34,17 +35,17 @@ jobs:
     environment:
       BUNDLE_JOBS: "3"
       BUNDLE_RETRY: "3"
-      RAILS_ENV: test
+      HANAMI_ENV: test
     steps:
       - checkout
       - ruby/install-deps:
-          key: repec-bundle
+          key: repec-hanami-bundle
       - run:
           name: Wait for PostgreSQL
           command: dockerize -wait tcp://localhost:5432 -timeout 1m
       - run:
           name: Database setup
-          command: bundle exec rails db:migrate --trace
+          command: bundle exec hanami db migrate
       - run:
           name: Run rspec
           command: bundle exec rspec
@@ -58,7 +59,7 @@ jobs:
     steps:
       - checkout
       - ruby/install-deps:
-          key: repec-bundle
+          key: repec-hanami-bundle
       - run:
           name: Brakeman
           command: bundle exec brakeman
