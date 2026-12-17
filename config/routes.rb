@@ -76,7 +76,27 @@ module RepecwpHanami
       # the rack_test and Selenium drivers) is a GET navigation - a raw POST
       # only works against rack_test (`page.driver.browser.post`), which a
       # real browser session (Selenium) has no equivalent of.
-      get "/__test__/sign_in", to: "test_sign_in.create"
+      #
+      # The action itself lives under spec/support/, not app/actions/ - it's
+      # test-only code, so it's not a container-registered component here
+      # (no "test_sign_in.create" key). `require_relative` loads the class
+      # directly, and `to:` takes a lambda instead of a container key
+      # string - Hanami::Slice::Routing::Resolver#call accepts any object
+      # responding to `#call` as a route endpoint, not just a string key.
+      #
+      # The lambda must instantiate `Create` lazily, on each actual
+      # request, rather than eagerly right here (`to: Create.new`) -
+      # `config/routes.rb` is required from inside `Slice#router`'s own
+      # `@_mutex.synchronize` block (see `Hanami::Slice::Routing::Resolver`'s
+      # comment on doing the same for container-resolved actions: "lazily
+      # resolve action from the slice ... to circumvent endless loops from
+      # the action requiring access to router-related concerns"), and
+      # `Hanami::Action.new` itself needs the router (for its URL helpers) -
+      # eagerly instantiating here deadlocks on that same mutex
+      # (`ThreadError: deadlock; recursive locking`) the first time any
+      # request is handled.
+      require_relative "../spec/support/actions/test_sign_in_create"
+      get "/__test__/sign_in", to: ->(*args) { RepecwpHanami::Actions::TestSignIn::Create.new.call(*args) }
     end
   end
 end

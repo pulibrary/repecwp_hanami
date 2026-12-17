@@ -2327,3 +2327,101 @@ stale comments that described the old absent-when-unchecked behavior.
 
 Verified: `bundle exec rspec` -> 133 examples, 0 failures.
 `config/db/structure.sql` unchanged.
+
+USER:
+What is the test_sign_in action?
+
+ASSISTANT:
+Explained app/actions/test_sign_in/create.rb: a test-only login
+backdoor, routed only in the test env at GET /__test__/sign_in
+(config/routes.rb). Capybara's rack_test and Selenium drivers both
+send real HTTP requests through the actual Rack session middleware,
+so a system spec can't just stub current_user/session state directly
+the way an action unit test could. This action calls
+`warden_session(request).set_user(...)` with a provider/uid from
+query params - the same call the real OmniAuth callback makes on a
+genuine login - so Rack::Session::Cookie actually signs and sets the
+session cookie, and every later `visit` in the example is
+authenticated, on either driver. Used via the `sign_in(user)` helper
+in spec/support/authentication.rb. It's a GET, not POST, specifically
+so a plain `visit` works the same way on both drivers (Selenium has
+no equivalent of rack_test's direct `.post`).
+
+Along the way, discovered (and reported before doing anything about
+it) that the repecwp_hanami app's actual source - app/, config/,
+Gemfile, claude_conversion.txt itself - was entirely missing from
+disk, leaving only generated/gitignored artifacts (db/*.sqlite,
+log/, node_modules/, public/assets, vendor/bundle). Root cause,
+confirmed via `git log`/`git reflog`: the current branch
+(repecwp-with-claude-orcid-updated2) had a commit "Setup for another
+run at a working version of a hanami application" that deleted the
+previous Hanami app outright, and nothing had regenerated the source
+since. Flagged this rather than guessing or fabricating an answer.
+
+USER:
+try again. I have reset the code
+
+ASSISTANT:
+Confirmed the app/config/Gemfile/claude_conversion.txt were back on
+disk, then found test_sign_in.create via config/routes.rb and
+answered the original question (see above).
+
+USER:
+can we move it to a location in the spec directory?
+
+ASSISTANT:
+Moved app/actions/test_sign_in/create.rb to
+spec/support/actions/test_sign_in_create.rb. The action is test-only
+code with no business being an autoloaded/container-registered app
+component, so taking it out of app/actions/ (Zeitwerk's/the
+container's component dir) and into spec/ (which neither manages at
+all) is a clean fit - confirmed via Hanami::Slice::Routing::Resolver#call
+(the class resolving a route's `to:` target) that `to:` accepts any
+object responding to `#call`, not just a container-key string, so
+nothing requires the action to be a registered component in the
+first place.
+
+config/routes.rb's test-only route now does
+`require_relative "../spec/support/actions/test_sign_in_create"`
+(only reached inside `if Hanami.env?(:test)`, so dev/production never
+touch spec/ at all) and routes `to:` a lambda, not a plain instance.
+
+That "lambda, not instance" distinction mattered and was caught by
+actually running the suite, not just eyeballing the change: a first
+pass passed `to: RepecwpHanami::Actions::TestSignIn::Create.new` -
+eagerly instantiating the action right there in config/routes.rb.
+That blew up with `ThreadError: deadlock; recursive locking` the
+first time any request was handled. Cause: config/routes.rb is
+`require`d from inside `Hanami::Slice#router`'s own
+`@_mutex.synchronize` block, and `Hanami::Action.new` itself needs
+the router (for its URL helpers) - so eagerly instantiating an action
+while routes.rb is still loading re-enters the same mutex on the same
+thread. This is exactly why Hanami's own resolver wraps a
+string-keyed action in a lazy lambda instead of resolving it
+immediately (its own comment: "circumvent endless loops from the
+action requiring access to router-related concerns") - our
+hand-rolled replacement needed the same laziness. Fixed by routing to
+`->(*args) { RepecwpHanami::Actions::TestSignIn::Create.new.call(*args) }`
+instead, instantiating only once an actual request comes in, after
+the router has finished loading.
+
+Updated the one stale comment pointing at the old path
+(spec/support/authentication.rb).
+
+Along the way, verifying this required restoring two small
+intentionally-checked-in-but-currently-untracked config files that
+the "another run" reset had also wiped: `.env` (just
+`DATABASE_URL=sqlite://db/repecwp_hanami.sqlite`, no secrets - its own
+header says it's meant to be checked in) and `.rspec`
+(`--require spec_helper`, the one line that makes
+`bundle exec rspec` actually load spec_helper.rb at all without being
+told to on every invocation - its absence was why `config.include
+Rack::Test::Methods, type: :request` never ran and plain `get "/"` in
+a request spec came back `undefined method`). Recreated both from
+their last known git history (92dcfb0) since neither has ever
+actually been gitignored - they're just not present in the current
+branch's tree after the reset.
+
+Verified: `bundle exec rspec` -> 133 examples, 0 failures (including
+the authentication specs, which exercise `sign_in` - and therefore
+the moved action - directly).

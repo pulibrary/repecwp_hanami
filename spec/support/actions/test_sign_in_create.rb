@@ -12,7 +12,15 @@ module RepecwpHanami
       # Calls `warden_session(request).set_user` the same way the real
       # OmniAuth callback (`OmniauthCallbacks::EntraId`) does, so
       # `RepecwpHanami::Action#current_user` picks it up exactly as if a
-      # real login had happened. Only routed in the test env - see
+      # real login had happened.
+      #
+      # Lives here, under spec/, rather than app/actions/ - it's test-only
+      # code with no business being autoloaded/registered as a real app
+      # component. config/routes.rb requires this file directly and routes
+      # to a plain instance of this class (`to: ...Create.new`), bypassing
+      # Hanami's container entirely - see Hanami::Slice::Routing::Resolver#call,
+      # which accepts any object responding to `#call` as an endpoint, not
+      # just a container key string. Only routed in the test env - see
       # config/routes.rb.
       class Create < RepecwpHanami::Action
         def handle(request, response)
