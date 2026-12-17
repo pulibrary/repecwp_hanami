@@ -1,8 +1,10 @@
 .env*.local
 log/*
 public/*
+vendor/*
 !public/404.html
 !public/500.html
+!public/assets
 node_modules/
 db/*.sqlite
 spec/examples.txt
